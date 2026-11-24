@@ -5,7 +5,15 @@
  * (độ chính xác, batch: TC-17 phần mô hình, TC-21, TC-22, TC-23) không nằm ở đây.
  */
 import { describe, expect, it } from 'vitest'
-import { analyzeApi, ApiError, authApi, catalogApi, recommendationApi } from '@/api'
+import {
+  analyzeApi,
+  ApiError,
+  authApi,
+  catalogApi,
+  describeError,
+  ERROR_CATALOG,
+  recommendationApi,
+} from '@/api'
 import { smoothed } from '@/mocks/data/catalog'
 import { MOCK_PASSWORD } from '@/mocks/data/users'
 import { useAuthStore } from '@/stores/auth-store'
@@ -199,5 +207,87 @@ describe('Phân tích tức thời và tài khoản (Bảng 5.55)', () => {
 
   it('TC-28: không gửi token → 401', async () => {
     await expectApiError(authApi.me(), 401)
+  })
+})
+
+describe('Quy ước chung dưới Bảng 5.51 và danh mục mã lỗi Bảng C.2', () => {
+  it('sản phẩm có brand {id, name}, stock, is_new; is_new đúng khi chưa khía cạnh nào đạt 8 lượt nhắc', async () => {
+    const page = await catalogApi.listProducts({ size: 50 })
+    expect(page.size).toBe(50)
+    expect(page.items.find((p) => p.id === NEW_PRODUCT_ID)?.is_new).toBe(true)
+    const a51 = page.items.find((p) => p.id === A51_ID)!
+    expect(a51.is_new).toBe(false)
+    expect(a51.brand).toEqual({ id: 1, name: 'Samsung' })
+    expect(a51.stock).toBe(12)
+    const detail = await catalogApi.getProduct(A51_ID)
+    expect(detail).toMatchObject({ status: 'active', images: [], stock: 12, is_new: false })
+    expect(detail).not.toHaveProperty('sku')
+  })
+
+  it('đánh giá mặc định 10 mỗi trang, mới nhất trước; size tối đa 50', async () => {
+    const page = await catalogApi.listProductReviews(A51_ID, {})
+    expect(page.size).toBe(10)
+    const dates = page.items.map((r) => r.created_at ?? '')
+    expect(dates).toEqual([...dates].sort().reverse())
+    await expectApiError(
+      catalogApi.listProductReviews(A51_ID, { size: 51 }),
+      422,
+      'VALIDATION_ERROR',
+    )
+  })
+
+  it('GET /aspects trả mã, tên tiếng Việt và thứ tự hiển thị', async () => {
+    const aspects = await catalogApi.listAspects()
+    expect(aspects).toHaveLength(10)
+    expect(aspects.map((a) => a.display_order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+  })
+
+  it('gợi ý trả điểm đã làm mịn, số lượt khen, số lượt nhắc, cờ đủ dữ liệu của từng khía cạnh được chọn', async () => {
+    const res = await recommendationApi.list({ aspects: ['BATTERY', 'CAMERA'] })
+    for (const item of res.items) {
+      expect(item.aspect_scores.map((s) => s.aspect)).toEqual(['BATTERY', 'CAMERA'])
+      for (const s of item.aspect_scores) {
+        expect(s.n_pos).toBeLessThanOrEqual(s.n_total)
+        expect(s.enough_data).toBe(s.n_total >= 8)
+      }
+    }
+  })
+
+  it('mã lỗi theo Bảng C.2: sản phẩm không có → 404 NOT_FOUND; gợi ý thiếu khía cạnh → 422 VALIDATION_ERROR', async () => {
+    await expectApiError(catalogApi.getProduct(9999), 404, 'NOT_FOUND')
+    await expectApiError(recommendationApi.list({ aspects: [] }), 422, 'VALIDATION_ERROR')
+  })
+
+  it('describeError có thông điệp và cách xử lý cho đủ 22 mã của Bảng C.2', () => {
+    const c2 = [
+      'VALIDATION_ERROR',
+      'TEXT_INVALID',
+      'SELF_CHANGE',
+      'UNAUTHORIZED',
+      'INVALID_CREDENTIALS',
+      'ACCOUNT_LOCKED',
+      'FORBIDDEN',
+      'NOT_FOUND',
+      'PRODUCT_UNAVAILABLE',
+      'EMAIL_EXISTS',
+      'OUT_OF_STOCK',
+      'CART_EMPTY',
+      'PAYMENT_ALREADY_PROCESSED',
+      'INVALID_TRANSITION',
+      'ORDER_NOT_DELIVERED',
+      'ALREADY_REVIEWED',
+      'FEEDBACK_EXISTS',
+      'SKU_EXISTS',
+      'NEGATIVE_STOCK',
+      'RUN_IN_PROGRESS',
+      'SAMPLE_CHECK_REQUIRED',
+      'RATE_LIMITED',
+    ]
+    expect(Object.keys(ERROR_CATALOG).sort()).toEqual([...c2].sort())
+    const limited = new ApiError({ status: 429, code: 'RATE_LIMITED', message: '', retryAfter: 42 })
+    expect(describeError(limited)).toEqual({
+      message: 'Bạn đã thao tác quá nhiều lần. Vui lòng thử lại sau 42 giây.',
+      action: 'retry_later',
+    })
   })
 })

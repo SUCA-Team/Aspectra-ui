@@ -3,7 +3,7 @@
 > Sinh tự động từ [`src/app/screens.ts`](../src/app/screens.ts) bằng `npm run docs:screens` — sửa file đó rồi chạy lại, đừng sửa tay.
 
 Nguồn: báo cáo Bảng 5.52 "Danh sách màn hình" (mục 5.3.8), endpoint Bảng 5.51 và Phụ lục C, sitemap sáu khu (mục 5.3.2).
-Giai đoạn 1 gồm 20 màn; Giai đoạn 2 gồm MH-14, MH-19, MH-20.
+Giai đoạn 1 gồm 21 màn; Giai đoạn 2 gồm MH-14, MH-19, MH-20.
 Chỗ board thiết kế còn lệch báo cáo: xem [DESIGN-SYNC.md](DESIGN-SYNC.md).
 
 Xem từng màn thiết kế: `npm run design:extract` rồi mở `docs/design/screens/index.html`.
@@ -17,6 +17,7 @@ Xem từng màn thiết kế: `npm run design:extract` rồi mở `docs/design/s
 | MH-03 | Gợi ý theo khía cạnh | `/recommend` | 1 | UC04 (C4) | `GET /aspects`<br>`GET /recommendations` | Chưa chọn khía cạnh · Sản phẩm chưa đủ dữ liệu · Khoảng giá không có sản phẩm |
 | MH-04 | Phân tích tức thời | `/analyze` | 1 | UC06 (A2) | `POST /analyze` | Văn bản không hợp lệ · Vượt giới hạn số lượt · Kết quả chưa chắc chắn · Không có khía cạnh · Văn bản bị cắt |
 | MH-05 | Đăng ký, đăng nhập | `/login`<br>`/register` | 1 | UC07, UC08 (S1) | `POST /auth/register`<br>`POST /auth/login`<br>`POST /auth/logout`<br>`GET /auth/me` | Lỗi theo trường · Sai thông tin đăng nhập |
+| TERMS | Điều khoản sử dụng | `/terms` | 1 |  () |  |  |
 
 ## Tài khoản người mua — `buyer`
 
@@ -24,7 +25,7 @@ Xem từng màn thiết kế: `npm run design:extract` rồi mở `docs/design/s
 |---|---|---|---|---|---|---|
 | MH-06 | Giỏ hàng | `/cart` | 1 | UC24 (C8) | `GET /cart`<br>`PATCH /cart/items/{product_id}`<br>`DELETE /cart/items/{product_id}` | Giỏ rỗng · Dòng hết hàng hoặc ngừng bán, khóa nút Đặt hàng |
 | MH-07 | Đặt hàng | `/checkout` | 1 | UC25 (C9) | `POST /orders (tiêu đề Idempotency-Key)` | Lỗi theo trường · Hết hàng lúc đặt |
-| MH-08 | Thanh toán trực tuyến | `/payment/:paymentId` | 1 | UC26 (C10) | `GET /mock-pay/{payment_id}`<br>`POST /mock-pay/{payment_id}` | Đơn đã thanh toán |
+| MH-08 | Thanh toán giả lập | `/payment/:paymentId` | 1 | UC26 (C10) | `GET /mock-pay/{payment_id}`<br>`POST /mock-pay/{payment_id}` | Đơn đã thanh toán |
 | MH-09 | Kết quả đặt hàng | `/checkout/result/:orderId` | 1 | UC25, UC26 (C9, C10) | `GET /me/orders/{id}` | Thanh toán thất bại, đơn đã hủy |
 | MH-10 | Đơn hàng của tôi | `/account/orders`<br>`/account/orders/:orderId` | 1 | UC27 (C11) | `GET /me/orders`<br>`GET /me/orders/{id}`<br>`POST /me/orders/{id}/cancel` | Đơn không còn hủy được · Đơn đã hủy kèm lý do · Dòng đã đánh giá |
 | MH-11 | Viết đánh giá | `/account/order-items/:orderItemId/review` | 1 | UC10 (C6, A1) | `POST /order-items/{id}/review`<br>`PUT /reviews/{id}/aspect-feedback` | Không nhận ra khía cạnh nào · Hoàn tất |
@@ -35,7 +36,7 @@ Xem từng màn thiết kế: `npm run design:extract` rồi mở `docs/design/s
 | Mã | Màn hình | Route | GĐ | Use case (yêu cầu) | Endpoint | Trạng thái cần làm |
 |---|---|---|---|---|---|---|
 | MH-12 | Bán hàng: danh sách đơn | `/sales/orders` | 1 | UC28 (B7) | `GET /admin/orders` | Không có đơn chờ xử lý |
-| MH-13 | Bán hàng: chi tiết đơn | `/sales/orders/:orderId` | 1 | UC28 (B7) | `GET /admin/orders/{id}`<br>`PATCH /admin/orders/{id}/status` | Đơn COD · Đơn vừa được người khác cập nhật |
+| MH-13 | Bán hàng: chi tiết đơn | `/sales/orders/:orderId` | 1 | UC28 (B7) | `GET /admin/orders/{id}`<br>`PATCH /admin/orders/{id}/status`<br>`PATCH /admin/orders/{id}/payment` | Đơn COD · Đơn vừa được người khác cập nhật |
 
 ## Quản lý ngành hàng — `category_manager`
 
@@ -49,7 +50,7 @@ Xem từng màn thiết kế: `npm run design:extract` rồi mở `docs/design/s
 
 | Mã | Màn hình | Route | GĐ | Use case (yêu cầu) | Endpoint | Trạng thái cần làm |
 |---|---|---|---|---|---|---|
-| MH-18 | CSKH: tra cứu đánh giá | `/cs/reviews`<br>`/category/reviews` | 1 | UC16 (B2) | `GET /reviews/search` | Không có kết quả |
+| MH-18 | CSKH: tra cứu đánh giá | `/cs/reviews`<br>`/category/reviews` | 1 | UC16 (B2) | `GET /reviews/search`<br>`GET /reviews/{id}/order` | Không có kết quả |
 | MH-19 | CSKH: hàng đợi sàng lọc | `/cs/moderation` | 2 | UC17 (B3) | `GET /review-queue`<br>`POST /review-queue/{id}/resolve` | Hết mục trong nhóm |
 | MH-20 | CSKH: xử lý yêu cầu hỗ trợ | `/cs/tickets` | 2 | UC18 (B5) | `GET /support-tickets`<br>`GET, PATCH /support-tickets/{id}`<br>`POST /support-tickets/{id}/replies` | Không có yêu cầu ở trạng thái đang lọc |
 
@@ -57,7 +58,7 @@ Xem từng màn thiết kế: `npm run design:extract` rồi mở `docs/design/s
 
 | Mã | Màn hình | Route | GĐ | Use case (yêu cầu) | Endpoint | Trạng thái cần làm |
 |---|---|---|---|---|---|---|
-| MH-21 | Hệ thống: tài khoản và phân quyền | `/admin/accounts` | 1 | UC19 (S2) | `GET, POST /admin/users`<br>`PATCH /admin/users/{id}` | Không thao tác được trên tài khoản của chính mình |
-| MH-22 | Hệ thống: mô hình phân tích | `/admin/models` | 1 | UC20 (S2) | `GET /admin/models`<br>`GET /admin/models/{id}` | Chỉ số ngoài ngưỡng được đánh dấu |
-| MH-23 | Hệ thống: phân tích lại và phê duyệt | `/admin/runs` | 1 | UC21, UC22, UC23 (S5) | `POST, GET /admin/runs`<br>`GET /admin/runs/{id}/diff`<br>`POST /admin/models/{id}/approve \| reject`<br>`POST /admin/runs/{id}/publish \| reject` | Chờ duyệt mô hình · Đang chạy lại · Chờ duyệt công bố · Đã công bố |
+| MH-21 | Hệ thống: tài khoản và phân quyền | `/admin/accounts` | 1 | UC19 (S2) | `GET, POST /admin/users`<br>`PATCH /admin/users/{id}`<br>`GET /admin/audit-logs` | Không thao tác được trên tài khoản của chính mình |
+| MH-22 | Hệ thống: mô hình phân tích | `/admin/models` | 1 | UC20 (S2) | `GET /admin/models`<br>`GET /admin/models/{id}`<br>`POST /admin/models/{id}/restore` | Chỉ số ngoài ngưỡng được đánh dấu |
+| MH-23 | Hệ thống: phân tích lại và phê duyệt | `/admin/runs` | 1 | UC21, UC22, UC23 (S5) | `POST, GET /admin/runs`<br>`GET, PUT /admin/runs/schedule`<br>`GET /admin/runs/{id}/diff`<br>`POST /admin/models/{id}/approve \| reject`<br>`POST /admin/runs/{id}/publish \| reject` | Chờ duyệt mô hình · Đang chạy lại · Chờ duyệt công bố · Đã công bố |
 

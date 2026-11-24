@@ -21,9 +21,11 @@ const FALLBACK_BRANDS = ['Samsung', 'Apple', 'Xiaomi', 'Oppo', 'Vsmart'].map((na
 }))
 
 /**
- * Khung trang khu mua sắm và khu tài khoản người mua: header xanh, thanh danh mục, footer.
- * Không đặt ghi chú trình diễn trên màn hình (mục 4.1.4, 5.3.8) — tính chất mô phỏng của danh
- * mục và thanh toán nằm ở trang Điều khoản sử dụng (/terms).
+ * Khung trang khu mua sắm và khu tài khoản người mua (mục 5.3.8): thanh đầu trang gồm logo,
+ * danh mục, ô tìm kiếm, lối vào trang gợi ý, giỏ hàng, tài khoản; hàng danh mục hãng; chân trang
+ * đầy đủ; nội dung trong khung 1.200px.
+ * Không đặt ghi chú trình diễn trên màn hình (mục 4.1.4). Ngoại lệ duy nhất: chân trang có một
+ * dòng nhắc thanh toán trực tuyến là giả lập; chi tiết ở trang Điều khoản sử dụng (/terms).
  */
 export function ShopLayout() {
   return (
@@ -66,7 +68,7 @@ function ShopHeader() {
         </Link>
         <Link
           to="/"
-          className="hidden h-11 items-center gap-1.5 rounded-ctl bg-white/16 px-3 font-semibold whitespace-nowrap md:flex"
+          className="hidden h-ctl items-center gap-1.5 rounded-ctl bg-white/16 px-3 font-semibold whitespace-nowrap md:flex"
         >
           <MenuIcon size={18} />
           Danh mục
@@ -74,7 +76,7 @@ function ShopHeader() {
         <form
           role="search"
           onSubmit={onSearch}
-          className="order-last flex h-11 w-full min-w-0 items-center gap-2 rounded-ctl bg-white py-0 pr-1 pl-3 md:order-none md:w-auto md:flex-1"
+          className="order-last flex h-ctl w-full min-w-0 items-center gap-2 rounded-ctl bg-white py-0 pr-1 pl-3 md:order-none md:w-auto md:flex-1"
         >
           <SearchIcon size={18} className="text-muted" />
           <input
@@ -87,7 +89,7 @@ function ShopHeader() {
           />
           <button
             type="submit"
-            className="h-9 cursor-pointer rounded-ctl border-0 bg-ink px-3.5 font-semibold whitespace-nowrap text-white"
+            className="h-8 cursor-pointer rounded-md border-0 bg-ink px-3.5 font-semibold whitespace-nowrap text-white"
           >
             Tìm
           </button>
@@ -122,7 +124,7 @@ function HeaderLink(props: {
       to={props.to}
       aria-label={props.ariaLabel}
       className={({ isActive }) =>
-        `relative flex h-11 items-center gap-1.5 rounded-ctl px-2.5 leading-tight font-medium whitespace-nowrap ${
+        `relative flex h-ctl items-center gap-1.5 rounded-ctl px-2.5 leading-tight font-medium whitespace-nowrap ${
           isActive ? 'bg-white/18 font-semibold' : ''
         }`
       }
@@ -154,7 +156,7 @@ function AccountMenu() {
     return (
       <Link
         to="/login"
-        className="flex h-11 items-center rounded-ctl px-2.5 font-semibold whitespace-nowrap"
+        className="flex h-ctl items-center rounded-ctl px-2.5 font-semibold whitespace-nowrap"
       >
         Đăng nhập
       </Link>
@@ -169,7 +171,7 @@ function AccountMenu() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="flex h-11 cursor-pointer items-center gap-1.5 rounded-ctl border-0 bg-transparent px-2.5 leading-tight font-medium text-white"
+        className="flex h-ctl cursor-pointer items-center gap-1.5 rounded-ctl border-0 bg-transparent px-2.5 leading-tight font-medium text-white"
       >
         <span className="flex size-7 items-center justify-center rounded-full bg-white text-[13px] font-bold text-primary">
           {name.charAt(0).toUpperCase()}
@@ -227,7 +229,7 @@ function CategoryNav() {
   const isShopper = useIsShopper()
 
   const linkClass = (active: boolean) =>
-    `flex h-11 shrink-0 items-center gap-1.5 px-2.5 font-medium whitespace-nowrap ${
+    `flex h-ctl shrink-0 items-center gap-1.5 px-2.5 font-medium whitespace-nowrap ${
       active
         ? 'font-semibold text-primary-strong shadow-[inset_0_-2px_var(--color-primary)]'
         : 'text-ink-2'
@@ -236,7 +238,7 @@ function CategoryNav() {
   return (
     <nav aria-label="Danh mục" className="border-b border-line bg-white">
       {/* Màn hình hẹp: cuộn ngang thay vì xuống dòng (NF-06). */}
-      <div className="ctn flex items-center gap-0.5 overflow-x-auto text-sm">
+      <div className="ctn flex items-center gap-0.5 overflow-x-auto text-[13px]">
         <Link to="/" className={linkClass(!activeBrand)}>
           Điện thoại
         </Link>
@@ -328,8 +330,13 @@ function ShopFooter() {
         </div>
       </div>
       <div className="ctn">
-        <div className="flex flex-wrap justify-between gap-3 border-t border-line py-3.5 text-[13px] text-muted">
-          <span>© 2026 Aspectra.</span>
+        <div className="flex flex-wrap justify-between gap-3 border-t border-line py-3.5 text-xs text-muted">
+          <span>
+            © 2026 Aspectra.{' '}
+            <Link to="/terms#thanh-toan" data-testid="payment-notice">
+              Thanh toán trực tuyến là giả lập, không có giao dịch tiền thật.
+            </Link>
+          </span>
           <span className="flex gap-5">
             <Link to="/terms">Điều khoản sử dụng</Link>
             <Link to="/terms#bao-mat">Chính sách bảo mật</Link>

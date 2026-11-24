@@ -11,16 +11,29 @@ import {
 import { fakeAnalyze } from '../analyzer'
 import { BRANDS, REVIEWS } from '../data/catalog'
 import { db } from '../db'
-import { api, fail, findProduct, num, paginate, publishedStats, readJson, toSummary } from '../http'
+import {
+  api,
+  fail,
+  findProduct,
+  num,
+  pageError,
+  paginate,
+  publishedStats,
+  readJson,
+  toDetail,
+  toSummary,
+} from '../http'
 
-const notFound = () => fail(404, 'PRODUCT_NOT_FOUND', 'Không tìm thấy sản phẩm.')
+const notFound = () => fail(404, 'NOT_FOUND', 'Không tìm thấy sản phẩm.')
 
-/** Đánh giá người mua vừa viết hiện ngay trên trang sản phẩm (UC10 bước 6). */
+/**
+ * Đánh giá của sản phẩm, mới nhất trước (Bảng 5.51). Đánh giá người mua vừa viết hiện ngay trên
+ * trang sản phẩm (UC10 bước 6) với nhãn "Đã mua hàng" (source = user).
+ */
 function reviewsOf(productId: number): Review[] {
   const product = findProduct(productId)!
   const userReviews: Review[] = db.userReviews
     .filter((r) => r.product_id === productId)
-    .sort((a, b) => b.created_at.localeCompare(a.created_at))
     .map((r) => ({
       id: r.id,
       star: r.star,
@@ -29,7 +42,9 @@ function reviewsOf(productId: number): Review[] {
       created_at: r.created_at,
       aspects: r.aspects,
     }))
-  return [...userReviews, ...(product.review_count > 0 ? REVIEWS : [])]
+  return [...userReviews, ...(product.review_count > 0 ? REVIEWS : [])].sort((a, b) =>
+    (b.created_at ?? '').localeCompare(a.created_at ?? ''),
+  )
 }
 
 export const catalogHandlers = [
@@ -38,10 +53,8 @@ export const catalogHandlers = [
   http.get(api('/products'), async ({ request }) => {
     await delay(250)
     const url = new URL(request.url)
-    const size = num(url.searchParams.get('size')) ?? 20
-    if (size > 50) {
-      return fail(422, 'VALIDATION_ERROR', 'size tối đa 50', { size: 'Tối đa 50' })
-    }
+    const invalidPage = pageError(url)
+    if (invalidPage) return invalidPage
     const q = url.searchParams.get('q')?.toLowerCase().trim()
     const brandId = num(url.searchParams.get('brand_id'))
     const min = num(url.searchParams.get('price_min'))
@@ -70,8 +83,7 @@ export const catalogHandlers = [
   http.get(api('/products/:id'), ({ params }) => {
     const product = findProduct(Number(params.id))
     if (!product) return notFound()
-    const { sku: _sku, images: _images, ...detail } = product
-    return HttpResponse.json({ ...detail, ...toSummary(product) })
+    return HttpResponse.json(toDetail(product))
   }),
 
   http.get(api('/products/:id/aspects'), ({ params }) => {
@@ -85,6 +97,8 @@ export const catalogHandlers = [
     const product = findProduct(Number(params.id))
     if (!product) return notFound()
     const url = new URL(request.url)
+    const invalidPage = pageError(url)
+    if (invalidPage) return invalidPage
     const aspect = url.searchParams.get('aspect')
     const polarity = url.searchParams.get('polarity') as Polarity | null
     if (aspect && !isAspectCode(aspect)) {
@@ -113,7 +127,7 @@ export const catalogHandlers = [
     const url = new URL(request.url)
     const aspects = url.searchParams.getAll('aspects').filter(isAspectCode)
     if (aspects.length === 0) {
-      return fail(422, 'ASPECTS_REQUIRED', 'Hãy chọn ít nhất một khía cạnh.', {
+      return fail(422, 'VALIDATION_ERROR', 'Hãy chọn ít nhất một khía cạnh.', {
         aspects: 'Chọn ít nhất một khía cạnh',
       })
     }
@@ -138,6 +152,7 @@ export const catalogHandlers = [
           aspect_scores: stats.map((s) => ({
             aspect: s.aspect,
             smoothed_score: s.smoothed_score,
+            n_pos: s.n_pos,
             n_total: s.n_total,
             enough_data: s.enough_data,
           })),

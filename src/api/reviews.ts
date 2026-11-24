@@ -9,6 +9,7 @@ import type {
   AspectFeedbackRequest,
   AspectFeedbackResponse,
   Page,
+  ReviewOrderSummary,
   ReviewSearchItem,
   ReviewSearchParams,
   WriteReviewRequest,
@@ -24,10 +25,14 @@ export const reviewsApi = {
       .then((r) => r.data),
   search: (params: ReviewSearchParams) =>
     http.get<Page<ReviewSearchItem>>('/reviews/search', { params }).then((r) => r.data),
+  /** Tóm tắt đơn liên quan, không gồm thông tin nhận hàng; 404 khi đánh giá không gắn đơn. */
+  getOrderSummary: (reviewId: number) =>
+    http.get<ReviewOrderSummary>(`/reviews/${reviewId}/order`).then((r) => r.data),
 }
 
 export const reviewKeys = {
   search: (params: ReviewSearchParams) => ['reviews', 'search', params] as const,
+  order: (reviewId: number) => ['reviews', 'order', reviewId] as const,
 }
 
 /**
@@ -46,6 +51,15 @@ export function useWriteReview(orderItemId: number) {
 export function useSubmitAspectFeedback(reviewId: number) {
   return useMutation({
     mutationFn: (body: AspectFeedbackRequest) => reviewsApi.submitAspectFeedback(reviewId, body),
+  })
+}
+
+/** UC16 bước 4: chỉ gọi khi kết quả có `has_order` (đánh giá UIT-ViSFD không gắn đơn). */
+export function useReviewOrderSummary(reviewId: number | null) {
+  return useQuery({
+    queryKey: reviewKeys.order(reviewId ?? 0),
+    queryFn: () => reviewsApi.getOrderSummary(reviewId!),
+    enabled: reviewId !== null,
   })
 }
 

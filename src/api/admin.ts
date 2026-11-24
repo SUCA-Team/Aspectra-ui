@@ -1,6 +1,7 @@
 /**
  * Khu quản trị Giai đoạn 1 theo báo cáo Phụ lục C (Bảng C.1):
- * UC12 bảng điều khiển · UC15 sản phẩm và tồn kho · UC19 tài khoản · UC20–UC23 mô hình và lượt chạy.
+ * UC12 bảng điều khiển · UC15 sản phẩm và tồn kho · UC19 tài khoản và nhật ký thao tác ·
+ * UC20–UC23 mô hình, lượt chạy và lịch chạy định kỳ.
  * Endpoint Giai đoạn 2 (UC11, UC13, UC14, UC17, UC18, UC05, UC09) chưa khai báo ở đây.
  */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -12,6 +13,7 @@ import type {
   AdminUser,
   AdminUserListParams,
   AnalysisRun,
+  AuditLog,
   CreateRunRequest,
   CreateStaffRequest,
   CreateStockMovementRequest,
@@ -19,11 +21,14 @@ import type {
   DashboardParams,
   DashboardResponse,
   ModelDecisionRequest,
+  ModelsOverview,
   ModelVersion,
   Page,
+  PageParams,
   ProductStatus,
   PublishRunRequest,
   RunDiffReport,
+  RunSchedule,
   StockMovement,
   UpdateUserRequest,
   UpsertProductRequest,
@@ -56,8 +61,10 @@ export const adminApi = {
     http.post<AdminUser>('/admin/users', body).then((r) => r.data),
   updateUser: (id: number, body: UpdateUserRequest) =>
     http.patch<AdminUser>(`/admin/users/${id}`, body).then((r) => r.data),
+  listAuditLogs: (params: PageParams) =>
+    http.get<Page<AuditLog>>('/admin/audit-logs', { params }).then((r) => r.data),
   // UC20, UC22
-  listModels: () => http.get<ModelVersion[]>('/admin/models').then((r) => r.data),
+  listModels: () => http.get<ModelsOverview>('/admin/models').then((r) => r.data),
   getModel: (id: number) => http.get<ModelVersion>(`/admin/models/${id}`).then((r) => r.data),
   approveModel: (id: number, body: ModelDecisionRequest) =>
     http
@@ -65,6 +72,8 @@ export const adminApi = {
       .then((r) => r.data),
   rejectModel: (id: number, body: ModelDecisionRequest) =>
     http.post<{ models: ModelVersion[] }>(`/admin/models/${id}/reject`, body).then((r) => r.data),
+  restoreModel: (id: number, body: ModelDecisionRequest) =>
+    http.post<{ models: ModelVersion[] }>(`/admin/models/${id}/restore`, body).then((r) => r.data),
   // UC21, UC23
   listRuns: () => http.get<AnalysisRun[]>('/admin/runs').then((r) => r.data),
   createRun: (body: CreateRunRequest) =>
@@ -74,6 +83,9 @@ export const adminApi = {
     http.post<AnalysisRun>(`/admin/runs/${id}/publish`, body).then((r) => r.data),
   rejectRun: (id: number, body: ModelDecisionRequest) =>
     http.post<AnalysisRun>(`/admin/runs/${id}/reject`, body).then((r) => r.data),
+  getSchedule: () => http.get<RunSchedule>('/admin/runs/schedule').then((r) => r.data),
+  updateSchedule: (body: RunSchedule) =>
+    http.put<RunSchedule>('/admin/runs/schedule', body).then((r) => r.data),
 }
 
 export const adminKeys = {
@@ -84,9 +96,11 @@ export const adminKeys = {
   stock: (id: number) => [...adminKeys.products, 'stock', id] as const,
   users: ['admin', 'users'] as const,
   userList: (params: AdminUserListParams) => [...adminKeys.users, params] as const,
+  auditLogs: (params: PageParams) => ['admin', 'audit-logs', params] as const,
   models: ['admin', 'models'] as const,
   runs: ['admin', 'runs'] as const,
   runDiff: (id: number) => [...adminKeys.runs, 'diff', id] as const,
+  schedule: ['admin', 'runs', 'schedule'] as const,
 }
 
 // ───── UC12 ─────
@@ -164,21 +178,35 @@ export function useAdminUsers(params: AdminUserListParams) {
   })
 }
 
-/** 409 EMAIL_EXISTS. */
-export function useCreateStaff() {
+function useInvalidateUsers() {
   const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: adminApi.createStaff,
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: adminKeys.users }),
-  })
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: adminKeys.users })
+    void queryClient.invalidateQueries({ queryKey: ['admin', 'audit-logs'] })
+  }
+}
+
+/** Mật khẩu ban đầu tối thiểu 8 ký tự (422). 409 EMAIL_EXISTS. */
+export function useCreateStaff() {
+  const onSuccess = useInvalidateUsers()
+  return useMutation({ mutationFn: adminApi.createStaff, onSuccess })
 }
 
 /** 422 SELF_CHANGE khi tự khóa / tự đổi vai trò (UC19 luồng 3a). */
 export function useUpdateUser() {
-  const queryClient = useQueryClient()
+  const onSuccess = useInvalidateUsers()
   return useMutation({
     mutationFn: (v: { id: number; body: UpdateUserRequest }) => adminApi.updateUser(v.id, v.body),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: adminKeys.users }),
+    onSuccess,
+  })
+}
+
+/** Nhật ký thao tác trên MH-21, mới nhất trước. */
+export function useAuditLogs(params: PageParams) {
+  return useQuery({
+    queryKey: adminKeys.auditLogs(params),
+    queryFn: () => adminApi.listAuditLogs(params),
+    placeholderData: keepPreviousData,
   })
 }
 
@@ -199,11 +227,25 @@ export function useRunDiff(id: number | null) {
   })
 }
 
+export function useRunSchedule() {
+  return useQuery({ queryKey: adminKeys.schedule, queryFn: adminApi.getSchedule })
+}
+
+/** Bật, tắt hoặc đổi giờ chạy hằng ngày (UC21). */
+export function useUpdateRunSchedule() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: adminApi.updateSchedule,
+    onSuccess: (schedule) => queryClient.setQueryData(adminKeys.schedule, schedule),
+  })
+}
+
 function useInvalidateModelCycle() {
   const queryClient = useQueryClient()
   return () => {
     void queryClient.invalidateQueries({ queryKey: adminKeys.models })
     void queryClient.invalidateQueries({ queryKey: adminKeys.runs })
+    void queryClient.invalidateQueries({ queryKey: ['admin', 'audit-logs'] })
   }
 }
 
@@ -221,6 +263,18 @@ export function useModelDecision() {
       v.approve
         ? adminApi.approveModel(v.id, { note: v.note })
         : adminApi.rejectModel(v.id, { note: v.note }),
+    onSuccess,
+  })
+}
+
+/**
+ * Khôi phục phiên bản đã ngừng dùng về ứng viên, sau đó đi qua đúng hai điểm duyệt như mô hình mới
+ * (UC20). 409 INVALID_TRANSITION khi phiên bản không ở trạng thái ngừng dùng.
+ */
+export function useRestoreModel() {
+  const onSuccess = useInvalidateModelCycle()
+  return useMutation({
+    mutationFn: (v: { id: number; note?: string }) => adminApi.restoreModel(v.id, { note: v.note }),
     onSuccess,
   })
 }

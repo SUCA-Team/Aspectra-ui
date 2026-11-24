@@ -8,7 +8,10 @@ import type { ReactNode } from 'react'
  */
 export default function TermsPage() {
   return (
-    <article className="blk mx-auto mt-6 flex max-w-3xl flex-col gap-6 leading-relaxed">
+    <article
+      data-screen="TERMS"
+      className="blk mx-auto mt-6 flex max-w-3xl flex-col gap-6 leading-relaxed"
+    >
       <header>
         <h1 className="title-page">Điều khoản sử dụng</h1>
         <p className="mt-2 text-muted">Áp dụng cho website Aspectra.</p>

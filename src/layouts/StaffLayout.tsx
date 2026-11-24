@@ -16,11 +16,11 @@ export function StaffLayout({ area }: { area: StaffAreaId }) {
   const navigate = useNavigate()
 
   return (
-    <div className="flex min-h-screen flex-col bg-page-staff text-base leading-[1.55] md:flex-row">
+    <div className="flex min-h-screen flex-col bg-page-staff md:flex-row">
       <aside className="shrink-0 bg-side text-side-fg md:w-[260px] md:py-6">
         <Link
           to={items[0]?.to ?? '/'}
-          className="flex items-center gap-2.5 border-side-line px-6 py-4 text-[19px] font-extrabold text-white md:border-b md:pt-0 md:pb-5.5"
+          className="flex items-center gap-2.5 border-side-line px-6 py-4 text-[19px] font-bold text-white md:border-b md:pt-0 md:pb-5.5"
         >
           <LogoMark size={26} />
           Aspectra
@@ -48,10 +48,10 @@ export function StaffLayout({ area }: { area: StaffAreaId }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-4 py-3 md:px-8">
           <span className="font-bold text-ink-2">{config.headerTitle}</span>
-          <div className="flex flex-wrap items-center gap-3 text-[15px]">
+          <div className="flex flex-wrap items-center gap-3 text-sm">
             <span className="font-bold">{user?.full_name}</span>
             {user && (
-              <span className="rounded-md bg-primary-tint px-2.5 py-0.75 text-xs font-extrabold tracking-[0.06em] text-primary-strong uppercase">
+              <span className="rounded-md bg-primary-tint px-2.5 py-0.75 text-xs font-bold tracking-[0.06em] text-primary-strong uppercase">
                 {ROLE_LABELS[user.role]}
               </span>
             )}
@@ -99,7 +99,7 @@ function SideLink({ item }: { item: StaffNavItem }) {
       {item.label}
       {count !== undefined && count > 0 && (
         <span
-          className="ml-auto min-w-[22px] rounded-full bg-side-accent px-[7px] text-center text-xs font-extrabold text-side"
+          className="ml-auto min-w-[22px] rounded-full bg-side-accent px-[7px] text-center text-xs font-bold text-side"
           aria-label={`${count} đang chờ xử lý`}
         >
           {count}

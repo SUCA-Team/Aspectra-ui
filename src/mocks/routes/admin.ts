@@ -1,7 +1,7 @@
 /**
  * Mock khu quản trị Giai đoạn 1 — Phụ lục C (Bảng C.1):
  * UC12 bảng điều khiển · UC15 sản phẩm và tồn kho · UC16 tra cứu đánh giá ·
- * UC19 tài khoản · UC20–UC23 mô hình và lượt chạy.
+ * UC19 tài khoản và nhật ký · UC20–UC23 mô hình, lượt chạy và lịch chạy.
  */
 import { http, HttpResponse } from 'msw'
 import type {
@@ -10,19 +10,43 @@ import type {
   CreateStaffRequest,
   CreateStockMovementRequest,
   DashboardRow,
+  ModelsOverview,
   PublishRunRequest,
+  ReviewOrderSummary,
   ReviewSearchItem,
+  RunSchedule,
   UpdateUserRequest,
   UpsertProductRequest,
 } from '@/api/types'
-import { isAspectCode, type Polarity } from '@/constants/aspects'
-import { MANUAL_STOCK_REASONS, type ProductStatus } from '@/constants/orders'
-import { STAFF_ROLES, USER_ROLES, type UserRole } from '@/constants/roles'
-import { BRANDS, REVIEWS, SMOOTHING_C } from '../data/catalog'
-import { MOCK_PASSWORD } from '../data/users'
+import {
+  ASPECT_CODES,
+  DASHBOARD_PERIODS,
+  isAspectCode,
+  type DashboardPeriod,
+  type Polarity,
+} from '@/constants/aspects'
+import {
+  LOW_STOCK_MAX,
+  MANUAL_STOCK_REASONS,
+  RETRAIN_LABEL_TARGET,
+  type ProductStatus,
+} from '@/constants/orders'
+import { ROLE_LABELS, STAFF_ROLES, USER_ROLES, type UserRole } from '@/constants/roles'
+import { BRANDS, P_GLOBAL, REVIEWS, SMOOTHING_C } from '../data/catalog'
 import { db, FLIP_CHECK_THRESHOLD, nextId, nowIso, type MockRun } from '../db'
-import { api, authorize, fail, findProduct, num, paginate, publishedStats, readJson } from '../http'
-import { moveStock } from '../orders'
+import {
+  api,
+  authorize,
+  fail,
+  findProduct,
+  isNewProduct,
+  num,
+  pageError,
+  paginate,
+  publishedStats,
+  readJson,
+} from '../http'
+import { moveStock, paymentOf } from '../orders'
 import { revokeAllTokens } from './auth'
 
 const CATEGORY = ['category_manager'] as const
@@ -32,8 +56,33 @@ const REVIEW_SEARCH = ['cs_agent', 'category_manager'] as const
 /** Tỉ lệ chê toàn hệ thống dùng để làm mịn điểm chê trong mock (chỉ minh họa). */
 const P_NEG_GLOBAL = 0.2
 
-function adminProductView(p: AdminProduct) {
-  return p
+function adminProductView(p: AdminProduct): AdminProduct {
+  return { ...p, is_new: isNewProduct(p) }
+}
+
+/** Nhật ký thao tác chỉ thêm, không sửa (DR-09); mới nhất trước. */
+function audit(actor: string, action: string, target: string) {
+  db.auditLogs.unshift({ id: nextId('audit'), actor, action, target, created_at: nowIso() })
+}
+
+function median(values: number[]): number {
+  if (values.length === 0) return 0
+  const sorted = [...values].sort((a, b) => a - b)
+  const mid = Math.floor(sorted.length / 2)
+  return sorted.length % 2 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2
+}
+
+function modelsOverview(): ModelsOverview {
+  return {
+    items: db.models,
+    aspect_priors: ASPECT_CODES.map((aspect) => ({
+      aspect,
+      p_global: P_GLOBAL[aspect],
+      c: SMOOTHING_C,
+    })),
+    corrected_labels: db.correctedLabels,
+    label_target: RETRAIN_LABEL_TARGET,
+  }
 }
 
 function validateProduct(body: Partial<UpsertProductRequest>, selfId?: number) {
@@ -98,7 +147,13 @@ export const adminHandlers = [
     if (denied) return denied
     const url = new URL(request.url)
     const brandId = num(url.searchParams.get('brand_id'))
-    // Chỉ đọc lượt đã công bố; `period` chưa mô phỏng (mọi khoảng thời gian trả cùng số liệu).
+    const period = url.searchParams.get('period')
+    if (period && !DASHBOARD_PERIODS.includes(period as DashboardPeriod)) {
+      return fail(422, 'VALIDATION_ERROR', 'Khoảng thời gian không hợp lệ.', {
+        period: '7d, 30d, 90d hoặc all',
+      })
+    }
+    // Chỉ đọc lượt đã công bố; mock chưa lọc theo `period` (mọi khoảng trả cùng số liệu).
     const rows: DashboardRow[] = db.products
       .filter((p) => p.status === 'active' && p.review_count > 0)
       .filter((p) => brandId === undefined || p.brand.id === brandId)
@@ -107,21 +162,32 @@ export const adminHandlers = [
         cells: publishedStats(p).map((s) => ({
           aspect: s.aspect,
           smoothed_negative: (s.n_neg + SMOOTHING_C * P_NEG_GLOBAL) / (s.n_total + SMOOTHING_C),
+          n_pos: s.n_pos,
+          n_neg: s.n_neg,
+          n_neu: s.n_neu,
           n_total: s.n_total,
           enough_data: s.enough_data,
           anomaly: s.anomaly,
         })),
       }))
-    const totalNeg = rows.flatMap((r) => r.cells).reduce((s, c) => s + c.smoothed_negative, 0)
-    const cellCount = rows.flatMap((r) => r.cells).length || 1
+    const cells = rows.flatMap((r) => r.cells)
+    const mentions = cells.reduce((sum, c) => sum + c.n_total, 0)
     return HttpResponse.json({
       run_id: db.publishedRunId,
       summary: {
-        product_count: rows.length,
         review_count: rows.reduce((s, r) => s + (findProduct(r.product.id)?.review_count ?? 0), 0),
-        negative_ratio: totalNeg / cellCount,
+        product_count: rows.length,
+        // Tỉ lệ chê chung: số lượt chê trên tổng số lượt nhắc của mọi khía cạnh.
+        negative_rate: mentions ? cells.reduce((sum, c) => sum + c.n_neg, 0) / mentions : 0,
       },
       rows,
+      // Trung vị điểm chê của từng khía cạnh, chỉ tính các ô đủ dữ liệu.
+      aspect_medians: ASPECT_CODES.map((aspect) => ({
+        aspect,
+        median_negative: median(
+          cells.filter((c) => c.aspect === aspect && c.enough_data).map((c) => c.smoothed_negative),
+        ),
+      })),
     })
   }),
 
@@ -130,6 +196,8 @@ export const adminHandlers = [
     const [, denied] = authorize(request, CATEGORY)
     if (denied) return denied
     const url = new URL(request.url)
+    const invalidPage = pageError(url)
+    if (invalidPage) return invalidPage
     const q = url.searchParams.get('q')?.toLowerCase()
     const brandId = num(url.searchParams.get('brand_id'))
     const stockState = url.searchParams.get('stock_state')
@@ -139,7 +207,8 @@ export const adminHandlers = [
         (!q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)) &&
         (brandId === undefined || p.brand.id === brandId) &&
         (!status || p.status === status) &&
-        (stockState !== 'low' || (p.stock > 0 && p.stock <= 5)) &&
+        // Sắp hết: tồn kho từ 1 đến 5; hết hàng: bằng 0 (UC15).
+        (stockState !== 'low' || (p.stock > 0 && p.stock <= LOW_STOCK_MAX)) &&
         (stockState !== 'out' || p.stock === 0),
     )
     return HttpResponse.json(paginate(list.map(adminProductView), url))
@@ -179,7 +248,7 @@ export const adminHandlers = [
     }
     db.products.push(product)
     db.stockMovements.set(product.id, [])
-    return HttpResponse.json(product, { status: 201 })
+    return HttpResponse.json(adminProductView(product), { status: 201 })
   }),
 
   http.put(api('/admin/products/:id'), async ({ request, params }) => {
@@ -198,8 +267,9 @@ export const adminHandlers = [
       description: body.description ?? null,
       specs: body.specs ?? p.specs,
       images: body.images ?? p.images,
+      image_url: (body.images ?? p.images)[0] ?? null,
     })
-    return HttpResponse.json(p)
+    return HttpResponse.json(adminProductView(p))
   }),
 
   http.patch(api('/admin/products/:id/status'), async ({ request, params }) => {
@@ -213,7 +283,7 @@ export const adminHandlers = [
     }
     // Ngừng kinh doanh: ẩn khỏi cửa hàng, dòng giỏ đang có được đánh dấu; đơn cũ giữ nguyên (TC-51).
     p.status = status
-    return HttpResponse.json(p)
+    return HttpResponse.json(adminProductView(p))
   }),
 
   http.get(api('/admin/products/:id/stock-movements'), ({ request, params }) => {
@@ -239,7 +309,8 @@ export const adminHandlers = [
         quantity: 'Số lượng không hợp lệ',
       })
     }
-    // [GIẢ ĐỊNH] nhập hàng: +quantity; hư hỏng: −quantity; kiểm kê: quantity là số đếm thực tế.
+    // Nhập hàng: số nhập thêm; hư hỏng, thất lạc: số mất đi; kiểm kê: số đếm thực tế, hệ thống
+    // ghi phần chênh lệch có dấu vào lịch sử (Bảng C.1).
     const delta =
       body.reason === 'restock'
         ? body.quantity!
@@ -263,6 +334,8 @@ export const adminHandlers = [
     const [, denied] = authorize(request, REVIEW_SEARCH)
     if (denied) return denied
     const url = new URL(request.url)
+    const invalidPage = pageError(url)
+    if (invalidPage) return invalidPage
     const productId = num(url.searchParams.get('product_id'))
     const aspect = url.searchParams.get('aspect')
     const polarity = url.searchParams.get('polarity') as Polarity | null
@@ -286,10 +359,10 @@ export const adminHandlers = [
           created_at: r.created_at,
           aspects: r.aspects,
           product: { id: product.id, name: product.name },
-          order_id: order?.id ?? null,
+          has_order: Boolean(order),
         }
       }),
-      ...REVIEWS.map((r) => ({ ...r, product: { id: a51.id, name: a51.name }, order_id: null })),
+      ...REVIEWS.map((r) => ({ ...r, product: { id: a51.id, name: a51.name }, has_order: false })),
     ]
     const list = pool.filter(
       (r) =>
@@ -308,18 +381,45 @@ export const adminHandlers = [
     return HttpResponse.json(paginate(list, url))
   }),
 
+  // Tóm tắt đơn liên quan của một đánh giá, không gồm thông tin nhận hàng (UC16 bước 4).
+  http.get(api('/reviews/:id/order'), ({ request, params }) => {
+    const [, denied] = authorize(request, REVIEW_SEARCH)
+    if (denied) return denied
+    const review = db.userReviews.find((r) => r.id === Number(params.id))
+    const order =
+      review && db.orders.find((o) => o.items.some((i) => i.id === review.order_item_id))
+    // Đánh giá nạp từ UIT-ViSFD không gắn với đơn hàng (UC16 luồng 4a).
+    if (!review || !order) return fail(404, 'NOT_FOUND', 'Đánh giá này không gắn với đơn hàng.')
+    const item = order.items.find((i) => i.id === review.order_item_id)!
+    const body: ReviewOrderSummary = {
+      order_code: order.code,
+      order_status: order.status,
+      delivered_at: order.history.find((h) => h.to_status === 'delivered')?.created_at ?? null,
+      payment_status: paymentOf(order).status,
+      product: {
+        id: item.product_id,
+        name: item.product_name,
+        unit_price: item.unit_price,
+        quantity: item.quantity,
+      },
+    }
+    return HttpResponse.json(body)
+  }),
+
   // ───────── UC19 ─────────
   http.get(api('/admin/users'), ({ request }) => {
     const [, denied] = authorize(request, ADMIN)
     if (denied) return denied
     const url = new URL(request.url)
+    const invalidPage = pageError(url)
+    if (invalidPage) return invalidPage
     const role = url.searchParams.get('role') as UserRole | null
     const list = db.users.filter((u) => !role || u.role === role).map(({ password: _p, ...u }) => u)
     return HttpResponse.json(paginate(list, url))
   }),
 
   http.post(api('/admin/users'), async ({ request }) => {
-    const [, denied] = authorize(request, ADMIN)
+    const [admin, denied] = authorize(request, ADMIN)
     if (denied) return denied
     const body = await readJson<CreateStaffRequest>(request)
     const details: Record<string, string> = {}
@@ -328,12 +428,14 @@ export const adminHandlers = [
     // Người mua tự đăng ký; quản trị viên chỉ tạo tài khoản nhân viên.
     if (!STAFF_ROLES.includes(body.role as (typeof STAFF_ROLES)[number]))
       details.role = 'Chọn vai trò nhân viên'
+    // Mật khẩu ban đầu do quản trị viên đặt, tối thiểu 8 ký tự (UC19 bước 2).
+    if ((body.password ?? '').length < 8) details.password = 'Tối thiểu 8 ký tự'
     if (Object.keys(details).length)
       return fail(422, 'VALIDATION_ERROR', 'Thông tin chưa hợp lệ.', details)
     if (db.users.some((u) => u.email === body.email)) {
       return fail(409, 'EMAIL_EXISTS', 'Email đã được sử dụng.', { email: 'Email đã được sử dụng' })
     }
-    // Thực tế hệ thống gửi lời mời đặt mật khẩu; mock dùng mật khẩu chung để đăng nhập thử.
+    // Quản trị viên trao mật khẩu ban đầu trực tiếp cho nhân viên; lời mời qua email là GĐ2.
     const user = {
       id: nextId('user'),
       email: body.email!,
@@ -341,9 +443,10 @@ export const adminHandlers = [
       role: body.role!,
       is_locked: false,
       last_login_at: null,
-      password: MOCK_PASSWORD,
+      password: body.password!,
     }
     db.users.push(user)
+    audit(admin.full_name, 'user.create', `Tài khoản ${user.email} (${ROLE_LABELS[user.role]})`)
     const { password: _p, ...publicUser } = user
     return HttpResponse.json(publicUser, { status: 201 })
   }),
@@ -361,21 +464,38 @@ export const adminHandlers = [
     if (body.role !== undefined && !USER_ROLES.includes(body.role)) {
       return fail(422, 'VALIDATION_ERROR', 'Vai trò không hợp lệ.', { role: 'Không hợp lệ' })
     }
-    if (body.role !== undefined) target.role = body.role
-    if (body.is_locked !== undefined) {
+    if (body.role !== undefined && body.role !== target.role) {
+      target.role = body.role
+      audit(admin.full_name, 'user.role', `Tài khoản ${target.email} → ${ROLE_LABELS[body.role]}`)
+    }
+    if (body.is_locked !== undefined && body.is_locked !== target.is_locked) {
       target.is_locked = body.is_locked
       // Khóa tài khoản → hủy mọi phiên đăng nhập (UC19 bước 4, TC-55).
       if (body.is_locked) revokeAllTokens(target.id)
+      audit(
+        admin.full_name,
+        body.is_locked ? 'user.lock' : 'user.unlock',
+        `Tài khoản ${target.email}`,
+      )
     }
     const { password: _p, ...publicUser } = target
     return HttpResponse.json(publicUser)
+  }),
+
+  http.get(api('/admin/audit-logs'), ({ request }) => {
+    const [, denied] = authorize(request, ADMIN)
+    if (denied) return denied
+    const url = new URL(request.url)
+    const invalidPage = pageError(url)
+    if (invalidPage) return invalidPage
+    return HttpResponse.json(paginate(db.auditLogs, url))
   }),
 
   // ───────── UC20, UC22 ─────────
   http.get(api('/admin/models'), ({ request }) => {
     const [, denied] = authorize(request, ADMIN)
     if (denied) return denied
-    return HttpResponse.json(db.models)
+    return HttpResponse.json(modelsOverview())
   }),
 
   http.get(api('/admin/models/:id'), ({ request, params }) => {
@@ -386,7 +506,7 @@ export const adminHandlers = [
   }),
 
   http.post(api('/admin/models/:id/approve'), ({ request, params }) => {
-    const [, denied] = authorize(request, ADMIN)
+    const [admin, denied] = authorize(request, ADMIN)
     if (denied) return denied
     const model = db.models.find((m) => m.id === Number(params.id))
     if (!model) return fail(404, 'NOT_FOUND', 'Không tìm thấy phiên bản.')
@@ -410,17 +530,32 @@ export const adminHandlers = [
       progress: 0,
     }
     db.runs.push(run)
+    audit(admin.full_name, 'model.approve', `Phiên bản mô hình ${model.name}`)
     return HttpResponse.json({ models: db.models, run })
   }),
 
   http.post(api('/admin/models/:id/reject'), ({ request, params }) => {
-    const [, denied] = authorize(request, ADMIN)
+    const [admin, denied] = authorize(request, ADMIN)
     if (denied) return denied
     const model = db.models.find((m) => m.id === Number(params.id))
     if (!model) return fail(404, 'NOT_FOUND', 'Không tìm thấy phiên bản.')
     if (model.status !== 'candidate')
       return fail(409, 'INVALID_TRANSITION', 'Chỉ từ chối được phiên bản ứng viên.')
     model.status = 'retired'
+    audit(admin.full_name, 'model.reject', `Phiên bản mô hình ${model.name}`)
+    return HttpResponse.json({ models: db.models })
+  }),
+
+  // Khôi phục phiên bản cũ: ngừng dùng → ứng viên, rồi duyệt theo UC22 như mô hình mới (UC20).
+  http.post(api('/admin/models/:id/restore'), ({ request, params }) => {
+    const [admin, denied] = authorize(request, ADMIN)
+    if (denied) return denied
+    const model = db.models.find((m) => m.id === Number(params.id))
+    if (!model) return fail(404, 'NOT_FOUND', 'Không tìm thấy phiên bản.')
+    if (model.status !== 'retired')
+      return fail(409, 'INVALID_TRANSITION', 'Chỉ khôi phục được phiên bản đã ngừng dùng.')
+    model.status = 'candidate'
+    audit(admin.full_name, 'model.restore', `Phiên bản mô hình ${model.name}`)
     return HttpResponse.json({ models: db.models })
   }),
 
@@ -434,8 +569,31 @@ export const adminHandlers = [
     )
   }),
 
-  http.post(api('/admin/runs'), async ({ request }) => {
+  http.get(api('/admin/runs/schedule'), ({ request }) => {
     const [, denied] = authorize(request, ADMIN)
+    if (denied) return denied
+    return HttpResponse.json(db.schedule)
+  }),
+
+  // Lịch chạy là một giờ cố định trong ngày; bật, tắt hoặc đổi giờ (UC21).
+  http.put(api('/admin/runs/schedule'), async ({ request }) => {
+    const [admin, denied] = authorize(request, ADMIN)
+    if (denied) return denied
+    const body = await readJson<RunSchedule>(request)
+    if (typeof body.enabled !== 'boolean' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(body.time ?? '')) {
+      return fail(422, 'VALIDATION_ERROR', 'Lịch chạy không hợp lệ.', { time: 'Dạng HH:mm' })
+    }
+    db.schedule = { enabled: body.enabled, time: body.time! }
+    audit(
+      admin.full_name,
+      'run.schedule',
+      db.schedule.enabled ? `Lịch chạy ${db.schedule.time} hằng ngày` : 'Tắt lịch chạy',
+    )
+    return HttpResponse.json(db.schedule)
+  }),
+
+  http.post(api('/admin/runs'), async ({ request }) => {
+    const [admin, denied] = authorize(request, ADMIN)
     if (denied) return denied
     refreshRuns()
     if (db.runs.some((r) => r.status === 'running')) {
@@ -456,6 +614,11 @@ export const adminHandlers = [
       progress: scope === 'new' ? 1 : 0,
     }
     db.runs.push(run)
+    audit(
+      admin.full_name,
+      'run.create',
+      `Lượt phân tích #${run.id} (${scope === 'all' ? 'toàn bộ dữ liệu' : 'đánh giá mới'})`,
+    )
     // Lượt chỉ gồm đánh giá mới, dùng mô hình đang hoạt động: công bố ngay (UC21 bước 4).
     if (scope === 'new') publish(run)
     const { diff: _d, ...view } = run
@@ -472,7 +635,7 @@ export const adminHandlers = [
   }),
 
   http.post(api('/admin/runs/:id/publish'), async ({ request, params }) => {
-    const [, denied] = authorize(request, ADMIN)
+    const [admin, denied] = authorize(request, ADMIN)
     if (denied) return denied
     refreshRuns()
     const run = db.runs.find((r) => r.id === Number(params.id))
@@ -485,12 +648,13 @@ export const adminHandlers = [
       return fail(409, 'SAMPLE_CHECK_REQUIRED', 'Cần kiểm mẫu và xác nhận trước khi duyệt công bố.')
     }
     publish(run)
+    audit(admin.full_name, 'run.publish', `Lượt phân tích #${run.id}`)
     const { diff: _d, ...view } = run
     return HttpResponse.json(view)
   }),
 
   http.post(api('/admin/runs/:id/reject'), ({ request, params }) => {
-    const [, denied] = authorize(request, ADMIN)
+    const [admin, denied] = authorize(request, ADMIN)
     if (denied) return denied
     refreshRuns()
     const run = db.runs.find((r) => r.id === Number(params.id))
@@ -499,6 +663,7 @@ export const adminHandlers = [
       return fail(409, 'INVALID_TRANSITION', 'Lượt này không ở trạng thái chờ công bố.')
     // Từ chối: số liệu công khai giữ nguyên lượt đang công bố (UC23 luồng 4a).
     run.status = 'rejected'
+    audit(admin.full_name, 'run.reject', `Lượt phân tích #${run.id}`)
     const { diff: _d, ...view } = run
     return HttpResponse.json(view)
   }),

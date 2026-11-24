@@ -32,6 +32,8 @@ export type ScreenCode =
   | 'MH-21'
   | 'MH-22'
   | 'MH-23'
+  /** Trang tĩnh Điều khoản sử dụng — Bảng 5.52 ghi mã "-". */
+  | 'TERMS'
 
 export interface ScreenMeta {
   code: ScreenCode
@@ -52,8 +54,8 @@ export interface ScreenMeta {
   states: string[]
   /** Chỗ board thiết kế còn lệch báo cáo — làm theo báo cáo, chờ board cập nhật. */
   designNotes?: string[]
-  /** Tên file trong docs/design/screens/ sau khi chạy `npm run design:extract`. */
-  designFile: string
+  /** Tên file trong docs/design/screens/ sau khi chạy `npm run design:extract`; null nếu board chưa vẽ. */
+  designFile: string | null
   status: 'todo' | 'in-progress' | 'done'
 }
 
@@ -69,9 +71,8 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     requirements: ['C1'],
     endpoints: ['GET /products', 'GET /brands'],
     components:
-      'Ô tìm kiếm; bộ lọc hãng, khoảng giá; sắp xếp; thẻ sản phẩm gồm ảnh, tên, giá, số sao, số đánh giá, khía cạnh được khen nhiều; phân trang',
+      'Ô tìm kiếm; bộ lọc hãng, khoảng giá; sắp xếp; thẻ sản phẩm gồm ảnh, tên, giá, số sao, số đánh giá; phân trang 20 sản phẩm mỗi trang',
     states: ['Không có kết quả: gợi ý bỏ bớt bộ lọc'],
-    designNotes: ['Thẻ sản phẩm trên board chưa có "khía cạnh được khen nhiều"'],
     designFile: 'MH-01-trang-chu-va-danh-muc.html',
     status: 'todo',
   },
@@ -90,10 +91,11 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
       'POST /cart/items',
     ],
     components:
-      'Ảnh, giá, thông số, số lượng còn, nút Thêm vào giỏ; biểu đồ mười khía cạnh kèm số lượt nhắc; danh sách đánh giá lọc theo khía cạnh và cực',
+      'Ảnh, giá, thông số, số lượng còn, nút Thêm vào giỏ; biểu đồ mười khía cạnh kèm số lượt nhắc; danh sách đánh giá lọc theo khía cạnh và cực, không hiện tên người viết, đánh giá của người mua trên hệ thống có nhãn Đã mua hàng',
     states: ['Khía cạnh chưa đủ dữ liệu', 'Sản phẩm mới chưa có đánh giá', 'Hết hàng'],
     designNotes: [
-      'Board hiện tên người viết đánh giá ("Trần Minh K.") — báo cáo 4.1.4: không hiển thị thông tin định danh người viết',
+      'Board hiện tên người viết đánh giá ("Trần Minh K.") — Bảng 5.52: không hiện tên người viết',
+      'Nhãn trên board là "✓ Đã mua tại Aspectra" — Bảng 5.52 ghi nhãn "Đã mua hàng"',
     ],
     designFile: 'MH-02-chi-tiet-san-pham.html',
     status: 'todo',
@@ -132,7 +134,7 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
       'Văn bản bị cắt',
     ],
     designNotes: [
-      'Dữ liệu mẫu trên board dùng τ = 70%; báo cáo mục 5.3.6 / Bảng 6.2 chốt τ = 0,80',
+      'Dữ liệu mẫu trên board dùng τ = 70%; báo cáo chốt τ = 0,80 và Phụ lục D yêu cầu dùng đúng giá trị này',
     ],
     designFile: 'MH-04-phan-tich-tuc-thoi.html',
     status: 'todo',
@@ -151,6 +153,23 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     states: ['Lỗi theo trường', 'Sai thông tin đăng nhập'],
     designFile: 'MH-05-dang-ky-dang-nhap.html',
     status: 'todo',
+  },
+
+  TERMS: {
+    code: 'TERMS',
+    title: 'Điều khoản sử dụng',
+    path: '/terms',
+    area: 'shop',
+    phase: 1,
+    useCases: [],
+    requirements: [],
+    endpoints: [],
+    components:
+      'Tính chất mô phỏng của danh mục sản phẩm và của thanh toán trực tuyến; nguồn dữ liệu đánh giá và quyền riêng tư của người viết (mục 4.1.4); liên kết từ chân trang và bước đặt hàng',
+    states: [],
+    designNotes: ['Board chưa vẽ trang này'],
+    designFile: null,
+    status: 'done',
   },
 
   // ───────── Khu tài khoản người mua ─────────
@@ -187,7 +206,7 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
   },
   'MH-08': {
     code: 'MH-08',
-    title: 'Thanh toán trực tuyến',
+    title: 'Thanh toán giả lập',
     path: '/payment/:paymentId',
     area: 'account',
     phase: 1,
@@ -195,11 +214,9 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     requirements: ['C10'],
     endpoints: ['GET /mock-pay/{payment_id}', 'POST /mock-pay/{payment_id}'],
     components:
-      'Thanh tiến trình; mã QR, số tiền, nội dung chuyển khoản; tóm tắt đơn; nút Xác nhận đã thanh toán và Hủy giao dịch',
+      'Thanh tiến trình; nhãn môi trường giả lập; mã QR minh họa, số tiền, nội dung chuyển khoản; tóm tắt đơn; nút Thanh toán thành công và Thanh toán thất bại',
     states: ['Đơn đã thanh toán'],
     designNotes: [
-      'Nút trên board là "✓ Thanh toán thành công / ✕ Thanh toán thất bại" — báo cáo: "Xác nhận đã thanh toán" và "Hủy giao dịch"',
-      'Board có dải "MÔI TRƯỜNG GIẢ LẬP", tiêu đề "(giả lập)", "Mã QR minh họa" — báo cáo: trang trình bày như trang quét mã thông thường, không ghi chú trình diễn',
       'Board có "Giữ hàng đến … (15 phút)" — báo cáo không có thời hạn giữ đơn chờ thanh toán (UC26 luồng 7b)',
     ],
     designFile: 'MH-08-thanh-toan-gia-lap.html',
@@ -296,10 +313,15 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     phase: 1,
     useCases: ['UC28'],
     requirements: ['B7'],
-    endpoints: ['GET /admin/orders/{id}', 'PATCH /admin/orders/{id}/status'],
+    endpoints: [
+      'GET /admin/orders/{id}',
+      'PATCH /admin/orders/{id}/status',
+      'PATCH /admin/orders/{id}/payment',
+    ],
     components:
-      'Thông tin nhận hàng, dòng đơn, thanh toán, lịch sử; nút bước tiếp theo hợp lệ; hủy đơn bắt buộc nhập lý do; ghi nhận đã thu tiền COD khi giao; đánh dấu cần hoàn tiền khi hủy đơn đã thanh toán',
+      'Thông tin nhận hàng, dòng đơn, thanh toán, lịch sử; nút bước tiếp theo hợp lệ; hủy đơn bắt buộc nhập lý do; ghi nhận đã thu tiền COD khi giao; đánh dấu cần hoàn tiền khi hủy đơn đã thanh toán; đánh dấu đã hoàn tiền sau khi hoàn cho khách',
     states: ['Đơn COD', 'Đơn vừa được người khác cập nhật'],
+    designNotes: ['Board chưa có nút "Đánh dấu đã hoàn tiền" kèm ghi chú (UC28 luồng 3b)'],
     designFile: 'MH-13-ban-hang-chi-tiet-don.html',
     status: 'todo',
   },
@@ -315,7 +337,7 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     requirements: ['B1', 'B4 (GĐ2)', 'S3 (GĐ2)'],
     endpoints: ['GET /dashboard/aspects', 'GĐ2: GET /dashboard/anomalies, GET /dashboard/export'],
     components:
-      'Bộ lọc thời gian, hãng; thẻ chỉ số; ma trận điểm chê theo sản phẩm và khía cạnh; chi tiết ô được chọn với phân bố khen, chê, trung vị. GĐ2 thêm cảnh báo chê / tốt bất thường, hàng rào IQR và kết xuất CSV, PDF',
+      'Bộ lọc thời gian, hãng; thẻ chỉ số (số đánh giá, số sản phẩm, tỉ lệ chê chung); ma trận điểm chê theo sản phẩm và khía cạnh; chi tiết ô được chọn với phân bố khen, chê, trung tính và trung vị điểm chê của khía cạnh. GĐ2 thêm cảnh báo chê / tốt bất thường, hàng rào IQR và kết xuất CSV, PDF',
     states: ['Ô dưới 8 lượt nhắc', 'GĐ2: cảnh báo, kết xuất (board thứ hai)'],
     designFile: 'MH-15-nganh-hang-tong-quan-phan-hoi.html',
     status: 'todo',
@@ -368,12 +390,12 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     phase: 1,
     useCases: ['UC16'],
     requirements: ['B2'],
-    endpoints: ['GET /reviews/search'],
+    endpoints: ['GET /reviews/search', 'GET /reviews/{id}/order'],
     components:
-      'Lọc theo từ khóa, sản phẩm, khía cạnh, cực, độ tin cậy, nguồn; đánh giá kèm nhãn và độ tin cậy, đánh dấu nhãn dưới ngưỡng; mở đơn liên quan',
+      'Lọc theo từ khóa, sản phẩm, khía cạnh, cực, độ tin cậy, nguồn; đánh giá kèm nhãn và độ tin cậy, đánh dấu nhãn dưới ngưỡng; mở tóm tắt đơn liên quan, không gồm thông tin nhận hàng',
     states: ['Không có kết quả'],
     designNotes: [
-      'Liên kết "mở đơn liên quan" trên board dẫn tới MH-13 (khu bán hàng) — CSKH không có quyền khu bán hàng; cần chốt màn xem đơn cho CSKH',
+      'Liên kết "mở đơn liên quan" trên board dẫn tới MH-13 (khu bán hàng) — báo cáo: mở tóm tắt đơn (mã đơn, trạng thái, ngày giao, thanh toán) ngay trên MH-18; đánh giá UIT-ViSFD không có liên kết',
     ],
     designFile: 'MH-18-cskh-tra-cuu-danh-gia.html',
     status: 'todo',
@@ -422,10 +444,13 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     phase: 1,
     useCases: ['UC19'],
     requirements: ['S2'],
-    endpoints: ['GET, POST /admin/users', 'PATCH /admin/users/{id}'],
+    endpoints: ['GET, POST /admin/users', 'PATCH /admin/users/{id}', 'GET /admin/audit-logs'],
     components:
-      'Bảng tài khoản lọc theo vai trò; tạo tài khoản nhân viên và gửi lời mời; khóa, mở khóa, đổi vai trò; nhật ký thao tác',
+      'Bảng tài khoản lọc theo vai trò; tạo tài khoản nhân viên với mật khẩu ban đầu; khóa, mở khóa, đổi vai trò; nhật ký thao tác',
     states: ['Không thao tác được trên tài khoản của chính mình'],
+    designNotes: [
+      'Board có nút "Tạo và gửi lời mời" — báo cáo: GĐ1 quản trị viên đặt mật khẩu ban đầu (tối thiểu 8 ký tự); lời mời qua email là GĐ2',
+    ],
     designFile: 'MH-21-he-thong-tai-khoan-va-phan-quyen.html',
     status: 'todo',
   },
@@ -437,13 +462,14 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     phase: 1,
     useCases: ['UC20'],
     requirements: ['S2'],
-    endpoints: ['GET /admin/models', 'GET /admin/models/{id}'],
+    endpoints: ['GET /admin/models', 'GET /admin/models/{id}', 'POST /admin/models/{id}/restore'],
     components:
-      'Phiên bản đang hoạt động; chỉ số vận hành; F1 theo khía cạnh; tham số T, τ, C; tiến độ dữ liệu cho chu kỳ kế tiếp; bảng phiên bản',
+      'Phiên bản đang hoạt động; chỉ số vận hành; F1 theo khía cạnh; tham số T, τ, C; tiến độ dữ liệu cho chu kỳ kế tiếp (số nhãn đã hiệu chỉnh so với mốc 400, QT-04); bảng phiên bản, khôi phục phiên bản cũ',
     states: ['Chỉ số ngoài ngưỡng được đánh dấu'],
     designNotes: [
-      'Board ghi τ = 0,70; báo cáo chốt τ = 0,80 cho phiên bản đầu (Bảng 6.2)',
+      'Board ghi τ = 0,70; báo cáo chốt τ = 0,80 và Phụ lục D yêu cầu dùng đúng giá trị này',
       'Board chưa vẽ trạng thái "chỉ số ngoài ngưỡng được đánh dấu" (độ trễ vượt NF-03, tỉ lệ nhãn dưới ngưỡng ngoài 10–20%)',
+      'Board chưa ghi số nhãn đã hiệu chỉnh so với mốc 400 (QT-04)',
     ],
     designFile: 'MH-22-he-thong-mo-hinh-phan-tich.html',
     status: 'todo',
@@ -458,13 +484,17 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     requirements: ['S5'],
     endpoints: [
       'POST, GET /admin/runs',
+      'GET, PUT /admin/runs/schedule',
       'GET /admin/runs/{id}/diff',
       'POST /admin/models/{id}/approve | reject',
       'POST /admin/runs/{id}/publish | reject',
     ],
     components:
-      'Chạy phân tích ngay; tiến trình bốn bước của chu kỳ cập nhật; điểm duyệt 1 so sánh chỉ số; tiến độ chạy lại; điểm duyệt 2 với báo cáo khác biệt, mẫu đảo cực và xác nhận đã kiểm tay; lịch sử lượt chạy',
+      'Chạy phân tích ngay; đặt lịch chạy hằng ngày; tiến trình bốn bước của chu kỳ cập nhật; điểm duyệt 1 so sánh chỉ số; tiến độ chạy lại; điểm duyệt 2 với báo cáo khác biệt, mẫu đảo cực và xác nhận đã kiểm tay; lịch sử lượt chạy',
     states: ['Chờ duyệt mô hình', 'Đang chạy lại', 'Chờ duyệt công bố', 'Đã công bố'],
+    designNotes: [
+      'Board chỉ hiển thị "Lịch tự động: 02:00 hằng ngày" — UC21: quản trị viên bật, tắt hoặc đổi giờ chạy',
+    ],
     designFile: 'MH-23-he-thong-phan-tich-lai-va-phe-duyet.html',
     status: 'todo',
   },

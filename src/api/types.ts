@@ -1,17 +1,16 @@
 /**
  * Kiểu dữ liệu API Giai đoạn 1 — viết tay theo báo cáo mục 5.3.7 (Bảng 5.51: khu mua sắm,
- * mua bán và đánh giá) và Phụ lục C (Bảng C.1: khu quản trị).
+ * mua bán và đánh giá) và Phụ lục C (Bảng C.1: khu quản trị; Bảng C.2: danh mục mã lỗi).
  *
  * Khi backend FastAPI chạy được, sinh kiểu tự động bằng `npm run gen:api`
  * (ra file src/api/schema.gen.ts) rồi thay dần các kiểu dưới đây bằng kiểu sinh ra,
  * để hai phía luôn khớp nhau như báo cáo yêu cầu.
  *
- * Quy ước chú thích:
- * - [ĐỀ XUẤT]: báo cáo chưa ghi nhưng màn hình trong Bảng 5.52 cần → thống nhất với backend.
- * - [GIẢ ĐỊNH]: báo cáo chỉ ghi tên trường chung chung, frontend đang đoán cấu trúc.
- * Danh sách đầy đủ kèm vị trí trong báo cáo: docs/report/can-bo-sung-bao-cao.md (BS-01 → BS-27).
+ * Báo cáo ghi tên trường bằng lời; tên trường tiếng Anh ở đây là cách frontend đặt, cần thống nhất
+ * với backend. Chú thích [GIẢ ĐỊNH] đánh dấu chỗ báo cáo chưa nói rõ cấu trúc — danh sách ở
+ * docs/report/can-bo-sung-bao-cao.md.
  */
-import type { AnomalyFlagCode, AspectCode, Polarity } from '@/constants/aspects'
+import type { AnomalyFlagCode, AspectCode, DashboardPeriod, Polarity } from '@/constants/aspects'
 import type {
   ManualStockReason,
   ModelStatus,
@@ -20,6 +19,7 @@ import type {
   PaymentStatus,
   ProductStatus,
   RunStatus,
+  StaffOrderSort,
   StockReason,
 } from '@/constants/orders'
 import type { UserRole } from '@/constants/roles'
@@ -28,12 +28,15 @@ export type { ProductStatus }
 
 // ───────────────────────── Chung ─────────────────────────
 
+/**
+ * Phân trang (quy ước dưới Bảng 5.51): page bắt đầu từ 1; size mặc định 20, riêng danh sách đánh
+ * giá mặc định 10; tối đa 50. Phản hồi gồm items, page, size, total.
+ */
 export interface Page<T> {
   items: T[]
   page: number
+  size: number
   total: number
-  /** [ĐỀ XUẤT] trả kèm size để tính số trang không cần nhớ tham số đã gửi. */
-  size?: number
 }
 
 export interface PageParams {
@@ -42,7 +45,7 @@ export interface PageParams {
 }
 
 /**
- * Cấu trúc lỗi thống nhất (mục 5.3.7): mã lỗi dạng chữ, thông điệp cho người dùng,
+ * Cấu trúc lỗi thống nhất (mục 5.3.7): mã lỗi dạng chữ (Bảng C.2), thông điệp cho người dùng,
  * chi tiết theo từng trường nếu có.
  */
 export interface ApiErrorBody {
@@ -71,25 +74,22 @@ export interface ProductListParams extends PageParams {
 export interface ProductSummary {
   id: number
   name: string
-  /** [GIẢ ĐỊNH] Bảng 5.51 ghi "brand"; đang giả định là object {id, name}. */
   brand: Brand
   price: number
   image_url: string | null
   avg_star: number
   review_count: number
-  /** [ĐỀ XUẤT] số lượng còn (products.stock) — MH-02 "số lượng còn", nhãn "Hết hàng". */
-  stock?: number
-  /** [ĐỀ XUẤT] nhãn "Sản phẩm mới" chưa đủ dữ liệu đánh giá (QT-03b). */
-  is_new?: boolean
-  /** [ĐỀ XUẤT] MH-01: thẻ sản phẩm hiện "khía cạnh được khen nhiều" (Bảng 5.52). */
-  top_aspect?: { aspect: AspectCode; positive_ratio: number; n_total: number } | null
+  stock: number
+  /** Chưa có khía cạnh nào đạt 8 lượt nhắc — trạng thái sản phẩm mới ở QT-03b. */
+  is_new: boolean
 }
 
 export interface ProductDetail extends ProductSummary {
+  images: string[]
+  description: string | null
   /** Thông số kỹ thuật, lưu JSONB — cấu trúc khác nhau giữa các dòng máy. */
   specs: Record<string, string>
-  description?: string | null
-  status?: ProductStatus
+  status: ProductStatus
 }
 
 /** anomaly_flag trong CSDL (quy tắc IQR, mục 5.2.9). */
@@ -116,18 +116,22 @@ export interface ReviewAspectLabel {
   below_tau?: boolean
 }
 
-/** review_source. Đánh giá không hiển thị thông tin định danh người viết (mục 4.1.4). */
+/**
+ * review_source (Bảng 5.44): visfd = nạp từ UIT-ViSFD; user = người mua viết sau khi nhận hàng,
+ * hiển thị nhãn "Đã mua hàng". Đánh giá không hiển thị thông tin định danh người viết (mục 4.1.4).
+ */
 export type ReviewSource = 'visfd' | 'user'
 
 export interface Review {
   id: number
   star: number
   content: string
-  source?: ReviewSource
-  created_at?: string | null
+  source: ReviewSource
+  created_at: string | null
   aspects: ReviewAspectLabel[]
 }
 
+/** Sắp xếp mới nhất trước; size mặc định 10, tối đa 50. */
 export interface ReviewListParams extends PageParams {
   aspect?: AspectCode
   polarity?: Polarity
@@ -136,8 +140,7 @@ export interface ReviewListParams extends PageParams {
 export interface AspectInfo {
   code: AspectCode
   name: string
-  /** [ĐỀ XUẤT] thứ tự hiển thị lưu trong bảng aspects (mục 5.3.5). */
-  display_order?: number
+  display_order: number
 }
 
 // ───────────────────────── Gợi ý (UC04) ─────────────────────────
@@ -151,6 +154,15 @@ export interface RecommendationParams {
   limit?: number
 }
 
+/** Số liệu của một khía cạnh được chọn (Bảng 5.51). */
+export interface RecommendationAspectScore {
+  aspect: AspectCode
+  smoothed_score: number
+  n_pos: number
+  n_total: number
+  enough_data: boolean
+}
+
 export interface Recommendation {
   product: ProductSummary
   /** Trung bình các điểm đã làm mịn ở những khía cạnh được chọn, 0..1. */
@@ -158,13 +170,7 @@ export interface Recommendation {
   /** Ví dụ: "được xếp cao vì 87% đánh giá khen pin trên 54 lượt nhắc". */
   explanation: string
   insufficient_data: boolean
-  /** [ĐỀ XUẤT] điểm từng khía cạnh đã chọn để vẽ thanh như thiết kế MH-03. */
-  aspect_scores?: {
-    aspect: AspectCode
-    smoothed_score: number
-    n_total: number
-    enough_data: boolean
-  }[]
+  aspect_scores: RecommendationAspectScore[]
 }
 
 export interface RecommendationResponse {
@@ -174,7 +180,7 @@ export interface RecommendationResponse {
 // ───────────────────────── Phân tích tức thời (UC06) và UC-A1 ─────────────────────────
 
 export interface AnalyzeRequest {
-  /** 1–1.000 ký tự. */
+  /** 1–1.000 ký tự; sai → 422 TEXT_INVALID. */
   text: string
 }
 
@@ -246,7 +252,7 @@ export interface Cart {
 
 export interface AddCartItemRequest {
   product_id: number
-  /** ≥ 1; tổng trong giỏ không vượt tồn kho (409). */
+  /** ≥ 1; tổng trong giỏ không vượt tồn kho (409 OUT_OF_STOCK). */
   quantity: number
 }
 
@@ -261,32 +267,32 @@ export interface CreateOrderRequest {
 }
 
 export interface CreateOrderResponse {
-  /** [ĐỀ XUẤT] trả kèm id để mở MH-09 / MH-10, vì GET /me/orders/{id} dùng id. */
-  id?: number
+  id: number
   code: string
   status: OrderStatus
   total: number
-  /** Chỉ có khi payment_method = mock_online: địa chỉ trang thanh toán giả lập (MH-08). */
-  redirect_url?: string | null
+  /** Chỉ có khi mock_online: đường dẫn tương đối của giao diện, dạng /payment/{payment_id}. */
+  redirect_url: string | null
 }
 
+/** GET /mock-pay/{payment_id}: "id và mã đơn, số tiền, nội dung chuyển khoản, trạng thái thanh toán". */
 export interface MockPayment {
   payment_id: number
+  /** [GIẢ ĐỊNH] "id" trong Bảng 5.51 hiểu là id của đơn, để mở kết quả đặt hàng (MH-09). */
+  order_id: number
   order_code: string
   amount: number
-  /** [ĐỀ XUẤT] MH-08 hiện nội dung chuyển khoản và trạng thái "Đơn đã thanh toán". */
-  transfer_content?: string
-  status?: PaymentStatus
-  order_id?: number
+  transfer_content: string
+  status: PaymentStatus
 }
 
 export interface MockPayRequest {
-  /** true: "Xác nhận đã thanh toán"; false: "Hủy giao dịch". */
+  /** true: "Thanh toán thành công"; false: "Thanh toán thất bại" (UC26 bước 7, luồng 7a). */
   success: boolean
 }
 
 export interface MockPayResponse {
-  order_id?: number
+  order_id: number
   order_code: string
   order_status: OrderStatus
   payment_status: PaymentStatus
@@ -314,13 +320,26 @@ export interface OrderItem {
   review_id: number | null
 }
 
+/**
+ * Một dòng order_status_history (mục 5.3.5: mọi lần đổi trạng thái có lịch sử kèm người thực
+ * hiện). Bảng 5.45: trạng thái trước khác trạng thái sau.
+ */
 export interface OrderStatusEvent {
   from_status: OrderStatus | null
   to_status: OrderStatus
-  /** Người thực hiện (mục 5.3.5: mọi lần đổi trạng thái có lịch sử kèm người thực hiện). */
   actor: string
   note?: string | null
   created_at: string
+}
+
+/**
+ * [GIẢ ĐỊNH] Lần đánh dấu đã hoàn tiền (UC28 luồng 3b). Không ghi vào order_status_history được
+ * vì trạng thái đơn giữ nguyên (CHECK trước ≠ sau ở Bảng 5.45) — giao diện ghép vào dòng thời gian.
+ */
+export interface RefundRecord {
+  actor: string
+  note: string | null
+  refunded_at: string
 }
 
 export interface OrderSummary {
@@ -331,17 +350,21 @@ export interface OrderSummary {
   status: OrderStatus
   payment_method: PaymentMethod
   payment_status: PaymentStatus
-  /** [ĐỀ XUẤT] MH-10 hiện tên sản phẩm đầu và số dòng ở danh sách. */
+  /** [GIẢ ĐỊNH] MH-10 hiện tên sản phẩm đầu và số dòng ở danh sách. */
   item_count?: number
+  first_item_name?: string
 }
 
+/** GET /me/orders/{id} và GET /admin/orders/{id}. */
 export interface OrderDetail extends OrderSummary {
   items: OrderItem[]
   shipping: ShippingInfo
   subtotal: number
   shipping_fee: number
-  cancel_reason?: string | null
+  cancel_reason: string | null
   history: OrderStatusEvent[]
+  /** Chỉ có sau khi nhân viên đánh dấu đã hoàn tiền. */
+  refund: RefundRecord | null
 }
 
 export interface MyOrderListParams extends PageParams {
@@ -349,6 +372,7 @@ export interface MyOrderListParams extends PageParams {
 }
 
 export interface CancelOrderRequest {
+  /** Bắt buộc; thiếu → 422 VALIDATION_ERROR. */
   reason: string
 }
 
@@ -356,16 +380,31 @@ export interface StaffOrderListParams extends PageParams {
   status?: OrderStatus
   /** Tìm theo mã đơn. */
   q?: string
+  sort?: StaffOrderSort
 }
 
-/** [ĐỀ XUẤT] MH-12 có thẻ đếm theo trạng thái và số đơn cần hoàn tiền. */
-export interface StaffOrderPage extends Page<OrderSummary & { customer_name?: string }> {
-  counts?: Partial<Record<OrderStatus, number>> & { refund_pending?: number }
+export interface StaffOrderSummary extends OrderSummary {
+  customer_name: string
+  /** Cờ cần hoàn tiền (payment_status = refund_pending). */
+  refund_pending: boolean
+}
+
+/** Thẻ đếm MH-12: số đơn theo từng trạng thái và số đơn cần hoàn tiền. */
+export type StaffOrderCounts = Partial<Record<OrderStatus, number>> & { refund_pending: number }
+
+export interface StaffOrderPage extends Page<StaffOrderSummary> {
+  counts: StaffOrderCounts
 }
 
 export interface UpdateOrderStatusRequest {
   to_status: OrderStatus
   /** Bắt buộc khi hủy (lý do). */
+  note?: string
+}
+
+/** PATCH /admin/orders/{id}/payment — chỉ áp dụng cho thanh toán đang cần hoàn tiền. */
+export interface UpdatePaymentRequest {
+  status: 'refunded'
   note?: string
 }
 
@@ -407,8 +446,7 @@ export interface AspectFeedbackResponse {
 
 /** UC12 — bảng điều khiển. */
 export interface DashboardParams {
-  /** [GIẢ ĐỊNH] khoảng thời gian, ví dụ "30d", "90d", "all". */
-  period?: string
+  period?: DashboardPeriod
   brand_id?: number
 }
 
@@ -416,8 +454,12 @@ export interface DashboardCell {
   aspect: AspectCode
   /** Điểm chê đã làm mịn 0..1. */
   smoothed_negative: number
+  n_pos: number
+  n_neg: number
+  n_neu: number
   n_total: number
   enough_data: boolean
+  /** Giai đoạn 1 luôn "none"; cảnh báo hiển thị ở Giai đoạn 2 (UC13). */
   anomaly: AnomalyFlag
 }
 
@@ -428,24 +470,25 @@ export interface DashboardRow {
 
 export interface DashboardResponse {
   run_id: number
-  /** [ĐỀ XUẤT] thẻ chỉ số tổng hợp trên MH-15. */
-  summary?: { review_count: number; product_count: number; negative_ratio: number }
+  /** Thẻ chỉ số: số đánh giá, số sản phẩm, tỉ lệ chê chung. */
+  summary: { review_count: number; product_count: number; negative_rate: number }
   rows: DashboardRow[]
+  /** Trung vị điểm chê của từng khía cạnh trên các sản phẩm (chi tiết ô, UC12 bước 4). */
+  aspect_medians: { aspect: AspectCode; median_negative: number }[]
 }
 
 /** UC15 — sản phẩm và tồn kho. */
 export interface AdminProduct extends ProductDetail {
   sku: string
-  stock: number
-  status: ProductStatus
-  images?: string[]
 }
+
+export type StockState = 'low' | 'out'
 
 export interface AdminProductListParams extends PageParams {
   q?: string
   brand_id?: number
-  /** [GIẢ ĐỊNH] lọc "sắp hết", "hết hàng" (UC15 bước 1). */
-  stock_state?: 'low' | 'out'
+  /** low: tồn kho từ 1 đến 5; out: bằng 0. */
+  stock_state?: StockState
   status?: ProductStatus
 }
 
@@ -463,7 +506,7 @@ export interface UpsertProductRequest {
 export interface StockMovement {
   id: number
   reason: StockReason
-  /** Số lượng có dấu: + nhập, − xuất. */
+  /** Phần thay đổi có dấu: + nhập, − xuất; với kiểm kê là phần chênh lệch hệ thống tự tính. */
   quantity: number
   note?: string | null
   actor: string | null
@@ -471,6 +514,10 @@ export interface StockMovement {
   created_at: string
 }
 
+/**
+ * restock: quantity là số nhập thêm; damage (hư hỏng, thất lạc): số mất đi;
+ * stocktake: số đếm thực tế, hệ thống ghi phần chênh lệch có dấu vào lịch sử.
+ */
 export interface CreateStockMovementRequest {
   reason: ManualStockReason
   quantity: number
@@ -494,8 +541,20 @@ export interface ReviewSearchParams extends PageParams {
 
 export interface ReviewSearchItem extends Review {
   product: Pick<ProductSummary, 'id' | 'name'>
-  /** Có khi đánh giá do người mua viết: để "mở đơn liên quan" (UC16 bước 4). */
-  order_id?: number | null
+  /** Có đơn liên quan hay không (đánh giá nạp từ UIT-ViSFD không gắn đơn — UC16 luồng 4a). */
+  has_order: boolean
+}
+
+/**
+ * GET /reviews/{id}/order: tóm tắt đơn liên quan cho CSKH và quản lý ngành hàng, KHÔNG gồm thông
+ * tin nhận hàng (chỉ nhân viên bán hàng cần để xử lý đơn, UC28). 404 khi đánh giá không gắn đơn.
+ */
+export interface ReviewOrderSummary {
+  order_code: string
+  order_status: OrderStatus
+  delivered_at: string | null
+  payment_status: PaymentStatus
+  product: { id: number; name: string; unit_price: number; quantity: number }
 }
 
 /** UC19 — tài khoản và phân quyền. */
@@ -512,15 +571,30 @@ export interface AdminUserListParams extends PageParams {
   role?: UserRole
 }
 
+/**
+ * Quản trị viên đặt mật khẩu ban đầu (tối thiểu 8 ký tự) và trao trực tiếp cho nhân viên;
+ * lời mời qua email thuộc Giai đoạn 2 (UC19).
+ */
 export interface CreateStaffRequest {
   full_name: string
   email: string
   role: Exclude<UserRole, 'buyer'>
+  password: string
 }
 
 export interface UpdateUserRequest {
   role?: UserRole
   is_locked?: boolean
+}
+
+/** GET /admin/audit-logs: người thực hiện, thao tác, đối tượng, thời điểm; mới nhất trước. */
+export interface AuditLog {
+  id: number
+  actor: string
+  /** [GIẢ ĐỊNH] mã thao tác dạng chữ, ví dụ user.create, user.lock, model.approve. */
+  action: string
+  target: string
+  created_at: string
 }
 
 /** UC20, UC22 — phiên bản mô hình. */
@@ -536,14 +610,32 @@ export interface ModelVersion {
     ece?: number
     per_aspect_f1?: Partial<Record<AspectCode, number>>
   }
-  params: { temperature: number; tau: number; other_threshold?: number; smoothing_c?: number }
-  /** Chỉ số vận hành (UC20 bước 2). */
+  /** Tham số T (nhiệt độ hiệu chuẩn) và τ (ngưỡng tin cậy) của phiên bản. */
+  params: { temperature: number; tau: number; other_threshold?: number }
+  /** Chỉ số vận hành (UC20 bước 2) — chỉ phiên bản đang hoạt động có. */
   ops?: {
     analyze_latency_p95_ms?: number
     below_tau_ratio?: number
     author_correction_ratio?: number
-    corrected_labels?: number
   }
+}
+
+/** Tham số làm mịn hiện hành của từng khía cạnh (bảng aspect_priors), không thuộc phiên bản. */
+export interface AspectPrior {
+  aspect: AspectCode
+  p_global: number
+  c: number
+}
+
+/**
+ * GET /admin/models: danh sách phiên bản, C hiện hành của từng khía cạnh, số nhãn đã hiệu chỉnh
+ * tích lũy và mốc 400 nhãn cho chu kỳ kế tiếp (QT-04).
+ */
+export interface ModelsOverview {
+  items: ModelVersion[]
+  aspect_priors: AspectPrior[]
+  corrected_labels: number
+  label_target: number
 }
 
 export interface ModelDecisionRequest {
@@ -555,12 +647,14 @@ export interface AnalysisRun {
   id: number
   model_id: number
   status: RunStatus
-  /** Lượt chạy lại toàn bộ dữ liệu (đi qua hai điểm duyệt) hay lượt theo lịch (công bố ngay). */
+  /** Lượt chạy lại toàn bộ dữ liệu (đi qua hai điểm duyệt) hay lượt chỉ gồm đánh giá mới. */
   full_rerun: boolean
+  /** [GIẢ ĐỊNH] lượt do lịch tự động tạo (luôn scope = new). */
+  scheduled?: boolean
   started_at: string
   finished_at?: string | null
-  /** [ĐỀ XUẤT] tiến độ để vẽ thanh "đang chạy lại" (MH-23). */
-  progress?: number
+  /** Tiến độ 0–1. */
+  progress: number
 }
 
 export interface CreateRunRequest {
@@ -570,8 +664,10 @@ export interface CreateRunRequest {
 
 export interface RunDiffReport {
   run_id: number
+  /** Số sản phẩm đổi hạng và biên độ lớn nhất. */
   rank_changes: number
   max_rank_shift: number
+  /** Thay đổi sản phẩm đứng đầu từng khía cạnh. */
   top_changes: { aspect: AspectCode; before: string; after: string }[]
   polarity_flip_ratio: number
   /** Vượt ngưỡng → bắt buộc xác nhận đã kiểm mẫu trước khi duyệt công bố. */
@@ -583,10 +679,18 @@ export interface RunDiffReport {
     before: Polarity
     after: Polarity
   }[]
+  /** Sản phẩm vào (entered = true) hoặc ra khỏi trạng thái chưa đủ dữ liệu. */
   enough_data_changes: { product_id: number; name: string; entered: boolean }[]
 }
 
 export interface PublishRunRequest {
   sample_checked: boolean
   note?: string
+}
+
+/** GET, PUT /admin/runs/schedule: chạy hằng ngày vào một giờ cố định; lượt theo lịch scope = new. */
+export interface RunSchedule {
+  enabled: boolean
+  /** "HH:mm". */
+  time: string
 }

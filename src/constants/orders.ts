@@ -48,7 +48,17 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   mock_online: 'Thanh toán trực tuyến',
 }
 
-export const PAYMENT_STATUSES = ['pending', 'succeeded', 'failed', 'refund_pending'] as const
+/**
+ * payment_status (Bảng 5.44). Đơn đã thanh toán trực tuyến rồi bị hủy → refund_pending; nhân viên
+ * bán hàng hoàn tiền cho khách rồi đánh dấu refunded (QT-06, UC28 luồng 3b).
+ */
+export const PAYMENT_STATUSES = [
+  'pending',
+  'succeeded',
+  'failed',
+  'refund_pending',
+  'refunded',
+] as const
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number]
 
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
@@ -56,7 +66,15 @@ export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   succeeded: 'Đã thanh toán',
   failed: 'Thanh toán thất bại',
   refund_pending: 'Cần hoàn tiền',
+  refunded: 'Đã hoàn tiền',
 }
+
+/** Sắp xếp danh sách đơn của nhân viên (Bảng 5.51: sort). Mặc định chờ lâu nhất trước. */
+export const STAFF_ORDER_SORTS = ['waiting_longest', 'newest'] as const
+export type StaffOrderSort = (typeof STAFF_ORDER_SORTS)[number]
+
+/** Ngưỡng "sắp hết": tồn kho từ 1 đến 5 chiếc; "hết hàng": bằng 0 (UC15, Bảng C.1). */
+export const LOW_STOCK_MAX = 5
 
 /** stock_reason — ba lý do điều chỉnh tay (UC15 bước 4); order, order_cancel do hệ thống ghi. */
 export const STOCK_REASONS = ['order', 'order_cancel', 'restock', 'stocktake', 'damage'] as const
@@ -79,6 +97,12 @@ export const PRODUCT_STATUS_LABELS = {
 export type ProductStatus = keyof typeof PRODUCT_STATUS_LABELS
 
 // ───────── Chu kỳ cập nhật mô hình (QT-04) ─────────
+
+/**
+ * Điều kiện cho phép bắt đầu chu kỳ tái huấn luyện: kho phản hồi có từ 400 nhãn đã hiệu chỉnh
+ * (QT-04 bước 2, khoảng 5% tập huấn luyện 7.786 mẫu). MH-22 hiển thị số nhãn đã tích lũy so với mốc.
+ */
+export const RETRAIN_LABEL_TARGET = 400
 
 export const MODEL_STATUS_LABELS = {
   candidate: 'Ứng viên',

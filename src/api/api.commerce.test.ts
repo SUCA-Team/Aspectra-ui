@@ -259,3 +259,79 @@ describe('Viết đánh giá sau khi nhận hàng (C6, A1)', () => {
     )
   })
 })
+
+describe('Hoàn tiền và danh sách đơn của nhân viên (UC28, Bảng 5.51)', () => {
+  /** Đơn thanh toán trực tuyến thành công rồi bị nhân viên hủy → cần hoàn tiền. */
+  async function cancelledPaidOrder() {
+    const created = await placeOrder([[A51, 1]], online)
+    await ordersApi.submitMockPayment(Number(created.redirect_url!.split('/').at(-1)), true)
+    await loginAs(ACCOUNTS.sales)
+    await salesApi.updateStatus(created.id, { to_status: 'cancelled', note: 'Khách đổi ý' })
+    return created
+  }
+
+  it('luồng 3b: đánh dấu đã hoàn tiền → refunded, lịch sử ghi người thực hiện; lần hai 409', async () => {
+    const created = await cancelledPaidOrder()
+    expect((await salesApi.list({})).items[0]?.refund_pending).toBe(true)
+    const order = await salesApi.updatePayment(created.id, {
+      status: 'refunded',
+      note: 'Đã chuyển khoản trả khách',
+    })
+    expect(order.payment_status).toBe('refunded')
+    expect(order.status).toBe('cancelled')
+    expect(order.refund).toMatchObject({
+      actor: 'Trần Thị Lan',
+      note: 'Đã chuyển khoản trả khách',
+    })
+    // Trạng thái đơn không đổi nên lịch sử đơn không thêm dòng (CHECK trước ≠ sau, Bảng 5.45).
+    expect(order.history.every((h) => h.from_status !== h.to_status)).toBe(true)
+    expect((await salesApi.list({})).counts.refund_pending).toBe(0)
+    await expectApiError(
+      salesApi.updatePayment(created.id, { status: 'refunded' }),
+      409,
+      'INVALID_TRANSITION',
+    )
+  })
+
+  it('đơn không có khoản cần hoàn → 409 INVALID_TRANSITION', async () => {
+    const created = await placeOrder([[A51, 1]])
+    await loginAs(ACCOUNTS.sales)
+    await expectApiError(
+      salesApi.updatePayment(created.id, { status: 'refunded' }),
+      409,
+      'INVALID_TRANSITION',
+    )
+  })
+
+  it('sort: chờ lâu nhất trước (mặc định) hoặc mới nhất trước; phản hồi có size', async () => {
+    const first = await placeOrder([[A51, 1]])
+    const second = await placeOrder([[NOTE_9S, 1]])
+    await loginAs(ACCOUNTS.sales)
+    const oldest = await salesApi.list({})
+    expect(oldest.items.map((o) => o.id)).toEqual([first.id, second.id])
+    expect(oldest.size).toBe(20)
+    const newest = await salesApi.list({ sort: 'newest' })
+    expect(newest.items.map((o) => o.id)).toEqual([second.id, first.id])
+    expect(newest.counts.pending_confirmation).toBe(2)
+  })
+
+  it('người mua hủy đơn không nhập lý do → 422', async () => {
+    const created = await placeOrder([[A51, 1]])
+    await expectApiError(ordersApi.cancelMine(created.id, { reason: ' ' }), 422, 'VALIDATION_ERROR')
+  })
+
+  it('GET /mock-pay trả id đơn, mã đơn, số tiền, nội dung chuyển khoản, trạng thái thanh toán', async () => {
+    const created = await placeOrder([[A51, 1]], online)
+    const paymentId = Number(created.redirect_url!.split('/').at(-1))
+    expect(created.redirect_url).toBe(`/payment/${paymentId}`)
+    const payment = await ordersApi.getMockPayment(paymentId)
+    expect(payment).toMatchObject({
+      payment_id: paymentId,
+      order_id: created.id,
+      order_code: created.code,
+      amount: created.total,
+      status: 'pending',
+    })
+    expect(payment.transfer_content).toBeTruthy()
+  })
+})

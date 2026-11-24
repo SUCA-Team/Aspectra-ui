@@ -21,7 +21,16 @@ import {
 } from '@/constants/orders'
 import { fakeAnalyze } from '../analyzer'
 import { db, nextId, nowIso, SHIPPING_FEE, type MockOrder } from '../db'
-import { api, authorize, fail, findProduct, paginate, readJson, toSummary } from '../http'
+import {
+  api,
+  authorize,
+  fail,
+  findProduct,
+  pageError,
+  paginate,
+  readJson,
+  toSummary,
+} from '../http'
 import {
   actorName,
   changeStatus,
@@ -196,6 +205,7 @@ export const shopHandlers = [
       shipping_fee: SHIPPING_FEE,
       total: subtotal + SHIPPING_FEE,
       cancel_reason: null,
+      refund: null,
       history: [
         {
           from_status: null,
@@ -252,7 +262,7 @@ export const shopHandlers = [
       payment.status = 'succeeded'
       changeStatus(order, 'pending_confirmation', actorName(user))
     } else {
-      // Hủy giao dịch: thanh toán thất bại, hủy đơn, hoàn tồn kho (UC26 luồng 7a, TC-36).
+      // Thanh toán thất bại: hủy đơn, hoàn tồn kho (UC26 luồng 7a, TC-36).
       changeStatus(order, 'cancelled', 'Hệ thống', 'Thanh toán không thành công')
       payment.status = 'failed'
     }
@@ -269,6 +279,8 @@ export const shopHandlers = [
     const [user, denied] = authorize(request, BUYER)
     if (denied) return denied
     const url = new URL(request.url)
+    const invalidPage = pageError(url)
+    if (invalidPage) return invalidPage
     const status = url.searchParams.get('status') as OrderStatus | null
     if (status && !ORDER_STATUSES.includes(status)) {
       return fail(422, 'VALIDATION_ERROR', 'Trạng thái không hợp lệ.', { status: 'Không hợp lệ' })
@@ -277,7 +289,7 @@ export const shopHandlers = [
       .filter((o) => o.user_id === user.id && (!status || o.status === status))
       .sort((a, b) => b.id - a.id)
       .map(toOrderSummary)
-    return HttpResponse.json(paginate(list, url, 10))
+    return HttpResponse.json(paginate(list, url))
   }),
 
   http.get(api('/me/orders/:id'), ({ request, params }) => {

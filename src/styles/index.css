@@ -1,36 +1,36 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens theo báo cáo Bảng D.1 "Thông số ngôn ngữ thiết kế" (nguồn chuẩn). Màu trùng với
- * board thiết kế (docs/design/aspectra-ui-board.html); kiểu chữ, cỡ chữ, bo góc và vùng chạm lấy
- * theo D.1 vì board còn lệch (xem docs/DESIGN-SYNC.md).
- * Dùng trong JSX qua tiện ích Tailwind, ví dụ: bg-primary, text-ink, border-line, text-pos-fg.
+ * Design tokens theo báo cáo Bảng D.1 "Thông số ngôn ngữ thiết kế" và mục 5.3.8 (nguồn chuẩn).
+ * Giá trị D.1 không quy định (bo góc thẻ, cỡ tiêu đề phụ…) lấy theo board thiết kế
+ * (docs/design/aspectra-ui-board.html). Chỗ board còn lệch D.1 ghi ở docs/DESIGN-SYNC.md.
+ * Dùng trong JSX qua tiện ích Tailwind, ví dụ: bg-primary, text-ink, border-line, h-ctl.
  * Đổi giá trị ở đây là đổi cho toàn bộ ứng dụng — không hard-code mã màu trong component.
  */
 @theme {
-  /* D.1: một họ phông Raleway 400–800, hỗ trợ đủ dấu tiếng Việt. */
-  --font-sans: 'Raleway', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* D.1: Be Vietnam Pro 400–700, thiết kế riêng cho tiếng Việt; chữ số thẳng hàng. */
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* Thương hiệu */
+  /* Thương hiệu: xanh dương cho thanh đầu trang, nút chính, thanh lọc, liên kết. */
   --color-primary: #1d4ed8;
   --color-primary-strong: #1e3a8a;
   --color-primary-soft: #eaf0fb;
   --color-primary-tint: #dbeafe;
 
-  /* Chữ */
+  /* Chữ: xanh đậm cho tiêu đề và nội dung; hai màu chữ phụ. */
   --color-ink: #0b2a6f;
   --color-ink-2: #3d4b6b;
   --color-muted: #5b6785;
   --color-disabled: #8090b0;
 
-  /* Nền và viền */
+  /* Nền và bề mặt */
   --color-page: #f5f8ff;
   --color-page-staff: #f3f6fc;
   --color-surface: #ffffff;
   --color-line: #dce6fa;
   --color-line-strong: #c9d6f0;
 
-  /* Giá và sao */
+  /* D.1: giá màu đỏ #D92D20 trên thẻ sản phẩm, trang chi tiết, giỏ hàng và đơn hàng. */
   --color-price: #d92d20;
   --color-star: #b45309;
 
@@ -53,7 +53,7 @@
   --color-unsure: #b45309;
   --color-unsure-bg: #fffbeb;
 
-  /* Khu quản trị (sidebar tối) */
+  /* Khu quản trị (D.1): thanh điều hướng #0F1E3D, mục đang chọn #1A2E57 với vạch #60A5FA. */
   --color-side: #0f1e3d;
   --color-side-active: #1a2e57;
   --color-side-line: #22345e;
@@ -62,35 +62,44 @@
   --color-side-fg: #e2e8f0;
   --color-side-fg-muted: #cbd5e1;
 
-  /* Bo góc (D.1): nút 10–12px; thẻ 14–20px; khối lớn 30px; nhãn và thanh lọc bo tròn hoàn toàn. */
-  --radius-ctl: 10px;
-  --radius-card: 16px;
-  --radius-blk: 16px;
-  --radius-hero: 30px;
+  /* Bo góc (D.1): nút và ô nhập 8px; nhãn và thanh lọc bo tròn hoàn toàn (rounded-full).
+     Thẻ sản phẩm 8px, khối nội dung 12px theo board. */
+  --radius-ctl: 8px;
+  --radius-card: 8px;
+  --radius-blk: 12px;
 
-  /* Cỡ chữ (D.1): nội dung 16–17px, nhãn nhỏ 13–14px; tiêu đề trang chủ / trang tính năng
-     48–64px, trang tác vụ 36–40px, khu quản trị 30px. */
-  --text-display: 56px;
-  --text-page: 38px;
-  --text-staff: 30px;
+  /* Cỡ chữ (D.1): nội dung 14px; tiêu đề trang 20–26px. */
+  --text-body: 14px;
+  --text-title: 22px;
+  --text-hero: 26px;
 
-  /* Vùng chạm tối thiểu cho nút, liên kết, ô nhập (D.1). */
+  /* Kích thước nút (D.1): cao 40px trên máy tính; vùng chạm tối thiểu 44 × 44 trên điện thoại.
+     --spacing-ctl đổi thành 44px ở màn hình hẹp (xem :root bên dưới) → dùng h-ctl, min-h-ctl. */
+  --spacing-ctl: 40px;
   --spacing-touch: 44px;
 
+  /* D.1: nội dung nằm trong khung rộng tối đa 1.200px. */
   --container-shop: 1200px;
+}
+
+/* Màn hình hẹp (dưới md): mọi nút, ô nhập, chip đạt vùng chạm 44px. */
+@media (max-width: 767.98px) {
+  :root {
+    --spacing-ctl: 44px;
+  }
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     color: var(--color-ink);
-    font-size: 16px;
-    line-height: 1.55;
     font-variant-numeric: lining-nums tabular-nums;
   }
   body {
     margin: 0;
     background: var(--color-page);
+    font-size: var(--text-body);
+    line-height: 1.5;
   }
   button,
   input,
@@ -107,8 +116,7 @@
 
 /*
  * Lớp component dùng chung, đặt tên giống trong file thiết kế để dễ đối chiếu
- * (.btn, .chip, .card, .pill, .note, .inp...). Ưu tiên dùng các component React trong
- * src/components/ui; các lớp này là nền tảng cho chúng.
+ * (.btn, .chip, .card, .pill, .note, .inp...).
  */
 @layer components {
   .ctn {
@@ -123,40 +131,34 @@
     border-radius: var(--radius-blk);
     padding: 16px;
   }
-  /* Tiêu đề trang theo D.1. */
-  .title-display {
-    font-size: clamp(36px, 6vw, var(--text-display));
-    line-height: 1.15;
-    font-weight: 800;
+
+  /* Tiêu đề (D.1: tiêu đề trang 20–26px). */
+  .title-hero {
+    font-size: clamp(22px, 3vw, var(--text-hero));
+    line-height: 1.25;
+    font-weight: 700;
     margin: 0;
   }
   .title-page {
-    font-size: clamp(28px, 4.5vw, var(--text-page));
-    line-height: 1.2;
-    font-weight: 800;
+    font-size: clamp(20px, 2.6vw, var(--text-title));
+    line-height: 1.3;
+    font-weight: 700;
     margin: 0;
   }
-  .title-staff {
-    font-size: var(--text-staff);
-    line-height: 1.25;
-    font-weight: 800;
-    margin: 0;
-  }
-  /* Tiêu đề trong trang (D.1 không quy định; tỉ lệ theo nội dung 16px). */
   .h1 {
-    font-size: 26px;
+    font-size: 20px;
     line-height: 1.3;
     font-weight: 700;
     margin: 0;
   }
   .h2 {
-    font-size: 21px;
+    font-size: 18px;
     line-height: 1.3;
     font-weight: 700;
     margin: 0;
   }
   .h3 {
-    font-size: 18px;
+    font-size: 16px;
     line-height: 1.3;
     font-weight: 600;
     margin: 0;
@@ -181,10 +183,10 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: var(--spacing-touch);
-    padding: 0 18px;
+    height: var(--spacing-ctl);
+    padding: 0 16px;
     border-radius: var(--radius-ctl);
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     white-space: nowrap;
     border: 1px solid transparent;
@@ -192,9 +194,19 @@
     box-sizing: border-box;
   }
   .btn-lg {
-    min-height: 52px;
-    padding: 0 24px;
-    font-size: 16px;
+    height: 48px;
+    padding: 0 20px;
+    font-size: 15px;
+  }
+  .btn-sm {
+    height: 32px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  @media (max-width: 767.98px) {
+    .btn-sm {
+      height: var(--spacing-touch);
+    }
   }
   .btn-pri {
     background: var(--color-primary);
@@ -222,18 +234,24 @@
     color: var(--color-disabled);
     cursor: not-allowed;
   }
+  .btn:focus-visible,
+  .chip:focus-visible,
+  .pg button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
 
-  /* Chip lọc — bo tròn hoàn toàn, vùng chạm 44px (D.1) */
+  /* Chip lọc — thanh lọc bo tròn hoàn toàn (D.1); cao 34px, 44px trên điện thoại. */
   .chip {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: var(--spacing-touch);
-    padding: 0 16px;
+    height: 34px;
+    padding: 0 14px;
     border: 1px solid var(--color-line-strong);
     border-radius: 999px;
     background: var(--color-surface);
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
     color: var(--color-ink-2);
     cursor: pointer;
@@ -245,6 +263,20 @@
     color: var(--color-primary-strong);
     font-weight: 600;
   }
+  /* Chip "đang lọc" có nút bỏ. */
+  .chip.x {
+    height: 28px;
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary-soft);
+    color: var(--color-primary-strong);
+    font-weight: 600;
+  }
+  @media (max-width: 767.98px) {
+    .chip,
+    .chip.x {
+      height: var(--spacing-touch);
+    }
+  }
 
   /* Thẻ sản phẩm */
   .card {
@@ -252,19 +284,19 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 14px;
+    padding: 12px;
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-card);
   }
 
-  /* Tag nhỏ: Hết hàng / Mới / Sắp hết */
+  /* Nhãn nhỏ: Tạm hết hàng / Mới về / Sắp hết — bo tròn hoàn toàn (D.1). */
   .tag {
     display: inline-flex;
     align-items: center;
-    padding: 2px 10px;
+    padding: 2px 8px;
     border-radius: 999px;
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 600;
     white-space: nowrap;
   }
@@ -286,9 +318,9 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 2px 10px;
+    padding: 2px 8px;
     border-radius: 999px;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
   }
@@ -328,9 +360,9 @@
     display: flex;
     gap: 10px;
     align-items: flex-start;
-    padding: 12px 16px;
+    padding: 12px 14px;
     border-radius: var(--radius-ctl);
-    font-size: 14px;
+    font-size: 13px;
   }
   .note.info {
     background: var(--color-primary-soft);
@@ -356,19 +388,29 @@
     gap: 6px;
   }
   .field > label {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--color-ink-2);
   }
+  .field > label i {
+    color: var(--color-price);
+    font-style: normal;
+  }
   .inp {
-    min-height: var(--spacing-touch);
+    height: var(--spacing-ctl);
     width: 100%;
-    padding: 0 14px;
+    padding: 0 12px;
     border: 1px solid var(--color-line-strong);
     border-radius: var(--radius-ctl);
     background: var(--color-surface);
     box-sizing: border-box;
     outline: 0;
+  }
+  textarea.inp {
+    height: auto;
+    min-height: 120px;
+    padding: 10px 12px;
+    resize: vertical;
   }
   .inp:focus-visible {
     border-color: var(--color-primary);
@@ -379,26 +421,33 @@
     box-shadow: 0 0 0 3px var(--color-neg-bg);
   }
   .ferr {
-    font-size: 13px;
+    font-size: 12px;
     color: var(--color-neg-fg);
   }
 
-  /* Phân trang */
+  /* Phân trang theo số (D.1: trang danh mục phân trang theo số). */
   .pg {
     display: flex;
     align-items: center;
     gap: 6px;
   }
   .pg button {
-    min-width: var(--spacing-touch);
-    min-height: var(--spacing-touch);
+    min-width: 36px;
+    height: 36px;
     padding: 0 8px;
     border: 1px solid var(--color-line-strong);
     border-radius: var(--radius-ctl);
     background: var(--color-surface);
+    font-size: 14px;
     font-weight: 600;
     color: var(--color-ink-2);
     cursor: pointer;
+  }
+  @media (max-width: 767.98px) {
+    .pg button {
+      min-width: var(--spacing-touch);
+      height: var(--spacing-touch);
+    }
   }
   .pg button.on {
     background: var(--color-primary);
@@ -409,6 +458,56 @@
     color: var(--color-disabled);
     background: var(--color-page-staff);
     cursor: not-allowed;
+  }
+
+  /* Thanh tiến trình ba bước mua hàng (giỏ hàng → đặt hàng → thanh toán). */
+  .steps {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+  .steps .s {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .steps .n {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-line-strong);
+    background: var(--color-surface);
+    font-size: 12px;
+  }
+  .steps .done {
+    color: var(--color-pos-fg);
+  }
+  .steps .done .n {
+    background: var(--color-pos-bg);
+    border-color: var(--color-pos-bg);
+  }
+  .steps .cur {
+    color: var(--color-primary-strong);
+  }
+  .steps .cur .n {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #fff;
+  }
+  .steps .ln {
+    width: 40px;
+    height: 2px;
+    background: var(--color-line-strong);
+  }
+  .steps .ln.done {
+    background: var(--color-pos);
   }
 
   /* Thẻ gợi ý (MH-03) */
@@ -473,7 +572,7 @@
     max-width: 100%;
     overflow-x: auto;
     background: var(--color-surface);
-    border-radius: var(--radius-card);
+    border-radius: var(--radius-blk);
     box-shadow: 0 1px 2px rgb(11 42 111 / 0.06);
   }
 }

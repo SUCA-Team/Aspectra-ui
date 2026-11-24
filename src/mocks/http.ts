@@ -20,9 +20,26 @@ export const fail = (
 
 export const num = (v: string | null) => (v === null || v === '' ? undefined : Number(v))
 
+/** size tối đa của mọi điểm cuối có phân trang (quy ước dưới Bảng 5.51). */
+export const MAX_PAGE_SIZE = 50
+
+/** Kiểm tra page ≥ 1 và 1 ≤ size ≤ 50; sai → 422 VALIDATION_ERROR (TC-04: size = 51). */
+export function pageError(url: URL): Response | null {
+  const page = num(url.searchParams.get('page'))
+  const size = num(url.searchParams.get('size'))
+  if (page !== undefined && !(Number.isInteger(page) && page >= 1)) {
+    return fail(422, 'VALIDATION_ERROR', 'page bắt đầu từ 1.', { page: 'Tối thiểu 1' })
+  }
+  if (size !== undefined && !(Number.isInteger(size) && size >= 1 && size <= MAX_PAGE_SIZE)) {
+    return fail(422, 'VALIDATION_ERROR', `size tối đa ${MAX_PAGE_SIZE}.`, { size: 'Từ 1 đến 50' })
+  }
+  return null
+}
+
+/** Phân trang: size mặc định 20, riêng danh sách đánh giá 10. */
 export function paginate<T>(items: T[], url: URL, defaultSize = 20) {
   const page = Math.max(1, num(url.searchParams.get('page')) ?? 1)
-  const size = num(url.searchParams.get('size')) ?? defaultSize
+  const size = Math.min(MAX_PAGE_SIZE, num(url.searchParams.get('size')) ?? defaultSize)
   return { items: items.slice((page - 1) * size, page * size), page, size, total: items.length }
 }
 
@@ -85,12 +102,13 @@ export function publishedStats(product: ProductDetail): AspectStat[] {
   })
 }
 
-/** Bản rút gọn sản phẩm cho danh sách, giỏ hàng, gợi ý. */
+/** is_new đúng khi sản phẩm chưa có khía cạnh nào đạt 8 lượt nhắc (quy ước dưới Bảng 5.51). */
+export function isNewProduct(p: ProductDetail): boolean {
+  return !publishedStats(p).some((s) => s.n_total >= 8)
+}
+
+/** Bản rút gọn sản phẩm cho danh sách, giỏ hàng, gợi ý (Bảng 5.51, GET /products). */
 export function toSummary(p: (typeof db.products)[number]): ProductSummary {
-  const stats = p.review_count > 0 ? publishedStats(p).filter((s) => s.enough_data) : []
-  const top = stats
-    .map((s) => ({ aspect: s.aspect, positive_ratio: s.n_pos / s.n_total, n_total: s.n_total }))
-    .sort((a, b) => b.positive_ratio - a.positive_ratio)[0]
   return {
     id: p.id,
     name: p.name,
@@ -100,8 +118,18 @@ export function toSummary(p: (typeof db.products)[number]): ProductSummary {
     avg_star: p.avg_star,
     review_count: p.review_count,
     stock: p.stock,
-    is_new: p.is_new,
-    top_aspect: top ?? null,
+    is_new: isNewProduct(p),
+  }
+}
+
+/** Chi tiết sản phẩm công khai (GET /products/{id}) — không lộ sku. */
+export function toDetail(p: (typeof db.products)[number]): ProductDetail {
+  return {
+    ...toSummary(p),
+    images: p.images,
+    description: p.description,
+    specs: p.specs,
+    status: p.status,
   }
 }
 

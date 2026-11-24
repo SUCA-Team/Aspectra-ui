@@ -68,6 +68,17 @@ export function changeStatus(order: MockOrder, to: OrderStatus, actor: string, n
   if (to === 'delivered' && order.payment_method === 'cod') payment.status = 'succeeded'
 }
 
+/**
+ * Nhân viên đánh dấu đã hoàn tiền sau khi hoàn cho khách (UC28 luồng 3b): thanh toán sang
+ * refunded, ghi người thực hiện và ghi chú; trạng thái đơn giữ nguyên nên không thêm dòng vào
+ * order_status_history (CHECK trước ≠ sau, Bảng 5.45).
+ * Thanh toán là giả lập nên không có lệnh hoàn tiền nào được gửi đi (QT-06).
+ */
+export function markRefunded(order: MockOrder, actor: string, note?: string) {
+  paymentOf(order).status = 'refunded'
+  order.refund = { actor, note: note ?? null, refunded_at: nowIso() }
+}
+
 export function orderCode(id: number) {
   const d = new Date()
   const yymmdd = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`
@@ -84,6 +95,7 @@ export function toOrderSummary(order: MockOrder): OrderSummary {
     payment_method: order.payment_method,
     payment_status: paymentOf(order).status,
     item_count: order.items.length,
+    first_item_name: order.items[0]?.product_name,
   }
 }
 
@@ -106,6 +118,7 @@ export function toOrderDetail(order: MockOrder): OrderDetail {
     shipping_fee: order.shipping_fee,
     cancel_reason: order.cancel_reason,
     history: order.history,
+    refund: order.refund,
   }
 }
 

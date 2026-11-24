@@ -76,3 +76,13 @@ export const ANOMALY_META = {
   low_negative: { label: 'Tốt bất thường', symbol: '★' },
 } as const
 export type AnomalyFlagCode = keyof typeof ANOMALY_META
+
+/** Bộ lọc thời gian của bảng điều khiển (Bảng C.1: period). */
+export const DASHBOARD_PERIODS = ['7d', '30d', '90d', 'all'] as const
+export type DashboardPeriod = (typeof DASHBOARD_PERIODS)[number]
+export const DASHBOARD_PERIOD_LABELS: Record<DashboardPeriod, string> = {
+  '7d': '7 ngày',
+  '30d': '30 ngày',
+  '90d': '90 ngày',
+  all: 'Toàn bộ',
+}

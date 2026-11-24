@@ -219,3 +219,117 @@ describe('Tài khoản và chu kỳ cập nhật mô hình (S2, S5)', () => {
     await expectApiError(adminApi.createRun({ scope: 'new' }), 409, 'RUN_IN_PROGRESS')
   })
 })
+
+describe('Bổ sung của Bảng C.1: CSKH xem đơn, mật khẩu ban đầu, nhật ký, khôi phục, lịch chạy', () => {
+  it('UC16 bước 4: tóm tắt đơn liên quan không gồm thông tin nhận hàng; đánh giá UIT-ViSFD → 404', async () => {
+    const { review } = await writeReviewForA51()
+    await loginAs(ACCOUNTS.cs)
+    const found = await reviewsApi.search({ source: 'user' })
+    expect(found.items[0]).toMatchObject({ id: review.id, has_order: true })
+    const summary = await reviewsApi.getOrderSummary(review.id)
+    expect(summary).toMatchObject({
+      order_status: 'delivered',
+      payment_status: 'succeeded',
+      product: { id: A51, quantity: 1 },
+    })
+    expect(summary.delivered_at).toBeTruthy()
+    expect(JSON.stringify(summary)).not.toMatch(/recipient_name|phone|address/)
+    const visfd = (await reviewsApi.search({ source: 'visfd' })).items[0]!
+    expect(visfd.has_order).toBe(false)
+    await expectApiError(reviewsApi.getOrderSummary(visfd.id), 404, 'NOT_FOUND')
+    // Quản lý ngành hàng cũng là tác nhân của UC16; nhân viên bán hàng thì không.
+    await loginAs(ACCOUNTS.category)
+    await reviewsApi.getOrderSummary(review.id)
+    await loginAs(ACCOUNTS.sales)
+    await expectApiError(reviewsApi.getOrderSummary(review.id), 403, 'FORBIDDEN')
+  })
+
+  it('UC19: tạo nhân viên với mật khẩu ban đầu; dưới 8 ký tự → 422; nhân viên đăng nhập được bằng mật khẩu đó', async () => {
+    await loginAs(ACCOUNTS.admin)
+    const body = {
+      full_name: 'Võ Thị Mai',
+      email: 'mai@aspectra.test',
+      role: 'cs_agent' as const,
+    }
+    await expectApiError(adminApi.createStaff({ ...body, password: '1234567' }), 422)
+    await adminApi.createStaff({ ...body, password: 'batdau2026' })
+    const login = await authApi.login({ email: body.email, password: 'batdau2026' })
+    expect(login.role).toBe('cs_agent')
+  })
+
+  it('UC19: nhật ký thao tác ghi người thực hiện, thao tác, đối tượng; mới nhất trước', async () => {
+    await loginAs(ACCOUNTS.admin)
+    const sales = (await adminApi.listUsers({ role: 'sales_staff' })).items[0]!
+    await adminApi.updateUser(sales.id, { is_locked: true })
+    const logs = await adminApi.listAuditLogs({})
+    expect(logs.items[0]).toMatchObject({
+      actor: 'Lê Hoàng Nam',
+      action: 'user.lock',
+      target: `Tài khoản ${sales.email}`,
+    })
+    const times = logs.items.map((l) => l.created_at)
+    expect(times).toEqual([...times].sort().reverse())
+    await loginAs(ACCOUNTS.cs)
+    await expectApiError(adminApi.listAuditLogs({}), 403)
+  })
+
+  it('UC20: GET /admin/models trả C của từng khía cạnh và số nhãn đã hiệu chỉnh so với mốc 400', async () => {
+    await loginAs(ACCOUNTS.admin)
+    const overview = await adminApi.listModels()
+    expect(overview.items.map((m) => m.status)).toEqual(['retired', 'active', 'candidate'])
+    expect(overview.aspect_priors).toHaveLength(10)
+    expect(overview.aspect_priors.every((p) => p.c === 8)).toBe(true)
+    expect(overview.label_target).toBe(400)
+    expect(overview.corrected_labels).toBeLessThan(overview.label_target)
+  })
+
+  it('UC20: khôi phục phiên bản ngừng dùng → ứng viên; phiên bản không ngừng dùng → 409', async () => {
+    await loginAs(ACCOUNTS.admin)
+    const res = await adminApi.restoreModel(1, { note: 'Quay lại v1.1' })
+    expect(res.models.find((m) => m.id === 1)?.status).toBe('candidate')
+    await expectApiError(adminApi.restoreModel(2, {}), 409, 'INVALID_TRANSITION')
+  })
+
+  it('UC21: lịch chạy hằng ngày — đọc, đổi giờ, tắt; giờ sai định dạng → 422', async () => {
+    await loginAs(ACCOUNTS.admin)
+    expect(await adminApi.getSchedule()).toEqual({ enabled: true, time: '02:00' })
+    expect(await adminApi.updateSchedule({ enabled: true, time: '03:30' })).toEqual({
+      enabled: true,
+      time: '03:30',
+    })
+    expect((await adminApi.updateSchedule({ enabled: false, time: '03:30' })).enabled).toBe(false)
+    await expectApiError(adminApi.updateSchedule({ enabled: true, time: '25:00' }), 422)
+  })
+
+  it('UC12: thẻ chỉ số, phân bố khen/chê/trung tính từng ô và trung vị điểm chê; period sai → 422', async () => {
+    await loginAs(ACCOUNTS.category)
+    const res = await adminApi.dashboard({ period: '30d' })
+    expect(res.summary.product_count).toBe(res.rows.length)
+    expect(res.summary.negative_rate).toBeGreaterThan(0)
+    expect(res.summary.negative_rate).toBeLessThan(1)
+    const cell = res.rows[0]!.cells[0]!
+    expect(cell.n_pos + cell.n_neg + cell.n_neu).toBe(cell.n_total)
+    expect(res.aspect_medians).toHaveLength(10)
+    await expectApiError(
+      adminApi.dashboard({ period: '1y' as unknown as '7d' }),
+      422,
+      'VALIDATION_ERROR',
+    )
+  })
+
+  it('UC15: lọc sắp hết (tồn 1–5) và hết hàng (tồn 0)', async () => {
+    await loginAs(ACCOUNTS.category)
+    const low = await adminApi.listProducts({ stock_state: 'low', size: 50 })
+    expect(low.items.length).toBeGreaterThan(0)
+    expect(low.items.every((p) => p.stock >= 1 && p.stock <= 5)).toBe(true)
+    const out = await adminApi.listProducts({ stock_state: 'out', size: 50 })
+    expect(out.items.map((p) => p.stock)).toEqual(out.items.map(() => 0))
+  })
+
+  it('UC15: kiểm kê nhập số đếm thực tế; lịch sử ghi phần chênh lệch có dấu', async () => {
+    await loginAs(ACCOUNTS.category)
+    const res = await adminApi.createStockMovement(A51, { reason: 'stocktake', quantity: 9 })
+    expect(res.stock).toBe(9)
+    expect(res.movement).toMatchObject({ reason: 'stocktake', quantity: -3 })
+  })
+})

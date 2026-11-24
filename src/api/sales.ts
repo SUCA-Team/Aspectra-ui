@@ -1,4 +1,7 @@
-/** UC28 — xử lý đơn hàng (nhân viên bán hàng). Đơn chờ thanh toán không có trong danh sách. */
+/**
+ * UC28 — xử lý đơn hàng (nhân viên bán hàng). Đơn chờ thanh toán không có trong danh sách.
+ * Gồm cả bước đánh dấu đã hoàn tiền cho đơn đã thanh toán rồi bị hủy (luồng 3b).
+ */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { http } from './client'
 import type {
@@ -6,6 +9,7 @@ import type {
   StaffOrderListParams,
   StaffOrderPage,
   UpdateOrderStatusRequest,
+  UpdatePaymentRequest,
 } from './types'
 
 export const salesApi = {
@@ -14,6 +18,8 @@ export const salesApi = {
   get: (id: number) => http.get<OrderDetail>(`/admin/orders/${id}`).then((r) => r.data),
   updateStatus: (id: number, body: UpdateOrderStatusRequest) =>
     http.patch<OrderDetail>(`/admin/orders/${id}/status`, body).then((r) => r.data),
+  updatePayment: (id: number, body: UpdatePaymentRequest) =>
+    http.patch<OrderDetail>(`/admin/orders/${id}/payment`, body).then((r) => r.data),
 }
 
 export const salesKeys = {
@@ -53,6 +59,16 @@ export function useUpdateOrderStatus(id: number) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (body: UpdateOrderStatusRequest) => salesApi.updateStatus(id, body),
+    onSuccess: (order) => queryClient.setQueryData(salesKeys.detail(id), order),
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: salesKeys.all }),
+  })
+}
+
+/** "Đánh dấu đã hoàn tiền" kèm ghi chú (UC28 luồng 3b). 409 INVALID_TRANSITION nếu không cần hoàn. */
+export function useMarkRefunded(id: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (note: string) => salesApi.updatePayment(id, { status: 'refunded', note }),
     onSuccess: (order) => queryClient.setQueryData(salesKeys.detail(id), order),
     onSettled: () => void queryClient.invalidateQueries({ queryKey: salesKeys.all }),
   })

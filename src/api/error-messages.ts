@@ -1,18 +1,34 @@
 /**
- * Thông điệp và hướng xử lý theo mã lỗi API (báo cáo mục 5.3.8: "Thông báo lỗi theo mã lỗi của
- * API. Mỗi mã lỗi ở mục 5.3.7 và Phụ lục C có một thông điệp và hướng xử lý tương ứng").
+ * Thông điệp và cách giao diện xử lý từng mã lỗi — theo báo cáo Bảng C.2 "Danh mục mã lỗi"
+ * (nguyên tắc ở mục 5.3.8: mỗi mã lỗi có một thông điệp và hướng xử lý tương ứng).
  *
- * Component gọi `describeError(error)` thay vì tự viết chữ, để cùng một lỗi luôn hiện cùng một câu.
- * Thêm mã mới vào đây khi backend bổ sung.
+ * Component gọi `describeError(error)` thay vì tự viết chữ, để cùng một lỗi luôn hiện cùng một câu,
+ * rồi làm theo `action`. Thêm mã mới vào đây khi Bảng C.2 bổ sung.
  */
 import { ApiError } from './errors'
 
 export type ErrorAction =
-  | 'retry_later' // chờ rồi thử lại (dùng retryAfter)
-  | 'go_cart' // đưa người mua về giỏ, đánh dấu dòng thiếu hàng
-  | 'reload' // tải lại dữ liệu vì trạng thái đã đổi
-  | 'login' // đăng nhập lại
-  | 'fix_fields' // sửa các trường bị báo lỗi
+  /** Báo lỗi ngay dưới từng trường (dùng `fieldErrors`), giữ nguyên dữ liệu đã nhập. */
+  | 'fix_fields'
+  /** Chuyển tới trang đăng nhập; đăng nhập xong quay lại trang đang mở. */
+  | 'login'
+  /** Báo không có quyền, đưa về trang chính của vai trò (ROLE_HOME). */
+  | 'go_home'
+  /** Trang không tìm thấy, kèm liên kết quay lại. */
+  | 'not_found'
+  /** Đưa người mua về giỏ, đánh dấu dòng thiếu hàng. */
+  | 'go_cart'
+  /** Chuyển tới trang kết quả đặt hàng với trạng thái hiện tại (MH-09). */
+  | 'go_result'
+  /** Thao tác không còn hợp lệ: tải lại trạng thái mới. */
+  | 'reload'
+  /** Mở bản đã có (đánh giá đã viết) thay vì tạo mới. */
+  | 'open_existing'
+  /** Khóa nút thao tác (ví dụ Thêm vào giỏ với sản phẩm ngừng bán). */
+  | 'disable_action'
+  /** Chờ rồi thử lại sau `retryAfter` giây. */
+  | 'retry_later'
+  /** Chỉ hiện thông điệp. */
   | 'none'
 
 export interface ErrorDescription {
@@ -20,78 +36,114 @@ export interface ErrorDescription {
   action: ErrorAction
 }
 
-const BY_CODE: Record<string, ErrorDescription> = {
-  // Chung
+/** Bảng C.2 — giữ đúng thứ tự trong báo cáo để dễ đối chiếu. */
+export const ERROR_CATALOG: Record<string, ErrorDescription & { status: number }> = {
   VALIDATION_ERROR: {
+    status: 422,
     message: 'Thông tin chưa hợp lệ. Vui lòng kiểm tra các ô được đánh dấu.',
     action: 'fix_fields',
   },
-  UNAUTHORIZED: { message: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', action: 'login' },
-  FORBIDDEN: {
-    message: 'Tài khoản của bạn không có quyền thực hiện thao tác này.',
-    action: 'none',
-  },
-  NOT_FOUND: { message: 'Không tìm thấy dữ liệu.', action: 'none' },
-  RATE_LIMITED: {
-    message: 'Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.',
-    action: 'retry_later',
-  },
-  // UC06
-  TEXT_INVALID: { message: 'Nội dung phải có từ 1 đến 1.000 ký tự.', action: 'fix_fields' },
-  // UC07, UC08, UC19
-  INVALID_CREDENTIALS: { message: 'Email hoặc mật khẩu không đúng.', action: 'fix_fields' },
-  EMAIL_EXISTS: { message: 'Email này đã được sử dụng.', action: 'fix_fields' },
-  ACCOUNT_LOCKED: {
-    message: 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.',
-    action: 'none',
-  },
-  SELF_CHANGE: {
-    message: 'Bạn không thể tự khóa hoặc tự đổi vai trò của chính mình.',
-    action: 'none',
-  },
-  // UC24, UC25
-  OUT_OF_STOCK: {
-    message: 'Một số sản phẩm không còn đủ hàng. Vui lòng điều chỉnh số lượng trong giỏ.',
-    action: 'go_cart',
-  },
-  PRODUCT_UNAVAILABLE: { message: 'Sản phẩm đã ngừng kinh doanh.', action: 'go_cart' },
-  CART_EMPTY: { message: 'Giỏ hàng đang trống.', action: 'go_cart' },
-  // UC26
-  PAYMENT_ALREADY_PROCESSED: { message: 'Giao dịch này đã được xử lý.', action: 'reload' },
-  // UC27, UC28
-  INVALID_TRANSITION: {
-    message: 'Đơn hàng vừa thay đổi trạng thái nên không thể thực hiện thao tác này.',
-    action: 'reload',
-  },
-  // UC10
-  ORDER_NOT_DELIVERED: { message: 'Bạn chỉ có thể đánh giá sau khi đã nhận hàng.', action: 'none' },
-  ALREADY_REVIEWED: { message: 'Bạn đã đánh giá sản phẩm này.', action: 'reload' },
-  FEEDBACK_EXISTS: { message: 'Bạn đã xác nhận khía cạnh cho đánh giá này.', action: 'reload' },
-  // UC15
-  SKU_EXISTS: { message: 'Mã sản phẩm đã tồn tại.', action: 'fix_fields' },
-  NEGATIVE_STOCK: {
-    message: 'Số lượng điều chỉnh vượt quá tồn kho hiện có.',
+  TEXT_INVALID: {
+    status: 422,
+    message: 'Nội dung phải có từ 1 đến 1.000 ký tự.',
     action: 'fix_fields',
   },
-  // UC21–UC23
+  SELF_CHANGE: {
+    status: 422,
+    message: 'Bạn không được tự khóa hoặc tự đổi vai trò của chính mình.',
+    action: 'none',
+  },
+  UNAUTHORIZED: {
+    status: 401,
+    message: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+    action: 'login',
+  },
+  INVALID_CREDENTIALS: {
+    status: 401,
+    // Một thông điệp chung, không nêu trường nào sai.
+    message: 'Email hoặc mật khẩu không đúng.',
+    action: 'none',
+  },
+  ACCOUNT_LOCKED: {
+    status: 401,
+    message: 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị hệ thống.',
+    action: 'none',
+  },
+  FORBIDDEN: {
+    status: 403,
+    message: 'Tài khoản của bạn không có quyền thực hiện thao tác này.',
+    action: 'go_home',
+  },
+  NOT_FOUND: { status: 404, message: 'Không tìm thấy nội dung bạn cần.', action: 'not_found' },
+  PRODUCT_UNAVAILABLE: {
+    status: 404,
+    message: 'Sản phẩm đã ngừng bán.',
+    action: 'disable_action',
+  },
+  EMAIL_EXISTS: { status: 409, message: 'Email này đã được sử dụng.', action: 'fix_fields' },
+  OUT_OF_STOCK: {
+    status: 409,
+    message: 'Một số sản phẩm không còn đủ hàng.',
+    action: 'go_cart',
+  },
+  CART_EMPTY: { status: 409, message: 'Giỏ hàng đang trống.', action: 'go_cart' },
+  PAYMENT_ALREADY_PROCESSED: {
+    status: 409,
+    message: 'Giao dịch này đã được xử lý.',
+    action: 'go_result',
+  },
+  INVALID_TRANSITION: {
+    status: 409,
+    message: 'Thao tác không còn hợp lệ vì trạng thái vừa thay đổi. Đang tải lại.',
+    action: 'reload',
+  },
+  ORDER_NOT_DELIVERED: {
+    status: 409,
+    message: 'Bạn chỉ đánh giá được sau khi đã nhận hàng.',
+    action: 'none',
+  },
+  ALREADY_REVIEWED: {
+    status: 409,
+    message: 'Bạn đã đánh giá sản phẩm này.',
+    action: 'open_existing',
+  },
+  FEEDBACK_EXISTS: {
+    status: 409,
+    message: 'Phần xác nhận khía cạnh của bạn đã được lưu.',
+    action: 'none',
+  },
+  SKU_EXISTS: { status: 409, message: 'Mã sản phẩm đã tồn tại.', action: 'fix_fields' },
+  NEGATIVE_STOCK: {
+    status: 409,
+    message: 'Số lượng điều chỉnh làm tồn kho bị âm.',
+    action: 'fix_fields',
+  },
   RUN_IN_PROGRESS: {
+    status: 409,
     message: 'Đang có một lượt phân tích chạy. Vui lòng chờ lượt đó xong.',
     action: 'reload',
   },
   SAMPLE_CHECK_REQUIRED: {
-    message: 'Tỉ lệ đảo cực vượt ngưỡng: cần kiểm mẫu và xác nhận trước khi duyệt công bố.',
+    status: 409,
+    message: 'Cần kiểm mẫu và xác nhận đã kiểm trước khi duyệt công bố.',
     action: 'none',
+  },
+  RATE_LIMITED: {
+    status: 429,
+    message: 'Bạn đã thao tác quá nhiều lần.',
+    action: 'retry_later',
   },
 }
 
+/** Khi backend trả mã chưa có trong Bảng C.2: xử lý theo mã trạng thái. */
 const BY_STATUS: Record<number, ErrorDescription> = {
   0: { message: 'Không kết nối được máy chủ. Vui lòng kiểm tra mạng và thử lại.', action: 'none' },
-  401: BY_CODE.UNAUTHORIZED!,
-  403: BY_CODE.FORBIDDEN!,
-  404: BY_CODE.NOT_FOUND!,
+  401: ERROR_CATALOG.UNAUTHORIZED!,
+  403: ERROR_CATALOG.FORBIDDEN!,
+  404: ERROR_CATALOG.NOT_FOUND!,
   409: { message: 'Dữ liệu vừa thay đổi. Vui lòng tải lại.', action: 'reload' },
-  422: BY_CODE.VALIDATION_ERROR!,
-  429: BY_CODE.RATE_LIMITED!,
+  422: ERROR_CATALOG.VALIDATION_ERROR!,
+  429: ERROR_CATALOG.RATE_LIMITED!,
 }
 
 const FALLBACK: ErrorDescription = {
@@ -101,5 +153,13 @@ const FALLBACK: ErrorDescription = {
 
 export function describeError(error: unknown): ErrorDescription {
   if (!(error instanceof ApiError)) return FALLBACK
-  return BY_CODE[error.code] ?? BY_STATUS[error.status] ?? FALLBACK
+  const known = ERROR_CATALOG[error.code]
+  const base: ErrorDescription = known
+    ? { message: known.message, action: known.action }
+    : (BY_STATUS[error.status] ?? FALLBACK)
+  // RATE_LIMITED: báo thử lại sau số giây trong Retry-After.
+  if (base.action === 'retry_later' && error.retryAfter) {
+    return { ...base, message: `${base.message} Vui lòng thử lại sau ${error.retryAfter} giây.` }
+  }
+  return base
 }

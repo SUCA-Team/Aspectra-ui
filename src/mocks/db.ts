@@ -8,9 +8,12 @@ import type {
   AnalysisRun,
   AnalyzeAspect,
   AspectFeedbackResponse,
+  AuditLog,
   ModelVersion,
   OrderStatusEvent,
+  RefundRecord,
   RunDiffReport,
+  RunSchedule,
   ShippingInfo,
   StockMovement,
 } from '@/api/types'
@@ -48,6 +51,7 @@ export interface MockOrder {
   total: number
   cancel_reason: string | null
   history: OrderStatusEvent[]
+  refund: RefundRecord | null
 }
 
 export interface MockPayment {
@@ -81,7 +85,7 @@ function seedModels(): ModelVersion[] {
       status: 'retired',
       created_at: '2026-09-15T08:00:00Z',
       metrics: { aspect_macro_f1: 0.842, sentiment_macro_f1: 0.751, ece: 0.061 },
-      params: { temperature: 1.38, tau: 0.8, other_threshold: 0.5, smoothing_c: 8 },
+      params: { temperature: 1.38, tau: 0.8, other_threshold: 0.5 },
     },
     {
       id: 2,
@@ -94,12 +98,11 @@ function seedModels(): ModelVersion[] {
         ece: 0.034,
         per_aspect_f1: { BATTERY: 0.88, CAMERA: 0.85, PERFORMANCE: 0.83, STORAGE: 0.62 },
       },
-      params: { temperature: 1.42, tau: 0.8, other_threshold: 0.5, smoothing_c: 8 },
+      params: { temperature: 1.42, tau: 0.8, other_threshold: 0.5 },
       ops: {
         analyze_latency_p95_ms: 210,
         below_tau_ratio: 0.14,
         author_correction_ratio: 0.06,
-        corrected_labels: 132,
       },
     },
     {
@@ -113,7 +116,7 @@ function seedModels(): ModelVersion[] {
         ece: 0.029,
         per_aspect_f1: { BATTERY: 0.89, CAMERA: 0.86, PERFORMANCE: 0.84, STORAGE: 0.6 },
       },
-      params: { temperature: 1.35, tau: 0.8, other_threshold: 0.5, smoothing_c: 8 },
+      params: { temperature: 1.35, tau: 0.8, other_threshold: 0.5 },
     },
   ]
 }
@@ -127,14 +130,17 @@ function seedRuns(): MockRun[] {
       full_rerun: true,
       started_at: '2026-10-20T09:00:00Z',
       finished_at: '2026-10-20T09:40:00Z',
+      progress: 1,
     },
     {
       id: BASE_RUN_ID,
       model_id: 2,
       status: 'published',
       full_rerun: false,
+      scheduled: true,
       started_at: '2026-11-23T02:00:00Z',
       finished_at: '2026-11-23T02:06:00Z',
+      progress: 1,
     },
   ]
 }
@@ -156,6 +162,25 @@ function seedStockMovements(products: AdminProduct[]): Map<number, StockMovement
   return map
 }
 
+function seedAuditLogs(): AuditLog[] {
+  return [
+    {
+      id: 2,
+      actor: 'Lê Hoàng Nam',
+      action: 'user.create',
+      target: 'Tài khoản banhang@aspectra.test (Nhân viên bán hàng)',
+      created_at: '2026-11-20T02:15:00Z',
+    },
+    {
+      id: 1,
+      actor: 'Lê Hoàng Nam',
+      action: 'model.approve',
+      target: 'Phiên bản mô hình v1.2',
+      created_at: '2026-10-20T08:55:00Z',
+    },
+  ]
+}
+
 function createState() {
   const products = structuredClone(PRODUCTS)
   return {
@@ -172,6 +197,11 @@ function createState() {
     models: seedModels(),
     runs: seedRuns(),
     publishedRunId: BASE_RUN_ID,
+    /** Lịch chạy định kỳ hằng ngày (UC21); lượt theo lịch chỉ gồm đánh giá mới. */
+    schedule: { enabled: true, time: '02:00' } as RunSchedule,
+    /** Số nhãn đã hiệu chỉnh tích lũy cho chu kỳ kế tiếp (QT-04, mốc 400). */
+    correctedLabels: 132,
+    auditLogs: seedAuditLogs(),
     analyzeHits: [] as number[],
     /** Thời gian một lượt chạy lại toàn bộ "chạy" trước khi sang chờ công bố. Test đặt 0. */
     runDurationMs: 1500,
@@ -184,6 +214,7 @@ function createState() {
       user: 100,
       token: 0,
       product: 100,
+      audit: 100,
     },
   }
 }

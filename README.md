@@ -100,10 +100,15 @@ Hiện mỗi page chỉ hiển thị `ScreenPlaceholder`. Placeholder liệt kê
 
 ## Quy ước
 
-- **Thiết kế**: làm theo báo cáo (mục 5.3.8, Bảng D.1, Bảng 5.52). Chỗ board lệch thì làm theo báo cáo và xem `docs/DESIGN-SYNC.md`. Token nằm trong `src/styles/index.css`: Raleway, nội dung 16px, tiêu đề `.title-display` / `.title-page` / `.title-staff`, bo góc, vùng chạm 44px. Không viết thẳng mã màu vào component.
-- **Không đặt ghi chú trình diễn trên màn hình**: không ghi "giả lập" hay "mô phỏng" trên màn nghiệp vụ. Tính chất mô phỏng của danh mục và thanh toán chỉ nằm ở trang `/terms` (mục 4.1.4).
+- **Thiết kế**: làm theo báo cáo (mục 5.3.8, Bảng D.1, Bảng 5.52); giao diện chi tiết lấy từ board. Chỗ board lệch thì làm theo báo cáo và xem `docs/DESIGN-SYNC.md`. Token nằm trong `src/styles/index.css`:
+  - Be Vietnam Pro, nội dung 14px, tiêu đề `.h1` / `.title-page` (20–26px).
+  - Nút và ô nhập bo 8px, cao 40px (`h-ctl`); dưới 768px tự lên 44px cho vùng chạm.
+  - Khung nội dung 1.200px (`.ctn`), giá màu đỏ (`.price`).
+  - Không viết thẳng mã màu vào component.
+- **Ghi chú giả lập**: màn nghiệp vụ không ghi "giả lập" hay "mô phỏng". Ngoại lệ duy nhất là dòng nhắc thanh toán ở chân trang và nhãn môi trường giả lập trên MH-08 (mục 5.3.8). Chi tiết nằm ở trang `/terms` (mục 4.1.4).
+- **Mỗi màn gắn `data-screen="MH-xx"`** ở phần tử gốc. Smoke test dựa vào thuộc tính này để kiểm tra route và phân quyền.
 - **Chỉ hiện thao tác hợp lệ**: dùng `BUYER_CANCELLABLE`, `STAFF_NEXT_STATUS`, `can_review`… Các bước có hậu quả lớn luôn có bước xác nhận: hủy đơn, ngừng kinh doanh, khóa tài khoản, duyệt mô hình, duyệt công bố. Hủy đơn bắt buộc nêu lý do.
-- **Thông báo lỗi** lấy từ `describeError(error)` theo mã lỗi API. Không tự viết chữ trong component.
+- **Thông báo lỗi** lấy từ `describeError(error)` theo Bảng C.2, gồm thông điệp và `action` (sửa trường, về giỏ, tải lại…). Không tự viết chữ trong component.
 - **Trạng thái lọc, sắp xếp, trang** để trên URL (`useSearchParams`).
 - **Gọi API** qua hook trong `src/api` (`useProducts`, `useCreateOrder`…). Không gọi axios trực tiếp trong component.
 - **Quy tắc hiển thị nghiệp vụ**:
@@ -115,20 +120,21 @@ Hiện mỗi page chỉ hiển thị `ScreenPlaceholder`. Placeholder liệt kê
 
 ## Hợp đồng API
 
-Kiểu dữ liệu ở `src/api/types.ts`, viết tay theo báo cáo Bảng 5.51 (mua sắm, mua bán, đánh giá) và Phụ lục C (khu quản trị). Khi backend chạy được thì chạy `npm run gen:api` rồi thay dần.
+Kiểu dữ liệu ở `src/api/types.ts`, viết tay theo báo cáo Bảng 5.51 (mua sắm, mua bán, đánh giá), Phụ lục C (Bảng C.1 khu quản trị, Bảng C.2 mã lỗi). Khi backend chạy được thì chạy `npm run gen:api` rồi thay dần.
 
 - Mọi đường dẫn có tiền tố `/api/v1`. Token JWT gửi trong `Authorization: Bearer …`.
 - `POST /orders` mang tiêu đề `Idempotency-Key`. Tạo khóa một lần khi vào trang đặt hàng bằng `createIdempotencyKey()`, giữ nguyên khi người dùng bấm lại.
 - Tham số mảng gửi dạng lặp khóa: `?aspects=BATTERY&aspects=CAMERA`, đúng cách FastAPI đọc `list[str]`.
-- Lỗi theo cấu trúc `{ code, message, details }` (mục 5.3.7). Đơn của người khác trả 404, không phải 403.
+- Lỗi theo cấu trúc `{ code, message, details }` (mục 5.3.7), mã lỗi theo Bảng C.2. Đơn của người khác trả 404, không phải 403.
+- Phân trang: `page` từ 1, `size` mặc định 20 (đánh giá: 10), tối đa 50; phản hồi gồm `items, page, size, total`.
 
 Test hợp đồng nằm ở `src/api/*.test.ts` và chạy test case của báo cáo qua client và mock:
 
-| File                   | Test case     |
-| ---------------------- | ------------- |
-| `api.contract.test.ts` | TC-01 → TC-28 |
-| `api.commerce.test.ts` | TC-29 → TC-46 |
-| `api.admin.test.ts`    | TC-48 → TC-59 |
+| File                   | Test case                                                          |
+| ---------------------- | ------------------------------------------------------------------ |
+| `api.contract.test.ts` | TC-01 → TC-28; quy ước phân trang, Bảng C.2                        |
+| `api.commerce.test.ts` | TC-29 → TC-46; hoàn tiền, sắp xếp đơn, thanh toán giả lập          |
+| `api.admin.test.ts`    | TC-48 → TC-59; CSKH xem đơn, nhật ký, khôi phục mô hình, lịch chạy |
 
 Riêng TC-21 → TC-23 và TC-47 kiểm thử mô hình và lượt batch, thuộc backend.
 
@@ -136,9 +142,11 @@ Riêng TC-21 → TC-23 và TC-47 kiểm thử mô hình và lượt batch, thu�
 
 ## Thiết kế và các chỗ báo cáo còn thiếu
 
-- **Đã chốt: làm theo báo cáo trước**, có vấn đề thì sửa sau. Board thiết kế đang lệch Bảng D.1 (phông, cỡ chữ, bo góc, vùng chạm) và lệch nội dung một số màn. Những chỗ board cần sửa ở [`docs/DESIGN-SYNC.md`](docs/DESIGN-SYNC.md).
-- **Chỗ báo cáo còn thiếu** nằm ở [`docs/report/can-bo-sung-bao-cao.md`](docs/report/can-bo-sung-bao-cao.md), mã BS-01 → BS-27, sắp theo mục của báo cáo và kèm đề xuất nội dung. Ví dụ: `id` trong phản hồi `POST /orders`, `stock` của sản phẩm, endpoint nhật ký thao tác, lời mời đặt mật khẩu, lịch chạy định kỳ.
-- Trong lúc chờ báo cáo bổ sung, frontend và mock làm theo đề xuất trong file đó. Các trường liên quan được đánh dấu `[ĐỀ XUẤT]` / `[GIẢ ĐỊNH]` trong `src/api/types.ts`. Khi báo cáo chốt khác đi, sửa `types.ts`, `mocks/routes/*` và test.
+- **Đã chốt: báo cáo là nguồn chuẩn**; board lệch thì board sửa. Từ bản 22:30 ngày 24/11, Bảng D.1 đã theo ngôn ngữ thiết kế của board. Phần board còn lệch, chủ yếu là nội dung vài màn và cỡ chữ khu quản trị, nằm ở [`docs/DESIGN-SYNC.md`](docs/DESIGN-SYNC.md).
+- **Chỗ báo cáo còn thiếu** nằm ở [`docs/report/can-bo-sung-bao-cao.md`](docs/report/can-bo-sung-bao-cao.md):
+  - BS-01 → BS-27 đã được bổ sung trong bản 22:30.
+  - Còn BS-28 → BS-34. Ví dụ: chỗ lưu lần đánh dấu đã hoàn tiền, chức năng đổi mật khẩu.
+- Chỗ báo cáo chưa nói rõ cấu trúc được đánh dấu `[GIẢ ĐỊNH]` trong `src/api/types.ts`. Khi báo cáo chốt khác đi, sửa `types.ts`, `mocks/routes/*` và test.
 
 ## Docker
 

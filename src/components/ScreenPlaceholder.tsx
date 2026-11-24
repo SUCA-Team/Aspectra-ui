@@ -8,7 +8,10 @@ import { SCREENS, type ScreenCode } from '@/app/screens'
 export function ScreenPlaceholder({ code }: { code: ScreenCode }) {
   const s = SCREENS[code]
   return (
-    <section className="blk mt-4 flex flex-col gap-4 border border-dashed border-line-strong">
+    <section
+      data-screen={s.code}
+      className="blk mt-4 flex flex-col gap-4 border border-dashed border-line-strong"
+    >
       <div className="flex flex-wrap items-center gap-2">
         <span className="rk top">{s.code}</span>
         <h1 className="h1">{s.title}</h1>
@@ -54,7 +57,9 @@ export function ScreenPlaceholder({ code }: { code: ScreenCode }) {
           </>
         )}
         <dt className="font-semibold text-ink-2">File thiết kế</dt>
-        <dd className="font-mono text-[13px]">docs/design/screens/{s.designFile}</dd>
+        <dd className="font-mono text-[13px]">
+          {s.designFile ? `docs/design/screens/${s.designFile}` : 'Chưa có trên board'}
+        </dd>
       </dl>
     </section>
   )

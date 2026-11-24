@@ -53,6 +53,8 @@ async function waitFor(check: () => boolean, timeout = 3000) {
 }
 
 const text = () => container?.textContent ?? ''
+/** Mỗi màn (thật hoặc placeholder) gắn data-screen="MH-xx" ở phần tử gốc. */
+const hasScreen = (code: string) => !!container?.querySelector(`[data-screen="${code}"]`)
 
 const EMAIL_BY_ROLE: Record<UserRole, string> = {
   buyer: ACCOUNTS.buyer,
@@ -63,12 +65,16 @@ const EMAIL_BY_ROLE: Record<UserRole, string> = {
 }
 
 describe('App smoke test', () => {
-  it('trang chủ: layout mua sắm, hãng từ GET /brands, footer KHÔNG có ghi chú trình diễn (mục 5.3.8)', async () => {
+  it('trang chủ: layout mua sắm, hãng từ GET /brands; ghi chú duy nhất là dòng nhắc thanh toán giả lập ở chân trang (mục 5.3.8)', async () => {
     await renderAt('/')
-    await waitFor(() => text().includes('MH-01'))
+    await waitFor(() => hasScreen('MH-01'))
     expect(text()).toContain('Aspectra')
     expect(text()).toContain('Điều khoản sử dụng')
-    expect(text()).not.toMatch(/mô phỏng|giả lập/)
+    const notice = container!.querySelector('[data-testid="payment-notice"]')!
+    expect(notice.textContent).toMatch(/Thanh toán trực tuyến là giả lập/)
+    expect(notice.getAttribute('href')).toBe('/terms#thanh-toan')
+    // Ngoài dòng nhắc ở chân trang, màn hình không có ghi chú trình diễn nào khác.
+    expect(text().replace(notice.textContent!, '')).not.toMatch(/mô phỏng|giả lập/)
     await waitFor(() => text().includes('Vsmart'))
   })
 
@@ -83,7 +89,7 @@ describe('App smoke test', () => {
     '$code render tại $path (công khai)',
     async (screen) => {
       await renderAt(screen.path.replace(/:\w+/g, '1'))
-      await waitFor(() => text().includes(screen.code))
+      await waitFor(() => hasScreen(screen.code))
     },
   )
 
@@ -94,7 +100,7 @@ describe('App smoke test', () => {
       const role = AREA_ACCESS[screen.area as Exclude<typeof screen.area, 'shop'>][0]!
       await loginAs(EMAIL_BY_ROLE[role])
       await renderAt(screen.path.replace(/:\w+/g, '1'))
-      await waitFor(() => text().includes(screen.code))
+      await waitFor(() => hasScreen(screen.code))
     },
   )
 
@@ -131,7 +137,7 @@ describe('App smoke test', () => {
   it('sidebar chỉ hiện mục của vai trò đang đăng nhập; mục GĐ2 bị ẩn', async () => {
     await loginAs(ACCOUNTS.cs)
     await renderAt('/cs/reviews')
-    await waitFor(() => text().includes('MH-18'))
+    await waitFor(() => hasScreen('MH-18'))
     const nav = container!.querySelector('nav[aria-label="Chăm sóc khách hàng"]')!
     expect(nav.textContent).toContain('Tra cứu đánh giá')
     expect(nav.textContent).not.toContain('Hàng đợi sàng lọc')
@@ -148,7 +154,7 @@ describe('App smoke test', () => {
     )
     await loginAs(ACCOUNTS.sales)
     await renderAt('/sales/orders')
-    await waitFor(() => text().includes('MH-12'))
+    await waitFor(() => hasScreen('MH-12'))
     await waitFor(() => !!container!.querySelector('[aria-label="1 đang chờ xử lý"]'))
   })
 
