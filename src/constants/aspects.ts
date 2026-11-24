@@ -1,8 +1,8 @@
 /**
- * Mười khía cạnh phân tích — khớp kiểu liệt kê `aspect_code` trong CSDL (báo cáo Bảng 5.37).
- * Thứ tự hiển thị theo thiết kế MH-02/MH-03.
- * Backend cũng trả danh sách này qua GET /aspects; hằng số ở đây dùng làm giá trị mặc định
- * và để có kiểu TypeScript chặt.
+ * Mười khía cạnh phân tích. Trong CSDL khía cạnh là bảng tra cứu `aspects` gồm mã, tên tiếng
+ * Việt và thứ tự hiển thị (báo cáo mục 5.3.5), trả qua GET /aspects. Hằng số ở đây là giá trị
+ * mặc định khi chưa tải xong và để có kiểu TypeScript chặt; nếu backend đổi tên hay thứ tự thì
+ * ưu tiên dữ liệu từ API.
  */
 export const ASPECT_CODES = [
   'GENERAL',
@@ -62,5 +62,17 @@ export const POLARITY_META: Record<
  */
 export const MIN_MENTIONS_FOR_STATS = 8
 
-/** Giới hạn độ dài văn bản phân tích tức thời (UC06, mục 5.3.3). */
+/** Giới hạn độ dài văn bản phân tích tức thời (UC06, mục 5.3.3) và nội dung đánh giá (UC10). */
 export const ANALYZE_MAX_LENGTH = 1000
+export const REVIEW_MAX_LENGTH = 1000
+
+/**
+ * Cờ bất thường theo IQR (anomaly_flag). Không dùng màu làm tín hiệu duy nhất (mục 5.3.8):
+ * mỗi cờ có ký hiệu riêng theo Bảng D.1. Hiển thị cảnh báo thuộc Giai đoạn 2 (UC13).
+ */
+export const ANOMALY_META = {
+  none: { label: '', symbol: '' },
+  high_negative: { label: 'Chê bất thường', symbol: '▲' },
+  low_negative: { label: 'Tốt bất thường', symbol: '★' },
+} as const
+export type AnomalyFlagCode = keyof typeof ANOMALY_META

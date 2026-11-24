@@ -1,11 +1,25 @@
 # Aspectra: Frontend
 
-Website bán lẻ điện thoại. Cảm xúc của khách hàng ở từng khía cạnh (pin, camera, hiệu năng…) được trích tự động từ đánh giá tiếng Việt và dùng để gợi ý sản phẩm, kèm giải thích dẫn về đánh giá gốc.
+Website bán lẻ điện thoại có đủ chu trình mua bán: chọn hàng, đặt hàng, thanh toán, nhận hàng, đánh giá. Cảm xúc của khách hàng ở từng khía cạnh (pin, camera, hiệu năng…) được trích tự động từ đánh giá tiếng Việt và dùng để gợi ý sản phẩm, kèm giải thích dẫn về đánh giá gốc.
 Đây là repo giao diện React của đồ án chuyên ngành (GVHD: PGS.TS Võ Thị Ngọc Châu). Backend dùng FastAPI và PostgreSQL, mô hình PhoBERT.
 
 - Báo cáo: `docs/report/` (file PDF không được commit, lấy từ nhóm)
-- Thiết kế: `docs/design/aspectra-ui-board.html` (24 màn hình)
+- Thiết kế: `docs/design/aspectra-ui-board.html` (23 màn hình, 24 board)
 - Bản đồ màn hình (route, use case, API, trạng thái): [`docs/SCREENS.md`](docs/SCREENS.md)
+- Chỗ board thiết kế còn lệch báo cáo: [`docs/DESIGN-SYNC.md`](docs/DESIGN-SYNC.md)
+
+## Phạm vi
+
+Theo báo cáo (Bảng 4.6, 5.52), **Giai đoạn 1 gồm 20 màn hình**:
+
+- Khu mua sắm: MH-01 → MH-05
+- Khu tài khoản người mua: MH-06 → MH-11 (giỏ hàng, đặt hàng, thanh toán, đơn hàng, viết đánh giá)
+- Khu bán hàng: MH-12, MH-13
+- Khu ngành hàng: MH-15 → MH-17 (MH-15 chưa có cảnh báo và kết xuất)
+- Tra cứu đánh giá: MH-18
+- Khu quản trị hệ thống: MH-21 → MH-23
+
+Giai đoạn 2 gồm MH-14, MH-19, MH-20, cùng cảnh báo và kết xuất trên MH-15, so sánh sản phẩm và lưu tiêu chí ưu tiên. Link tới các tính năng này đang tắt bằng cờ trong `src/config/features.ts`.
 
 ## Chạy dự án
 
@@ -17,32 +31,36 @@ cp .env.example .env.local     # mặc định đang bật mock API
 npm run dev                    # http://localhost:5173
 ```
 
-Khi `VITE_ENABLE_MOCKS=true`, app không cần backend: mọi lệnh gọi `/api/v1` được MSW trả dữ liệu giả, lấy từ dữ liệu mẫu của bản thiết kế.
+Khi `VITE_ENABLE_MOCKS=true`, app không cần backend. Mọi lệnh gọi `/api/v1` được MSW giả lập theo đúng đặc tả: tồn kho, trạng thái đơn, thanh toán giả lập, phân quyền và mã lỗi. Dữ liệu sống trong bộ nhớ, tải lại trang là về trạng thái gốc.
 
-- Mục lục mọi màn hình (chỉ có khi dev): http://localhost:5173/dev/screens
-- Tài khoản mẫu, dùng chung mật khẩu `matkhau123`:
+Mục lục mọi màn hình (chỉ có khi dev): http://localhost:5173/dev/screens
 
-  | Email                  | Vai trò             |
-  | ---------------------- | ------------------- |
-  | `buyer@aspectra.test`  | Người mua           |
-  | `quanly@aspectra.test` | Quản lý ngành hàng  |
-  | `cskh@aspectra.test`   | Chăm sóc khách hàng |
-  | `admin@aspectra.test`  | Quản trị hệ thống   |
+Tài khoản mẫu, dùng chung mật khẩu `matkhau123`:
 
-Để nối backend thật, đặt `VITE_ENABLE_MOCKS=false` và cho `VITE_API_PROXY_TARGET` trỏ tới FastAPI (mặc định `http://localhost:8000`). Vite dev server sẽ chuyển tiếp `/api` sang đó.
+| Email                   | Vai trò             | Vào được                                          |
+| ----------------------- | ------------------- | ------------------------------------------------- |
+| `buyer@aspectra.test`   | Người mua           | Mua sắm, tài khoản người mua                      |
+| `buyer2@aspectra.test`  | Người mua (thứ hai) | Như trên; dùng để thử hai người cùng đặt món cuối |
+| `banhang@aspectra.test` | Nhân viên bán hàng  | Khu bán hàng (`/sales`)                           |
+| `quanly@aspectra.test`  | Quản lý ngành hàng  | Khu ngành hàng (`/category`)                      |
+| `cskh@aspectra.test`    | Chăm sóc khách hàng | Khu CSKH (`/cs`)                                  |
+| `admin@aspectra.test`   | Quản trị hệ thống   | Khu quản trị (`/admin`)                           |
+
+Để nối backend thật: đặt `VITE_ENABLE_MOCKS=false` và cho `VITE_API_PROXY_TARGET` trỏ tới FastAPI (mặc định `http://localhost:8000`).
 
 ## Scripts
 
-| Lệnh                     | Việc                                                                                                |
-| ------------------------ | --------------------------------------------------------------------------------------------------- |
-| `npm run dev`            | Chạy dev server                                                                                     |
-| `npm run build`          | Kiểm tra kiểu rồi build ra `dist/`                                                                  |
-| `npm run typecheck`      | Chỉ kiểm tra kiểu (TypeScript 7)                                                                    |
-| `npm run lint`           | oxlint                                                                                              |
-| `npm run format`         | Prettier, tự sắp xếp class Tailwind                                                                 |
-| `npm test`               | Vitest: kiểm thử hợp đồng API (TC-01 → TC-28) và smoke test các route                               |
-| `npm run gen:api`        | Sinh kiểu TypeScript từ `http://localhost:8000/openapi.json` của backend ra `src/api/schema.gen.ts` |
-| `npm run design:extract` | Tách board thiết kế thành từng màn trong `docs/design/screens/`                                     |
+| Lệnh                     | Việc                                                                                    |
+| ------------------------ | --------------------------------------------------------------------------------------- |
+| `npm run dev`            | Chạy dev server                                                                         |
+| `npm run build`          | Kiểm tra kiểu rồi build ra `dist/` (không chứa code mock)                               |
+| `npm run typecheck`      | Chỉ kiểm tra kiểu (TypeScript 7)                                                        |
+| `npm run lint`           | oxlint                                                                                  |
+| `npm run format`         | Prettier, tự sắp xếp class Tailwind                                                     |
+| `npm test`               | Vitest: test hợp đồng API theo test case của báo cáo, smoke test mọi route theo vai trò |
+| `npm run gen:api`        | Sinh kiểu TypeScript từ `http://localhost:8000/openapi.json` ra `src/api/schema.gen.ts` |
+| `npm run design:extract` | Tách board thiết kế thành từng màn trong `docs/design/screens/`                         |
+| `npm run docs:screens`   | Sinh lại `docs/SCREENS.md` từ `src/app/screens.ts`                                      |
 
 ## Công nghệ
 
@@ -50,11 +68,11 @@ React 19 và TypeScript là lựa chọn của báo cáo (mục 5.2.1). Phần c
 
 - **Vite 8**: build và dev server
 - **React Router 8** (data router): bộ lọc giữ trên URL, chia code theo trang
-- **TanStack Query 5**: gọi API và cache. Dữ liệu thống kê chỉ đổi sau mỗi lượt chạy batch nên cache được
-- **axios**: client HTTP, gắn JWT, chuẩn hóa lỗi
+- **TanStack Query 5**: gọi API và cache. Thống kê chỉ đổi sau mỗi lượt batch được công bố
+- **axios**: client HTTP, gắn JWT, `Idempotency-Key`, chuẩn hóa lỗi
 - **Zustand**: phiên đăng nhập
-- **Tailwind CSS 4**: design token lấy từ bản thiết kế
-- **react-hook-form và zod**: form (đã cài, chưa dùng)
+- **Tailwind CSS 4**: design token theo Bảng D.1 của báo cáo
+- **react-hook-form và zod**: form
 - **MSW 3**: mock API khi dev và khi test
 - **Vitest**: test
 
@@ -62,58 +80,71 @@ React 19 và TypeScript là lựa chọn của báo cáo (mục 5.2.1). Phần c
 
 ```
 src/
-  app/            router, guard phân quyền, provider, registry màn hình (screens.ts)
-  api/            client axios, kiểu dữ liệu, hàm gọi API và hook React Query theo nhóm
+  app/            router (sáu khu), guard phân quyền, provider, registry màn hình (screens.ts)
+  api/            client, kiểu dữ liệu (types.ts), hàm gọi API + hook React Query theo nhóm,
+                  thông điệp theo mã lỗi (error-messages.ts)
   components/     component dùng chung (icons, ScreenPlaceholder…)
-  constants/      10 khía cạnh, cực cảm xúc, vai trò và quyền vào khu
-  layouts/        ShopLayout (khu mua sắm), StaffLayout (khu quản trị, sidebar theo khu)
-  pages/          mỗi màn một file: shop/ sales/ category/ cs/ admin/
-  mocks/          handler MSW và dữ liệu giả
+  config/         biến môi trường, cờ tính năng Giai đoạn 2
+  constants/      khía cạnh, cực cảm xúc; vai trò, quyền vào khu; trạng thái đơn, thanh toán, tồn kho
+  layouts/        ShopLayout (mua sắm, tài khoản), StaffLayout (bốn khu nhân viên)
+  mocks/          db.ts (kho dữ liệu), routes/ (handler theo khu), dữ liệu mẫu
+  pages/          mỗi màn một file: shop/ sales/ category/ cs/ admin/, cùng TermsPage
   stores/         Zustand (phiên đăng nhập)
-  styles/         index.css: design token và các lớp component (.btn, .chip, .pill…)
-docs/             thiết kế, báo cáo, SCREENS.md
+  styles/         index.css: token và lớp component (.btn, .chip, .pill, .insufficient…)
+  test/           setup và helper cho Vitest
+docs/             thiết kế, báo cáo, SCREENS.md, DESIGN-SYNC.md
 docker/           cấu hình nginx cho container frontend
 ```
 
-Hiện mỗi page mới chỉ hiển thị `ScreenPlaceholder`, liệt kê use case, endpoint và các trạng thái thiết kế cần làm. Làm xong màn nào thì thay placeholder bằng giao diện thật và đổi `status` của màn đó trong `src/app/screens.ts`.
+Hiện mỗi page chỉ hiển thị `ScreenPlaceholder`. Placeholder liệt kê thành phần chính, trạng thái cần làm, endpoint, và chỗ board còn lệch báo cáo. Làm xong màn nào thì thay placeholder bằng giao diện thật, rồi đổi `status` của màn đó trong `src/app/screens.ts`.
 
 ## Quy ước
 
-- **Màu và kích thước** lấy từ token trong `src/styles/index.css`, ví dụ `bg-primary`, `text-ink`, `border-line`, `bg-pos`, `text-neg-fg`. Không viết thẳng mã màu vào component. Các lớp `.btn`, `.chip`, `.card`, `.pill`, `.note`, `.inp` có cùng tên với file thiết kế để dễ đối chiếu.
-- **Khía cạnh và cực cảm xúc** dùng mã trong `src/constants/aspects.ts` (`BATTERY`, `positive`…), khớp kiểu liệt kê trong CSDL. Tên tiếng Việt lấy từ `ASPECT_LABELS`.
-- **Trạng thái lọc, sắp xếp, trang** để trên URL (`useSearchParams`) cho người dùng chia sẻ hoặc quay lại được kết quả (báo cáo Bảng 5.27).
-- **Gọi API** qua hook trong `src/api` (`useProducts`, `useRecommendations`…). Không gọi axios trực tiếp trong component. Lỗi luôn là `ApiError`, có sẵn `status`, `code`, `message`, `fieldErrors` và `retryAfter` (khi bị 429).
-- **Quy tắc hiển thị nghiệp vụ** đã chốt trong báo cáo:
-  - Khía cạnh dưới 8 lượt nhắc: hiện "chưa đủ dữ liệu thống kê" kèm số lượt, không hiện tỉ lệ (`enough_data = false`).
-  - Nhãn dưới ngưỡng tin cậy τ: hiện "chưa chắc chắn" (`below_tau`).
-  - Mọi con số khen hoặc chê phải truy về được đánh giá gốc.
-  - Phải ghi rõ trên giao diện rằng danh mục là dữ liệu mô phỏng (mục 4.1.4).
+- **Thiết kế**: làm theo báo cáo (mục 5.3.8, Bảng D.1, Bảng 5.52). Chỗ board lệch thì làm theo báo cáo và xem `docs/DESIGN-SYNC.md`. Token nằm trong `src/styles/index.css`: Raleway, nội dung 16px, tiêu đề `.title-display` / `.title-page` / `.title-staff`, bo góc, vùng chạm 44px. Không viết thẳng mã màu vào component.
+- **Không đặt ghi chú trình diễn trên màn hình**: không ghi "giả lập" hay "mô phỏng" trên màn nghiệp vụ. Tính chất mô phỏng của danh mục và thanh toán chỉ nằm ở trang `/terms` (mục 4.1.4).
+- **Chỉ hiện thao tác hợp lệ**: dùng `BUYER_CANCELLABLE`, `STAFF_NEXT_STATUS`, `can_review`… Các bước có hậu quả lớn luôn có bước xác nhận: hủy đơn, ngừng kinh doanh, khóa tài khoản, duyệt mô hình, duyệt công bố. Hủy đơn bắt buộc nêu lý do.
+- **Thông báo lỗi** lấy từ `describeError(error)` theo mã lỗi API. Không tự viết chữ trong component.
+- **Trạng thái lọc, sắp xếp, trang** để trên URL (`useSearchParams`).
+- **Gọi API** qua hook trong `src/api` (`useProducts`, `useCreateOrder`…). Không gọi axios trực tiếp trong component.
+- **Quy tắc hiển thị nghiệp vụ**:
+  - Khía cạnh dưới 8 lượt nhắc dùng kiểu `.insufficient`: viền nét đứt, sọc chéo, kèm số lượt. Không dùng thanh rỗng hay số 0.
+  - Mọi tỉ lệ đi kèm số lượt nhắc.
+  - Nhãn dưới ngưỡng τ hiện "chưa chắc chắn".
+  - Không hiển thị thông tin định danh người viết đánh giá.
+  - Cờ bất thường có ký hiệu ▲ / ★, không chỉ dựa vào màu.
 
 ## Hợp đồng API
 
-Kiểu dữ liệu Giai đoạn 1 đang viết tay theo báo cáo Bảng 5.42, nằm ở `src/api/types.ts`. Khi backend chạy được thì chạy `npm run gen:api` để sinh kiểu từ OpenAPI rồi thay dần.
+Kiểu dữ liệu ở `src/api/types.ts`, viết tay theo báo cáo Bảng 5.51 (mua sắm, mua bán, đánh giá) và Phụ lục C (khu quản trị). Khi backend chạy được thì chạy `npm run gen:api` rồi thay dần.
 
 - Mọi đường dẫn có tiền tố `/api/v1`. Token JWT gửi trong `Authorization: Bearer …`.
-- Tham số mảng gửi dạng lặp khóa: `?aspects=BATTERY&aspects=CAMERA`. Đây là cách FastAPI đọc `list[str]`. Client đã cấu hình sẵn.
-- Lỗi theo cấu trúc `{ code, message, details }` (mục 5.3.7). Client cũng đọc được dạng `{ detail: [...] }` mặc định của FastAPI, phòng khi backend chưa bọc lỗi.
+- `POST /orders` mang tiêu đề `Idempotency-Key`. Tạo khóa một lần khi vào trang đặt hàng bằng `createIdempotencyKey()`, giữ nguyên khi người dùng bấm lại.
+- Tham số mảng gửi dạng lặp khóa: `?aspects=BATTERY&aspects=CAMERA`, đúng cách FastAPI đọc `list[str]`.
+- Lỗi theo cấu trúc `{ code, message, details }` (mục 5.3.7). Đơn của người khác trả 404, không phải 403.
 
-`src/api/api.contract.test.ts` chạy các test case TC-xx của báo cáo qua client. Đổi hợp đồng API thì sửa đồng thời ba chỗ: `types.ts`, `mocks/handlers.ts` và test.
+Test hợp đồng nằm ở `src/api/*.test.ts` và chạy test case của báo cáo qua client và mock:
 
-## Cần chốt với nhóm
+| File                   | Test case     |
+| ---------------------- | ------------- |
+| `api.contract.test.ts` | TC-01 → TC-28 |
+| `api.commerce.test.ts` | TC-29 → TC-46 |
+| `api.admin.test.ts`    | TC-48 → TC-59 |
 
-1. **Vai trò "Nhân viên bán hàng"**: MH-12 và MH-13 có khu Bán hàng với vai trò này, nhưng báo cáo chỉ có 4 vai trò (`buyer`, `category_manager`, `cs_agent`, `admin`) và giao xử lý đơn (B7, UC27) cho CSKH. Hiện CSKH đang được vào khu Bán hàng. Nếu thêm vai trò, chỉ cần sửa `src/constants/roles.ts`.
-2. **Trường `brand` trong `GET /products`**: Bảng 5.42 chỉ ghi "brand". Frontend đang giả định là object `{ id, name }`.
-3. **Trường thiết kế cần nhưng Bảng 5.42 chưa có** (đánh dấu `[ĐỀ XUẤT]` trong `types.ts`):
-   - `in_stock` và `is_new` cho nhãn "Hết hàng" và "Mới" (MH-01, MH-02)
-   - `aspect_scores` trong gợi ý, để vẽ thanh điểm từng khía cạnh (MH-03)
-   - `size` trong phản hồi phân trang
-4. **Tên người viết đánh giá**: MH-02 hiện tên viết tắt ("Trần Minh K.") cho đánh giá do người mua viết. Đánh giá từ UIT-ViSFD thì không có tên (báo cáo mục 4.1.4). Cần thống nhất backend trả trường nào.
-5. **Endpoint Giai đoạn 2**: Phụ lục C trong báo cáo còn trống.
+Riêng TC-21 → TC-23 và TC-47 kiểm thử mô hình và lượt batch, thuộc backend.
+
+Đổi hợp đồng API thì sửa đồng thời ba chỗ: `types.ts`, `mocks/routes/*` và test.
+
+## Thiết kế và các chỗ báo cáo còn thiếu
+
+- **Đã chốt: làm theo báo cáo trước**, có vấn đề thì sửa sau. Board thiết kế đang lệch Bảng D.1 (phông, cỡ chữ, bo góc, vùng chạm) và lệch nội dung một số màn. Những chỗ board cần sửa ở [`docs/DESIGN-SYNC.md`](docs/DESIGN-SYNC.md).
+- **Chỗ báo cáo còn thiếu** nằm ở [`docs/report/can-bo-sung-bao-cao.md`](docs/report/can-bo-sung-bao-cao.md), mã BS-01 → BS-27, sắp theo mục của báo cáo và kèm đề xuất nội dung. Ví dụ: `id` trong phản hồi `POST /orders`, `stock` của sản phẩm, endpoint nhật ký thao tác, lời mời đặt mật khẩu, lịch chạy định kỳ.
+- Trong lúc chờ báo cáo bổ sung, frontend và mock làm theo đề xuất trong file đó. Các trường liên quan được đánh dấu `[ĐỀ XUẤT]` / `[GIẢ ĐỊNH]` trong `src/api/types.ts`. Khi báo cáo chốt khác đi, sửa `types.ts`, `mocks/routes/*` và test.
 
 ## Docker
 
-`Dockerfile` build bản production rồi phục vụ bằng nginx. `docker/nginx.conf` chuyển `/api/` sang service `api:8000`. Đây là container `frontend` trong docker-compose chung của hệ thống (báo cáo Hình 5.13).
+`Dockerfile` build bản production rồi phục vụ bằng nginx. Đây là container `frontend`, một trong ba container của hệ thống (frontend, backend, db; báo cáo mục 5.3.1). Nginx chuyển `/api/` tới `API_UPSTREAM`, mặc định `http://backend:8000`.
 
 ```bash
 docker build -t aspectra-frontend .
+docker run -p 8080:80 -e API_UPSTREAM=http://backend:8000 aspectra-frontend
 ```

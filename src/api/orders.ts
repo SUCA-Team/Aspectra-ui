@@ -1,0 +1,113 @@
+/**
+ * UC25, UC26 — đặt hàng và thanh toán; UC27 — theo dõi và hủy đơn của tôi.
+ * Đơn của người khác trả 404 (không phải 403) để không lộ mã đơn có tồn tại (mục 5.3.7).
+ */
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { cartKeys } from './cart'
+import { catalogKeys } from './catalog'
+import { http } from './client'
+import type {
+  CancelOrderRequest,
+  CreateOrderRequest,
+  CreateOrderResponse,
+  MockPayment,
+  MockPayResponse,
+  MyOrderListParams,
+  OrderDetail,
+  OrderSummary,
+  Page,
+} from './types'
+
+/**
+ * Khóa chống trùng cho POST /orders (tiêu đề Idempotency-Key, NF-07): tạo một lần cho mỗi lần
+ * người mua vào trang đặt hàng và giữ nguyên khi bấm lại / mạng gửi lại → backend trả về đơn cũ.
+ */
+export function createIdempotencyKey(): string {
+  return crypto.randomUUID()
+}
+
+export const ordersApi = {
+  create: (body: CreateOrderRequest, idempotencyKey: string) =>
+    http
+      .post<CreateOrderResponse>('/orders', body, {
+        headers: { 'Idempotency-Key': idempotencyKey },
+      })
+      .then((r) => r.data),
+  getMockPayment: (paymentId: number) =>
+    http.get<MockPayment>(`/mock-pay/${paymentId}`).then((r) => r.data),
+  submitMockPayment: (paymentId: number, success: boolean) =>
+    http.post<MockPayResponse>(`/mock-pay/${paymentId}`, { success }).then((r) => r.data),
+  listMine: (params: MyOrderListParams) =>
+    http.get<Page<OrderSummary>>('/me/orders', { params }).then((r) => r.data),
+  getMine: (id: number) => http.get<OrderDetail>(`/me/orders/${id}`).then((r) => r.data),
+  cancelMine: (id: number, body: CancelOrderRequest) =>
+    http.post<OrderDetail>(`/me/orders/${id}/cancel`, body).then((r) => r.data),
+}
+
+export const orderKeys = {
+  mine: ['me', 'orders'] as const,
+  mineList: (params: MyOrderListParams) => [...orderKeys.mine, 'list', params] as const,
+  mineDetail: (id: number) => [...orderKeys.mine, 'detail', id] as const,
+  mockPayment: (id: number) => ['mock-pay', id] as const,
+}
+
+/**
+ * Lỗi thường gặp: 409 CART_EMPTY, 409 OUT_OF_STOCK (đưa người mua về giỏ, đánh dấu dòng thiếu
+ * hàng — UC25 luồng 3b), 422 theo từng trường (luồng 3a).
+ */
+export function useCreateOrder() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (v: { body: CreateOrderRequest; idempotencyKey: string }) =>
+      ordersApi.create(v.body, v.idempotencyKey),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: cartKeys.cart })
+      void queryClient.invalidateQueries({ queryKey: orderKeys.mine })
+      void queryClient.invalidateQueries({ queryKey: catalogKeys.all }) // tồn kho đã đổi
+    },
+  })
+}
+
+export function useMockPayment(paymentId: number) {
+  return useQuery({
+    queryKey: orderKeys.mockPayment(paymentId),
+    queryFn: () => ordersApi.getMockPayment(paymentId),
+  })
+}
+
+/** "Xác nhận đã thanh toán" (success = true) hoặc "Hủy giao dịch" (false). 409 khi đã xử lý. */
+export function useSubmitMockPayment(paymentId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (success: boolean) => ordersApi.submitMockPayment(paymentId, success),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: orderKeys.mockPayment(paymentId) })
+      void queryClient.invalidateQueries({ queryKey: orderKeys.mine })
+      void queryClient.invalidateQueries({ queryKey: catalogKeys.all })
+    },
+  })
+}
+
+export function useMyOrders(params: MyOrderListParams) {
+  return useQuery({
+    queryKey: orderKeys.mineList(params),
+    queryFn: () => ordersApi.listMine(params),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useMyOrder(id: number) {
+  return useQuery({ queryKey: orderKeys.mineDetail(id), queryFn: () => ordersApi.getMine(id) })
+}
+
+/** 409 INVALID_TRANSITION khi đơn đã được xác nhận trở đi (UC27 luồng 5a). */
+export function useCancelMyOrder(id: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: CancelOrderRequest) => ordersApi.cancelMine(id, body),
+    onSuccess: (order) => {
+      queryClient.setQueryData(orderKeys.mineDetail(id), order)
+      void queryClient.invalidateQueries({ queryKey: orderKeys.mine })
+    },
+  })
+}

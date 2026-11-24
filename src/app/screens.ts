@@ -1,9 +1,10 @@
 /**
- * Danh mục màn hình theo board thiết kế (docs/design/aspectra-ui-board.html).
+ * Danh mục màn hình — nguồn chuẩn là báo cáo Bảng 5.52 "Danh sách màn hình" (mục 5.3.8);
+ * giao diện chi tiết xem board thiết kế (docs/design/aspectra-ui-board.html).
  *
- * Mỗi mục nối: mã màn hình (MH) ↔ đường dẫn ↔ use case / yêu cầu trong báo cáo ↔ endpoint ↔
- * các trạng thái màn hình mà thiết kế đã vẽ. Dùng cho trang placeholder và docs/SCREENS.md.
- * Khi hiện thực xong một màn, cập nhật `status`.
+ * Mỗi mục nối: mã màn hình (MH) ↔ đường dẫn ↔ use case / yêu cầu ↔ endpoint (Bảng 5.51, C.1) ↔
+ * các trạng thái cần thiết kế riêng (cột cuối Bảng 5.52). `designNotes` ghi chỗ board còn lệch
+ * báo cáo (chi tiết ở docs/DESIGN-SYNC.md). Khi hiện thực xong một màn, cập nhật `status`.
  */
 import type { AreaId } from '@/constants/roles'
 
@@ -35,22 +36,29 @@ export type ScreenCode =
 export interface ScreenMeta {
   code: ScreenCode
   title: string
+  /** Đường dẫn chính; `altPaths` cho các route dùng chung màn hình. */
   path: string
+  altPaths?: string[]
   area: AreaId
-  /** Giai đoạn hiện thực (báo cáo Bảng 4.6, 5.19). */
+  /** Giai đoạn hiện thực (Bảng 5.52, cột GĐ). */
   phase: 1 | 2
   useCases: string[]
   requirements: string[]
-  /** Endpoint theo báo cáo Bảng 5.42. GĐ2 chờ Phụ lục C. */
+  /** Endpoint (tiền tố /api/v1). */
   endpoints: string[]
-  /** Trạng thái màn hình mà thiết kế đã vẽ — mỗi trạng thái cần được hiện thực. */
-  designStates: string[]
+  /** Thành phần chính (Bảng 5.52). */
+  components: string
+  /** Trạng thái cần thiết kế riêng (Bảng 5.52) — mỗi trạng thái cần được hiện thực. */
+  states: string[]
+  /** Chỗ board thiết kế còn lệch báo cáo — làm theo báo cáo, chờ board cập nhật. */
+  designNotes?: string[]
   /** Tên file trong docs/design/screens/ sau khi chạy `npm run design:extract`. */
   designFile: string
   status: 'todo' | 'in-progress' | 'done'
 }
 
 export const SCREENS: Record<ScreenCode, ScreenMeta> = {
+  // ───────── Khu mua sắm ─────────
   'MH-01': {
     code: 'MH-01',
     title: 'Trang chủ và danh mục',
@@ -60,7 +68,10 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     useCases: ['UC01'],
     requirements: ['C1'],
     endpoints: ['GET /products', 'GET /brands'],
-    designStates: ['Có kết quả', 'Không có kết quả'],
+    components:
+      'Ô tìm kiếm; bộ lọc hãng, khoảng giá; sắp xếp; thẻ sản phẩm gồm ảnh, tên, giá, số sao, số đánh giá, khía cạnh được khen nhiều; phân trang',
+    states: ['Không có kết quả: gợi ý bỏ bớt bộ lọc'],
+    designNotes: ['Thẻ sản phẩm trên board chưa có "khía cạnh được khen nhiều"'],
     designFile: 'MH-01-trang-chu-va-danh-muc.html',
     status: 'todo',
   },
@@ -70,10 +81,20 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     path: '/products/:productId',
     area: 'shop',
     phase: 1,
-    useCases: ['UC02', 'UC03'],
-    requirements: ['C2', 'C3'],
-    endpoints: ['GET /products/{id}', 'GET /products/{id}/aspects', 'GET /products/{id}/reviews'],
-    designStates: ['Còn hàng', 'Hết hàng', 'Sản phẩm mới', 'Bộ lọc không có đánh giá'],
+    useCases: ['UC02', 'UC03', 'UC24'],
+    requirements: ['C2', 'C3', 'C8'],
+    endpoints: [
+      'GET /products/{id}',
+      'GET /products/{id}/aspects',
+      'GET /products/{id}/reviews',
+      'POST /cart/items',
+    ],
+    components:
+      'Ảnh, giá, thông số, số lượng còn, nút Thêm vào giỏ; biểu đồ mười khía cạnh kèm số lượt nhắc; danh sách đánh giá lọc theo khía cạnh và cực',
+    states: ['Khía cạnh chưa đủ dữ liệu', 'Sản phẩm mới chưa có đánh giá', 'Hết hàng'],
+    designNotes: [
+      'Board hiện tên người viết đánh giá ("Trần Minh K.") — báo cáo 4.1.4: không hiển thị thông tin định danh người viết',
+    ],
     designFile: 'MH-02-chi-tiet-san-pham.html',
     status: 'todo',
   },
@@ -86,7 +107,9 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     useCases: ['UC04'],
     requirements: ['C4'],
     endpoints: ['GET /aspects', 'GET /recommendations'],
-    designStates: ['Có gợi ý', 'Chưa chọn khía cạnh', 'Khoảng giá không có sản phẩm'],
+    components:
+      'Chọn khía cạnh ưu tiên, khoảng giá; danh sách xếp hạng kèm điểm phù hợp và câu giải thích; vị trí dành cho sản phẩm mới',
+    states: ['Chưa chọn khía cạnh', 'Sản phẩm chưa đủ dữ liệu', 'Khoảng giá không có sản phẩm'],
     designFile: 'MH-03-goi-y-theo-khia-canh.html',
     status: 'todo',
   },
@@ -99,12 +122,17 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     useCases: ['UC06'],
     requirements: ['A2'],
     endpoints: ['POST /analyze'],
-    designStates: [
-      'Có kết quả',
+    components:
+      'Ô nhập có bộ đếm 1.000 ký tự, văn bản mẫu; kết quả từng khía cạnh với cực và độ tin cậy; khía cạnh không được nhắc',
+    states: [
       'Văn bản không hợp lệ',
       'Vượt giới hạn số lượt',
+      'Kết quả chưa chắc chắn',
       'Không có khía cạnh',
-      'Văn bản quá dài',
+      'Văn bản bị cắt',
+    ],
+    designNotes: [
+      'Dữ liệu mẫu trên board dùng τ = 70%; báo cáo mục 5.3.6 / Bảng 6.2 chốt τ = 0,80',
     ],
     designFile: 'MH-04-phan-tich-tuc-thoi.html',
     status: 'todo',
@@ -113,30 +141,32 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     code: 'MH-05',
     title: 'Đăng ký, đăng nhập',
     path: '/login',
+    altPaths: ['/register'],
     area: 'shop',
     phase: 1,
     useCases: ['UC07', 'UC08'],
     requirements: ['S1'],
     endpoints: ['POST /auth/register', 'POST /auth/login', 'POST /auth/logout', 'GET /auth/me'],
-    designStates: [
-      'Đăng nhập',
-      'Đăng ký',
-      'Lỗi theo trường khi đăng ký',
-      'Sai thông tin đăng nhập',
-    ],
+    components: 'Biểu mẫu email, mật khẩu, họ tên; chuyển qua lại giữa đăng nhập và đăng ký',
+    states: ['Lỗi theo trường', 'Sai thông tin đăng nhập'],
     designFile: 'MH-05-dang-ky-dang-nhap.html',
     status: 'todo',
   },
+
+  // ───────── Khu tài khoản người mua ─────────
   'MH-06': {
     code: 'MH-06',
     title: 'Giỏ hàng',
     path: '/cart',
-    area: 'shop',
-    phase: 2,
+    area: 'account',
+    phase: 1,
     useCases: ['UC24'],
     requirements: ['C8'],
-    endpoints: [],
-    designStates: ['Có sản phẩm', 'Có dòng hết hàng', 'Giỏ trống'],
+    endpoints: ['GET /cart', 'PATCH /cart/items/{product_id}', 'DELETE /cart/items/{product_id}'],
+    components:
+      'Thanh tiến trình ba bước; các dòng sản phẩm, tăng giảm số lượng, xóa; tạm tính; nút Đặt hàng',
+    states: ['Giỏ rỗng', 'Dòng hết hàng hoặc ngừng bán, khóa nút Đặt hàng'],
+    designNotes: ['Board chỉ vẽ dòng "hết hàng", chưa có dòng "ngừng bán"'],
     designFile: 'MH-06-gio-hang.html',
     status: 'todo',
   },
@@ -144,38 +174,48 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     code: 'MH-07',
     title: 'Đặt hàng',
     path: '/checkout',
-    area: 'shop',
-    phase: 2,
+    area: 'account',
+    phase: 1,
     useCases: ['UC25'],
     requirements: ['C9'],
-    endpoints: [],
-    designStates: ['Bình thường', 'Lỗi theo trường', 'Hết hàng lúc đặt'],
+    endpoints: ['POST /orders (tiêu đề Idempotency-Key)'],
+    components:
+      'Thanh tiến trình; thông tin người nhận; chọn COD hoặc thanh toán trực tuyến; tóm tắt đơn và phí giao',
+    states: ['Lỗi theo trường', 'Hết hàng lúc đặt'],
     designFile: 'MH-07-dat-hang.html',
     status: 'todo',
   },
   'MH-08': {
     code: 'MH-08',
-    title: 'Thanh toán giả lập',
-    path: '/payment/:orderCode',
-    area: 'shop',
-    phase: 2,
-    useCases: ['UC25'],
-    requirements: ['C9'],
-    endpoints: [],
-    designStates: ['Chờ thanh toán', 'Đơn đã thanh toán'],
+    title: 'Thanh toán trực tuyến',
+    path: '/payment/:paymentId',
+    area: 'account',
+    phase: 1,
+    useCases: ['UC26'],
+    requirements: ['C10'],
+    endpoints: ['GET /mock-pay/{payment_id}', 'POST /mock-pay/{payment_id}'],
+    components:
+      'Thanh tiến trình; mã QR, số tiền, nội dung chuyển khoản; tóm tắt đơn; nút Xác nhận đã thanh toán và Hủy giao dịch',
+    states: ['Đơn đã thanh toán'],
+    designNotes: [
+      'Nút trên board là "✓ Thanh toán thành công / ✕ Thanh toán thất bại" — báo cáo: "Xác nhận đã thanh toán" và "Hủy giao dịch"',
+      'Board có dải "MÔI TRƯỜNG GIẢ LẬP", tiêu đề "(giả lập)", "Mã QR minh họa" — báo cáo: trang trình bày như trang quét mã thông thường, không ghi chú trình diễn',
+      'Board có "Giữ hàng đến … (15 phút)" — báo cáo không có thời hạn giữ đơn chờ thanh toán (UC26 luồng 7b)',
+    ],
     designFile: 'MH-08-thanh-toan-gia-lap.html',
     status: 'todo',
   },
   'MH-09': {
     code: 'MH-09',
     title: 'Kết quả đặt hàng',
-    path: '/checkout/result/:orderCode',
-    area: 'shop',
-    phase: 2,
-    useCases: ['UC25'],
-    requirements: ['C9'],
-    endpoints: [],
-    designStates: ['Thành công', 'Thanh toán thất bại'],
+    path: '/checkout/result/:orderId',
+    area: 'account',
+    phase: 1,
+    useCases: ['UC25', 'UC26'],
+    requirements: ['C9', 'C10'],
+    endpoints: ['GET /me/orders/{id}'],
+    components: 'Mã đơn, trạng thái đơn và thanh toán, tổng tiền, liên kết tới đơn hàng',
+    states: ['Thanh toán thất bại, đơn đã hủy'],
     designFile: 'MH-09-ket-qua-dat-hang.html',
     status: 'todo',
   },
@@ -183,77 +223,100 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     code: 'MH-10',
     title: 'Đơn hàng của tôi',
     path: '/account/orders',
-    area: 'shop',
-    phase: 2,
-    useCases: ['UC26'],
-    requirements: ['C10'],
-    endpoints: [],
-    designStates: ['Bình thường', 'Hủy bị từ chối'],
+    altPaths: ['/account/orders/:orderId'],
+    area: 'account',
+    phase: 1,
+    useCases: ['UC27'],
+    requirements: ['C11'],
+    endpoints: ['GET /me/orders', 'GET /me/orders/{id}', 'POST /me/orders/{id}/cancel'],
+    components:
+      'Danh sách đơn lọc theo trạng thái; chi tiết đơn với dòng thời gian trạng thái; nút Hủy đơn có bước xác nhận; nút Viết đánh giá từng dòng',
+    states: ['Đơn không còn hủy được', 'Đơn đã hủy kèm lý do', 'Dòng đã đánh giá'],
+    designNotes: [
+      'Tab lọc trên board thiếu "Chờ thanh toán" và "Đã xác nhận" (order_status có 6 giá trị)',
+    ],
     designFile: 'MH-10-don-hang-cua-toi.html',
     status: 'todo',
   },
   'MH-11': {
     code: 'MH-11',
     title: 'Viết đánh giá',
-    path: '/account/orders/:orderCode/review/:itemId',
-    area: 'shop',
-    phase: 2,
+    path: '/account/order-items/:orderItemId/review',
+    area: 'account',
+    phase: 1,
     useCases: ['UC10'],
-    requirements: ['C6'],
-    endpoints: [],
-    designStates: ['Đang viết', 'Xác nhận khía cạnh', 'Không nhận ra khía cạnh', 'Hoàn tất'],
+    requirements: ['C6', 'A1'],
+    endpoints: ['POST /order-items/{id}/review', 'PUT /reviews/{id}/aspect-feedback'],
+    components:
+      'Thẻ sản phẩm của dòng đơn; chọn số sao; chip khía cạnh gợi ý khi viết; ô nội dung; sau khi gửi: khía cạnh hệ thống nhận ra, chọn lại Khen / Trung tính / Chê hoặc bỏ, thêm khía cạnh bị sót; nút Xác nhận và Bỏ qua',
+    states: ['Không nhận ra khía cạnh nào', 'Hoàn tất'],
+    designNotes: [
+      'Lúc viết, board chỉ có đoạn hướng dẫn chữ — báo cáo yêu cầu hàng chip khía cạnh gợi ý nên nhắc tới',
+    ],
     designFile: 'MH-11-viet-danh-gia.html',
-    status: 'todo',
-  },
-  'MH-12': {
-    code: 'MH-12',
-    title: 'Bán hàng: danh sách đơn',
-    path: '/sales/orders',
-    area: 'sales',
-    phase: 2,
-    useCases: ['UC27'],
-    requirements: ['B7'],
-    endpoints: [],
-    designStates: ['Có đơn chờ xử lý', 'Không có đơn chờ xử lý'],
-    designFile: 'MH-12-ban-hang-danh-sach-don.html',
-    status: 'todo',
-  },
-  'MH-13': {
-    code: 'MH-13',
-    title: 'Bán hàng: chi tiết đơn',
-    path: '/sales/orders/:orderCode',
-    area: 'sales',
-    phase: 2,
-    useCases: ['UC27'],
-    requirements: ['B7'],
-    endpoints: [],
-    designStates: ['Đơn thanh toán trực tuyến', 'Đơn COD', 'Đơn vừa được người khác cập nhật'],
-    designFile: 'MH-13-ban-hang-chi-tiet-don.html',
     status: 'todo',
   },
   'MH-14': {
     code: 'MH-14',
     title: 'Gửi yêu cầu hỗ trợ',
     path: '/support',
-    area: 'shop',
+    area: 'account',
     phase: 2,
     useCases: ['UC11'],
     requirements: ['C7'],
-    endpoints: [],
-    designStates: ['Đang soạn', 'Đã gửi'],
+    endpoints: ['POST /support-tickets', 'GET /me/support-tickets'],
+    components:
+      'Chọn đơn và sản phẩm liên quan, chủ đề, mô tả, email nhận phản hồi; danh sách yêu cầu của tôi',
+    states: ['Đã gửi: mã yêu cầu và thông báo đã gửi xác nhận'],
     designFile: 'MH-14-gui-yeu-cau-ho-tro.html',
     status: 'todo',
   },
+
+  // ───────── Khu bán hàng ─────────
+  'MH-12': {
+    code: 'MH-12',
+    title: 'Bán hàng: danh sách đơn',
+    path: '/sales/orders',
+    area: 'sales',
+    phase: 1,
+    useCases: ['UC28'],
+    requirements: ['B7'],
+    endpoints: ['GET /admin/orders'],
+    components:
+      'Thẻ đếm theo trạng thái và số đơn cần hoàn tiền; bảng đơn lọc theo trạng thái, tìm theo mã, sắp theo thời gian chờ; nhãn cần hoàn tiền; phân trang',
+    states: ['Không có đơn chờ xử lý'],
+    designFile: 'MH-12-ban-hang-danh-sach-don.html',
+    status: 'todo',
+  },
+  'MH-13': {
+    code: 'MH-13',
+    title: 'Bán hàng: chi tiết đơn',
+    path: '/sales/orders/:orderId',
+    area: 'sales',
+    phase: 1,
+    useCases: ['UC28'],
+    requirements: ['B7'],
+    endpoints: ['GET /admin/orders/{id}', 'PATCH /admin/orders/{id}/status'],
+    components:
+      'Thông tin nhận hàng, dòng đơn, thanh toán, lịch sử; nút bước tiếp theo hợp lệ; hủy đơn bắt buộc nhập lý do; ghi nhận đã thu tiền COD khi giao; đánh dấu cần hoàn tiền khi hủy đơn đã thanh toán',
+    states: ['Đơn COD', 'Đơn vừa được người khác cập nhật'],
+    designFile: 'MH-13-ban-hang-chi-tiet-don.html',
+    status: 'todo',
+  },
+
+  // ───────── Khu quản lý ngành hàng ─────────
   'MH-15': {
     code: 'MH-15',
     title: 'Ngành hàng: tổng quan phản hồi',
     path: '/category/overview',
     area: 'category',
-    phase: 2,
-    useCases: ['UC12', 'UC13', 'UC14'],
-    requirements: ['B1', 'B4', 'S3'],
-    endpoints: [],
-    designStates: ['Bình thường', 'Có cảnh báo và kết xuất (board thứ 2)'],
+    phase: 1,
+    useCases: ['UC12', 'UC13 (GĐ2)', 'UC14 (GĐ2)'],
+    requirements: ['B1', 'B4 (GĐ2)', 'S3 (GĐ2)'],
+    endpoints: ['GET /dashboard/aspects', 'GĐ2: GET /dashboard/anomalies, GET /dashboard/export'],
+    components:
+      'Bộ lọc thời gian, hãng; thẻ chỉ số; ma trận điểm chê theo sản phẩm và khía cạnh; chi tiết ô được chọn với phân bố khen, chê, trung vị. GĐ2 thêm cảnh báo chê / tốt bất thường, hàng rào IQR và kết xuất CSV, PDF',
+    states: ['Ô dưới 8 lượt nhắc', 'GĐ2: cảnh báo, kết xuất (board thứ hai)'],
     designFile: 'MH-15-nganh-hang-tong-quan-phan-hoi.html',
     status: 'todo',
   },
@@ -262,11 +325,14 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     title: 'Ngành hàng: sản phẩm và tồn kho',
     path: '/category/products',
     area: 'category',
-    phase: 2,
+    phase: 1,
     useCases: ['UC15'],
-    requirements: ['B6'],
-    endpoints: [],
-    designStates: [],
+    requirements: ['B6', 'B8'],
+    endpoints: ['GET /admin/products'],
+    components:
+      'Bảng sản phẩm với giá, tồn kho, số sao, trạng thái; lọc theo hãng, sắp hết, hết hàng, ngừng kinh doanh; nút sửa và điều chỉnh tồn',
+    states: ['Không có sản phẩm khớp bộ lọc'],
+    designNotes: ['Board chưa vẽ trạng thái "Không có sản phẩm khớp bộ lọc"'],
     designFile: 'MH-16-nganh-hang-san-pham-va-ton-kho.html',
     status: 'todo',
   },
@@ -274,25 +340,41 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     code: 'MH-17',
     title: 'Ngành hàng: hồ sơ sản phẩm',
     path: '/category/products/:productId/edit',
+    altPaths: ['/category/products/new'],
     area: 'category',
-    phase: 2,
+    phase: 1,
     useCases: ['UC15'],
-    requirements: ['B6'],
-    endpoints: [],
-    designStates: ['Sửa sản phẩm', 'Thêm sản phẩm mới'],
+    requirements: ['B6', 'B8'],
+    endpoints: [
+      'GET, POST /admin/products',
+      'PUT /admin/products/{id}',
+      'PATCH /admin/products/{id}/status',
+      'GET, POST /admin/products/{id}/stock-movements',
+    ],
+    components:
+      'Thông tin cơ bản, ảnh, thông số; khung tồn kho với loại điều chỉnh, số lượng, ghi chú và lịch sử thay đổi; tóm tắt phản hồi khách hàng; ngừng kinh doanh có bước xác nhận',
+    states: ['Thêm sản phẩm mới: nhãn sản phẩm mới, điểm khởi đầu theo mức trung bình'],
     designFile: 'MH-17-nganh-hang-ho-so-san-pham.html',
     status: 'todo',
   },
+
+  // ───────── Khu chăm sóc khách hàng ─────────
   'MH-18': {
     code: 'MH-18',
-    title: 'Tra cứu đánh giá',
+    title: 'CSKH: tra cứu đánh giá',
     path: '/cs/reviews',
+    altPaths: ['/category/reviews'],
     area: 'cs',
-    phase: 2,
+    phase: 1,
     useCases: ['UC16'],
     requirements: ['B2'],
-    endpoints: [],
-    designStates: [],
+    endpoints: ['GET /reviews/search'],
+    components:
+      'Lọc theo từ khóa, sản phẩm, khía cạnh, cực, độ tin cậy, nguồn; đánh giá kèm nhãn và độ tin cậy, đánh dấu nhãn dưới ngưỡng; mở đơn liên quan',
+    states: ['Không có kết quả'],
+    designNotes: [
+      'Liên kết "mở đơn liên quan" trên board dẫn tới MH-13 (khu bán hàng) — CSKH không có quyền khu bán hàng; cần chốt màn xem đơn cho CSKH',
+    ],
     designFile: 'MH-18-cskh-tra-cuu-danh-gia.html',
     status: 'todo',
   },
@@ -304,8 +386,10 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     phase: 2,
     useCases: ['UC17'],
     requirements: ['B3'],
-    endpoints: [],
-    designStates: [],
+    endpoints: ['GET /review-queue', 'POST /review-queue/{id}/resolve'],
+    components:
+      'Ba nhóm: nhãn chờ xác nhận (gồm nhãn người viết đã sửa), nội dung bị gắn cờ, không liên quan; xếp theo rủi ro; bốn thao tác duyệt, sửa rồi duyệt, chuyển bộ phận, từ chối kèm lý do',
+    states: ['Hết mục trong nhóm'],
     designFile: 'MH-19-cskh-hang-doi-sang-loc.html',
     status: 'todo',
   },
@@ -315,23 +399,33 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     path: '/cs/tickets',
     area: 'cs',
     phase: 2,
-    useCases: ['UC18', 'UC28'],
-    requirements: ['B5', 'B8'],
-    endpoints: [],
-    designStates: [],
+    useCases: ['UC18'],
+    requirements: ['B5'],
+    endpoints: [
+      'GET /support-tickets',
+      'GET, PATCH /support-tickets/{id}',
+      'POST /support-tickets/{id}/replies',
+    ],
+    components:
+      'Danh sách lọc theo trạng thái, khía cạnh; khách, đơn, nội dung, khía cạnh tự gắn; đánh giá cùng khía cạnh; chọn cá biệt hoặc lặp lại; soạn phản hồi từ mẫu; đóng yêu cầu; lịch sử',
+    states: ['Không có yêu cầu ở trạng thái đang lọc'],
     designFile: 'MH-20-cskh-xu-ly-yeu-cau-ho-tro.html',
     status: 'todo',
   },
+
+  // ───────── Khu quản trị hệ thống ─────────
   'MH-21': {
     code: 'MH-21',
     title: 'Hệ thống: tài khoản và phân quyền',
     path: '/admin/accounts',
     area: 'admin',
-    phase: 2,
+    phase: 1,
     useCases: ['UC19'],
     requirements: ['S2'],
-    endpoints: [],
-    designStates: ['Danh sách', 'Đang tạo tài khoản'],
+    endpoints: ['GET, POST /admin/users', 'PATCH /admin/users/{id}'],
+    components:
+      'Bảng tài khoản lọc theo vai trò; tạo tài khoản nhân viên và gửi lời mời; khóa, mở khóa, đổi vai trò; nhật ký thao tác',
+    states: ['Không thao tác được trên tài khoản của chính mình'],
     designFile: 'MH-21-he-thong-tai-khoan-va-phan-quyen.html',
     status: 'todo',
   },
@@ -340,11 +434,17 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     title: 'Hệ thống: mô hình phân tích',
     path: '/admin/models',
     area: 'admin',
-    phase: 2,
+    phase: 1,
     useCases: ['UC20'],
     requirements: ['S2'],
-    endpoints: [],
-    designStates: [],
+    endpoints: ['GET /admin/models', 'GET /admin/models/{id}'],
+    components:
+      'Phiên bản đang hoạt động; chỉ số vận hành; F1 theo khía cạnh; tham số T, τ, C; tiến độ dữ liệu cho chu kỳ kế tiếp; bảng phiên bản',
+    states: ['Chỉ số ngoài ngưỡng được đánh dấu'],
+    designNotes: [
+      'Board ghi τ = 0,70; báo cáo chốt τ = 0,80 cho phiên bản đầu (Bảng 6.2)',
+      'Board chưa vẽ trạng thái "chỉ số ngoài ngưỡng được đánh dấu" (độ trễ vượt NF-03, tỉ lệ nhãn dưới ngưỡng ngoài 10–20%)',
+    ],
     designFile: 'MH-22-he-thong-mo-hinh-phan-tich.html',
     status: 'todo',
   },
@@ -353,11 +453,18 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     title: 'Hệ thống: phân tích lại và phê duyệt',
     path: '/admin/runs',
     area: 'admin',
-    phase: 2,
+    phase: 1,
     useCases: ['UC21', 'UC22', 'UC23'],
     requirements: ['S5'],
-    endpoints: [],
-    designStates: ['Chờ duyệt mô hình', 'Đang chạy lại', 'Chờ duyệt công bố', 'Đã công bố'],
+    endpoints: [
+      'POST, GET /admin/runs',
+      'GET /admin/runs/{id}/diff',
+      'POST /admin/models/{id}/approve | reject',
+      'POST /admin/runs/{id}/publish | reject',
+    ],
+    components:
+      'Chạy phân tích ngay; tiến trình bốn bước của chu kỳ cập nhật; điểm duyệt 1 so sánh chỉ số; tiến độ chạy lại; điểm duyệt 2 với báo cáo khác biệt, mẫu đảo cực và xác nhận đã kiểm tay; lịch sử lượt chạy',
+    states: ['Chờ duyệt mô hình', 'Đang chạy lại', 'Chờ duyệt công bố', 'Đã công bố'],
     designFile: 'MH-23-he-thong-phan-tich-lai-va-phe-duyet.html',
     status: 'todo',
   },

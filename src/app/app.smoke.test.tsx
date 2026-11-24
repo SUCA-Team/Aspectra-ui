@@ -1,15 +1,15 @@
 /**
  * Smoke test: dựng toàn bộ app (router + layout + guard + React Query + mock API) trong jsdom
- * để bảo đảm mọi đường dẫn render được và phân quyền theo vai trò hoạt động.
+ * để bảo đảm mọi đường dẫn render được và phân quyền theo sáu khu (RACI, Bảng 5.18) hoạt động.
  */
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { afterEach, describe, expect, it } from 'vitest'
-import { authApi } from '@/api'
-import { MOCK_PASSWORD } from '@/mocks/data/users'
-import { useAuthStore } from '@/stores/auth-store'
+import { cartApi } from '@/api'
+import { AREA_ACCESS, type UserRole } from '@/constants/roles'
+import { ACCOUNTS, loginAs } from '@/test/helpers'
 import { AppProviders } from './providers'
 import { queryClient } from './query-client'
 import { routes } from './router'
@@ -54,70 +54,108 @@ async function waitFor(check: () => boolean, timeout = 3000) {
 
 const text = () => container?.textContent ?? ''
 
-async function loginAs(email: string) {
-  const res = await authApi.login({ email, password: MOCK_PASSWORD })
-  useAuthStore
-    .getState()
-    .setSession({ accessToken: res.access_token, expiresIn: res.expires_in, role: res.role })
+const EMAIL_BY_ROLE: Record<UserRole, string> = {
+  buyer: ACCOUNTS.buyer,
+  sales_staff: ACCOUNTS.sales,
+  category_manager: ACCOUNTS.category,
+  cs_agent: ACCOUNTS.cs,
+  admin: ACCOUNTS.admin,
 }
 
 describe('App smoke test', () => {
-  it('trang chủ render layout mua sắm, footer ghi rõ dữ liệu mô phỏng, và hãng từ GET /brands', async () => {
+  it('trang chủ: layout mua sắm, hãng từ GET /brands, footer KHÔNG có ghi chú trình diễn (mục 5.3.8)', async () => {
     await renderAt('/')
     await waitFor(() => text().includes('MH-01'))
     expect(text()).toContain('Aspectra')
-    expect(text()).toContain('dữ liệu mô phỏng')
+    expect(text()).toContain('Điều khoản sử dụng')
+    expect(text()).not.toMatch(/mô phỏng|giả lập/)
     await waitFor(() => text().includes('Vsmart'))
   })
 
-  it.each(
-    Object.values(SCREENS).filter(
-      (s) =>
-        s.area === 'shop' &&
-        !s.path.includes('account') &&
-        !['/checkout', '/support'].includes(s.path) &&
-        !s.path.includes(':orderCode'),
-    ),
-  )('$code render tại $path (công khai)', async (screen) => {
-    await renderAt(screen.path.replace(':productId', '1'))
-    await waitFor(() => text().includes(screen.code))
+  it('trang Điều khoản công bố danh mục mô phỏng và thanh toán giả lập (mục 4.1.4)', async () => {
+    await renderAt('/terms')
+    await waitFor(() => text().includes('Điều khoản sử dụng'))
+    expect(text()).toContain('dữ liệu mô phỏng')
+    expect(text()).toContain('chỉ là giả lập')
   })
 
-  it('trang cần đăng nhập → chuyển về /login?next=...', async () => {
+  it.each(Object.values(SCREENS).filter((s) => s.area === 'shop'))(
+    '$code render tại $path (công khai)',
+    async (screen) => {
+      await renderAt(screen.path.replace(/:\w+/g, '1'))
+      await waitFor(() => text().includes(screen.code))
+    },
+  )
+
+  // Mỗi màn của năm khu có đăng nhập: đúng vai trò thì render, khách bị đưa về /login.
+  it.each(Object.values(SCREENS).filter((s) => s.area !== 'shop'))(
+    '$code render tại $path với vai trò được phép',
+    async (screen) => {
+      const role = AREA_ACCESS[screen.area as Exclude<typeof screen.area, 'shop'>][0]!
+      await loginAs(EMAIL_BY_ROLE[role])
+      await renderAt(screen.path.replace(/:\w+/g, '1'))
+      await waitFor(() => text().includes(screen.code))
+    },
+  )
+
+  it('giỏ hàng bắt buộc đăng nhập → /login?next=/cart (UC24 luồng 1a)', async () => {
+    const router = await renderAt('/cart')
+    await waitFor(() => router.state.location.pathname === '/login')
+    expect(router.state.location.search).toBe('?next=%2Fcart')
+  })
+
+  it('nhân viên vào khu tài khoản người mua → 403 (UC24–UC27 chỉ dành cho Người mua)', async () => {
+    await loginAs(ACCOUNTS.sales)
     const router = await renderAt('/account/orders')
-    await waitFor(() => router.state.location.pathname === '/login')
-    expect(router.state.location.search).toBe('?next=%2Faccount%2Forders')
-  })
-
-  it('khách vào khu quản trị → về /login', async () => {
-    const router = await renderAt('/admin/accounts')
-    await waitFor(() => router.state.location.pathname === '/login')
+    await waitFor(() => router.state.location.pathname === '/403')
   })
 
   it('người mua vào khu quản trị → 403', async () => {
-    await loginAs('buyer@aspectra.test')
+    await loginAs(ACCOUNTS.buyer)
     const router = await renderAt('/admin/accounts')
     await waitFor(() => router.state.location.pathname === '/403')
   })
 
-  it('quản trị viên vào được khu quản trị, thấy sidebar và vai trò', async () => {
-    await loginAs('admin@aspectra.test')
-    await renderAt('/admin/accounts')
-    await waitFor(() => text().includes('MH-21'))
-    expect(text()).toContain('Mô hình phân tích')
-    await waitFor(() => text().includes('Lê Hoàng Nam'))
-  })
-
-  it('CSKH thấy cả khu CSKH và khu bán hàng (xử lý đơn — B7)', async () => {
-    await loginAs('cskh@aspectra.test')
-    await renderAt('/cs/moderation')
-    await waitFor(() => text().includes('MH-19'))
-    await waitFor(() => text().includes('Khu bán hàng'))
+  it('CSKH không vào được khu bán hàng (B7 thuộc nhân viên bán hàng)', async () => {
+    await loginAs(ACCOUNTS.cs)
+    const router = await renderAt('/sales/orders')
+    await waitFor(() => router.state.location.pathname === '/403')
   })
 
   it('quản lý ngành hàng không vào được hàng đợi sàng lọc của CSKH', async () => {
-    await loginAs('quanly@aspectra.test')
+    await loginAs(ACCOUNTS.category)
     const router = await renderAt('/cs/moderation')
     await waitFor(() => router.state.location.pathname === '/403')
+  })
+
+  it('sidebar chỉ hiện mục của vai trò đang đăng nhập; mục GĐ2 bị ẩn', async () => {
+    await loginAs(ACCOUNTS.cs)
+    await renderAt('/cs/reviews')
+    await waitFor(() => text().includes('MH-18'))
+    const nav = container!.querySelector('nav[aria-label="Chăm sóc khách hàng"]')!
+    expect(nav.textContent).toContain('Tra cứu đánh giá')
+    expect(nav.textContent).not.toContain('Hàng đợi sàng lọc')
+    expect(text()).not.toContain('Khu bán hàng')
+  })
+
+  it('nhân viên bán hàng: sidebar có badge số đơn chờ xác nhận', async () => {
+    await loginAs(ACCOUNTS.buyer)
+    await cartApi.add({ product_id: 12, quantity: 1 })
+    const { ordersApi, createIdempotencyKey } = await import('@/api')
+    await ordersApi.create(
+      { recipient_name: 'A', phone: '0901234567', address: 'B', payment_method: 'cod' },
+      createIdempotencyKey(),
+    )
+    await loginAs(ACCOUNTS.sales)
+    await renderAt('/sales/orders')
+    await waitFor(() => text().includes('MH-12'))
+    await waitFor(() => !!container!.querySelector('[aria-label="1 đang chờ xử lý"]'))
+  })
+
+  it('người mua thấy số món trong giỏ trên header (UC24 bước 3)', async () => {
+    await loginAs(ACCOUNTS.buyer)
+    await cartApi.add({ product_id: 12, quantity: 2 })
+    await renderAt('/')
+    await waitFor(() => !!container!.querySelector('[aria-label="Giỏ hàng, 2 sản phẩm"]'))
   })
 })

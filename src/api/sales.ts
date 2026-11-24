@@ -1,0 +1,59 @@
+/** UC28 — xử lý đơn hàng (nhân viên bán hàng). Đơn chờ thanh toán không có trong danh sách. */
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { http } from './client'
+import type {
+  OrderDetail,
+  StaffOrderListParams,
+  StaffOrderPage,
+  UpdateOrderStatusRequest,
+} from './types'
+
+export const salesApi = {
+  list: (params: StaffOrderListParams) =>
+    http.get<StaffOrderPage>('/admin/orders', { params }).then((r) => r.data),
+  get: (id: number) => http.get<OrderDetail>(`/admin/orders/${id}`).then((r) => r.data),
+  updateStatus: (id: number, body: UpdateOrderStatusRequest) =>
+    http.patch<OrderDetail>(`/admin/orders/${id}/status`, body).then((r) => r.data),
+}
+
+export const salesKeys = {
+  all: ['admin', 'orders'] as const,
+  list: (params: StaffOrderListParams) => [...salesKeys.all, 'list', params] as const,
+  detail: (id: number) => [...salesKeys.all, 'detail', id] as const,
+}
+
+export function useStaffOrders(params: StaffOrderListParams) {
+  return useQuery({
+    queryKey: salesKeys.list(params),
+    queryFn: () => salesApi.list(params),
+    placeholderData: keepPreviousData,
+  })
+}
+
+/** Số đơn chờ xác nhận — badge trên thanh điều hướng khu bán hàng (mục 5.3.8). */
+export function usePendingOrderCount(enabled: boolean) {
+  const { data } = useQuery({
+    queryKey: salesKeys.list({ status: 'pending_confirmation', size: 1 }),
+    queryFn: () => salesApi.list({ status: 'pending_confirmation', size: 1 }),
+    enabled,
+    refetchInterval: 60_000,
+  })
+  return data?.total
+}
+
+export function useStaffOrder(id: number) {
+  return useQuery({ queryKey: salesKeys.detail(id), queryFn: () => salesApi.get(id) })
+}
+
+/**
+ * 409 INVALID_TRANSITION khi nhảy cóc hoặc đơn vừa được người khác cập nhật (UC28 luồng 4a, 4b)
+ * → tải lại đơn để thấy trạng thái mới.
+ */
+export function useUpdateOrderStatus(id: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: UpdateOrderStatusRequest) => salesApi.updateStatus(id, body),
+    onSuccess: (order) => queryClient.setQueryData(salesKeys.detail(id), order),
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: salesKeys.all }),
+  })
+}

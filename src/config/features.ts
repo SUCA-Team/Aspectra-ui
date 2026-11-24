@@ -1,0 +1,17 @@
+/**
+ * Cờ tính năng Giai đoạn 2 (báo cáo Bảng 4.6: C5, C7, A3, B3, B4, B5, S3, S4).
+ * Khi false: ẩn mọi đường dẫn / nút dẫn tới tính năng đó trên giao diện; route placeholder vẫn
+ * còn để dev. Bật lên khi bắt đầu hiện thực Giai đoạn 2.
+ */
+export const PHASE2 = {
+  /** C7, B5 — MH-14 gửi yêu cầu hỗ trợ, MH-20 xử lý yêu cầu. */
+  support: false,
+  /** B3 — MH-19 hàng đợi sàng lọc. */
+  moderation: false,
+  /** B4, S3 — cảnh báo bất thường và kết xuất trên MH-15. */
+  dashboardAlerts: false,
+  /** C5 — so sánh sản phẩm. */
+  compare: false,
+  /** S4 — xin đồng ý lưu tiêu chí ưu tiên trên MH-03. */
+  savePreferences: false,
+} as const

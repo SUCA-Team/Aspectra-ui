@@ -1,8 +1,9 @@
 import { SCREENS, type ScreenCode } from '@/app/screens'
 
 /**
- * Khung tạm cho màn hình chưa hiện thực: nhắc lại use case, endpoint và các trạng thái
- * mà thiết kế đã vẽ. Xóa component này khỏi page khi bắt đầu dựng giao diện thật.
+ * Khung tạm cho màn hình chưa hiện thực: nhắc lại use case, endpoint, thành phần chính và các
+ * trạng thái theo báo cáo Bảng 5.52, cùng chỗ board thiết kế còn lệch. Xóa component này khỏi
+ * page khi bắt đầu dựng giao diện thật.
  */
 export function ScreenPlaceholder({ code }: { code: ScreenCode }) {
   const s = SCREENS[code]
@@ -15,39 +16,45 @@ export function ScreenPlaceholder({ code }: { code: ScreenCode }) {
         <span className="tag low">Chưa hiện thực</span>
       </div>
 
-      <dl className="grid grid-cols-[160px_1fr] gap-x-4 gap-y-2 text-[13px]">
+      <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[180px_1fr]">
         <dt className="font-semibold text-ink-2">Use case / yêu cầu</dt>
         <dd>
           {s.useCases.join(', ')} · {s.requirements.join(', ')}
         </dd>
         <dt className="font-semibold text-ink-2">Endpoint</dt>
         <dd>
-          {s.endpoints.length > 0 ? (
-            <ul className="flex flex-col gap-0.5 font-mono text-xs">
-              {s.endpoints.map((e) => (
-                <li key={e}>/api/v1 · {e}</li>
-              ))}
-            </ul>
-          ) : (
-            <span className="text-muted">Chờ đặc tả Giai đoạn 2 (báo cáo Phụ lục C)</span>
-          )}
+          <ul className="flex flex-col gap-0.5 font-mono text-[13px]">
+            {s.endpoints.map((e) => (
+              <li key={e}>/api/v1 · {e}</li>
+            ))}
+          </ul>
         </dd>
-        <dt className="font-semibold text-ink-2">Trạng thái thiết kế</dt>
+        <dt className="font-semibold text-ink-2">Thành phần chính</dt>
+        <dd>{s.components}</dd>
+        <dt className="font-semibold text-ink-2">Trạng thái cần làm</dt>
         <dd>
-          {s.designStates.length > 0 ? (
-            <ul className="flex flex-wrap gap-1.5">
-              {s.designStates.map((st) => (
-                <li key={st} className="pill p-unc">
-                  {st}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <span className="text-muted">Một trạng thái</span>
-          )}
+          <ul className="flex flex-wrap gap-1.5">
+            {s.states.map((st) => (
+              <li key={st} className="pill p-unc">
+                {st}
+              </li>
+            ))}
+          </ul>
         </dd>
+        {s.designNotes && (
+          <>
+            <dt className="font-semibold text-ink-2">Board còn lệch</dt>
+            <dd>
+              <ul className="note warn flex-col gap-1">
+                {s.designNotes.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            </dd>
+          </>
+        )}
         <dt className="font-semibold text-ink-2">File thiết kế</dt>
-        <dd className="font-mono text-xs">docs/design/screens/{s.designFile}</dd>
+        <dd className="font-mono text-[13px]">docs/design/screens/{s.designFile}</dd>
       </dl>
     </section>
   )

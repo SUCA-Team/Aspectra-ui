@@ -1,30 +1,20 @@
 /**
- * Kiểm thử hợp đồng API Giai đoạn 1 qua tầng client (axios) + mock (MSW).
- * Mã TC-xx khớp báo cáo Bảng 5.43–5.45. Mục đích: bảo đảm client gửi đúng tham số,
- * đọc đúng cấu trúc phản hồi và chuẩn hóa đúng mã lỗi. Các TC phụ thuộc mô hình thật
- * (độ chính xác, batch) không nằm ở đây.
+ * Kiểm thử hợp đồng API Giai đoạn 1 qua tầng client (axios) + mock (MSW) — nhóm mua sắm, gợi ý,
+ * phân tích và tài khoản. Mã TC-xx khớp báo cáo Bảng 5.53–5.55. Mục đích: bảo đảm client gửi đúng
+ * tham số, đọc đúng cấu trúc phản hồi và chuẩn hóa đúng mã lỗi. Các TC phụ thuộc mô hình thật
+ * (độ chính xác, batch: TC-17 phần mô hình, TC-21, TC-22, TC-23) không nằm ở đây.
  */
 import { describe, expect, it } from 'vitest'
 import { analyzeApi, ApiError, authApi, catalogApi, recommendationApi } from '@/api'
 import { smoothed } from '@/mocks/data/catalog'
 import { MOCK_PASSWORD } from '@/mocks/data/users'
 import { useAuthStore } from '@/stores/auth-store'
-
-async function expectApiError(promise: Promise<unknown>, status: number, code?: string) {
-  const error = await promise.then(
-    () => null,
-    (e: unknown) => e,
-  )
-  expect(error).toBeInstanceOf(ApiError)
-  expect((error as ApiError).status).toBe(status)
-  if (code) expect((error as ApiError).code).toBe(code)
-  return error as ApiError
-}
+import { expectApiError } from '@/test/helpers'
 
 const A51_ID = 12
 const NEW_PRODUCT_ID = 23
 
-describe('Mua sắm — duyệt sản phẩm và xem đánh giá (Bảng 5.43)', () => {
+describe('Mua sắm — duyệt sản phẩm và xem đánh giá (Bảng 5.53)', () => {
   it('TC-01: tìm theo tên chỉ trả sản phẩm chứa "A51"', async () => {
     const res = await catalogApi.listProducts({ q: 'A51' })
     expect(res.total).toBeGreaterThan(0)
@@ -96,7 +86,7 @@ describe('Mua sắm — duyệt sản phẩm và xem đánh giá (Bảng 5.43)',
   })
 })
 
-describe('Gợi ý theo khía cạnh (Bảng 5.44)', () => {
+describe('Gợi ý theo khía cạnh (Bảng 5.54)', () => {
   it('TC-11: công thức làm mịn của mock khớp số liệu báo cáo (Pin, C = 8)', () => {
     const cases: [number, number, number][] = [
       [0, 0, 56.2],
@@ -133,7 +123,7 @@ describe('Gợi ý theo khía cạnh (Bảng 5.44)', () => {
   })
 })
 
-describe('Phân tích tức thời và tài khoản (Bảng 5.45)', () => {
+describe('Phân tích tức thời và tài khoản (Bảng 5.55)', () => {
   it('TC-17: "pin trâu, camera chụp mờ" → Pin khen, Camera chê, độ tin cậy 0..1', async () => {
     const res = await analyzeApi.analyze({ text: 'pin trâu, camera chụp mờ' })
     const byAspect = Object.fromEntries(res.aspects.map((a) => [a.aspect, a]))

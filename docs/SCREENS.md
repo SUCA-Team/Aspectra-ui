@@ -1,56 +1,63 @@
 # Bản đồ màn hình
 
-Nguồn: board thiết kế `docs/design/aspectra-ui-board.html` (bản chỉnh 24/11) và báo cáo đồ án (use case Bảng 5.19, endpoint Bảng 5.42).
-Dữ liệu chạy trong code nằm ở [`src/app/screens.ts`](../src/app/screens.ts). Khi đổi route, use case hay trạng thái thì sửa file đó trước, rồi sửa bảng này.
+> Sinh tự động từ [`src/app/screens.ts`](../src/app/screens.ts) bằng `npm run docs:screens` — sửa file đó rồi chạy lại, đừng sửa tay.
 
-Xem từng màn thiết kế: chạy `npm run design:extract`, sau đó mở `docs/design/screens/index.html`. Thư mục `source/` chứa mã nguồn đọc được của từng màn (CSS, markup, dữ liệu mẫu).
+Nguồn: báo cáo Bảng 5.52 "Danh sách màn hình" (mục 5.3.8), endpoint Bảng 5.51 và Phụ lục C, sitemap sáu khu (mục 5.3.2).
+Giai đoạn 1 gồm 20 màn; Giai đoạn 2 gồm MH-14, MH-19, MH-20.
+Chỗ board thiết kế còn lệch báo cáo: xem [DESIGN-SYNC.md](DESIGN-SYNC.md).
 
-## Giai đoạn 1: làm trước
+Xem từng màn thiết kế: `npm run design:extract` rồi mở `docs/design/screens/index.html`.
 
-| Mã | Màn hình | Route | Use case | Endpoint (`/api/v1`) | Trạng thái thiết kế cần làm |
-|---|---|---|---|---|---|
-| MH-05 | Đăng ký, đăng nhập | `/login`, `/register` | UC07, UC08 (S1) | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` | Đăng nhập · Đăng ký · Lỗi theo trường khi đăng ký · Sai thông tin đăng nhập |
-| MH-01 | Trang chủ và danh mục | `/` | UC01 (C1) | `GET /products`, `GET /brands` | Có kết quả · Không có kết quả |
-| MH-02 | Chi tiết sản phẩm | `/products/:productId` | UC02, UC03 (C2, C3) | `GET /products/{id}`, `…/aspects`, `…/reviews` | Còn hàng · Hết hàng · Sản phẩm mới · Bộ lọc không có đánh giá |
-| MH-03 | Gợi ý theo khía cạnh | `/recommend` | UC04 (C4) | `GET /aspects`, `GET /recommendations` | Có gợi ý · Chưa chọn khía cạnh · Khoảng giá không có sản phẩm |
-| MH-04 | Phân tích tức thời | `/analyze` | UC06 (A2) | `POST /analyze` | Có kết quả · Văn bản không hợp lệ · Vượt giới hạn số lượt · Không có khía cạnh · Văn bản quá dài |
+## Mua sắm (công khai)
 
-Thứ tự đề xuất: MH-05 trước vì các màn sau cần đăng nhập để test, rồi MH-01 → MH-02 → MH-03 (tính năng lõi) → MH-04.
+| Mã | Màn hình | Route | GĐ | Use case (yêu cầu) | Endpoint | Trạng thái cần làm |
+|---|---|---|---|---|---|---|
+| MH-01 | Trang chủ và danh mục | `/` | 1 | UC01 (C1) | `GET /products`<br>`GET /brands` | Không có kết quả: gợi ý bỏ bớt bộ lọc |
+| MH-02 | Chi tiết sản phẩm | `/products/:productId` | 1 | UC02, UC03, UC24 (C2, C3, C8) | `GET /products/{id}`<br>`GET /products/{id}/aspects`<br>`GET /products/{id}/reviews`<br>`POST /cart/items` | Khía cạnh chưa đủ dữ liệu · Sản phẩm mới chưa có đánh giá · Hết hàng |
+| MH-03 | Gợi ý theo khía cạnh | `/recommend` | 1 | UC04 (C4) | `GET /aspects`<br>`GET /recommendations` | Chưa chọn khía cạnh · Sản phẩm chưa đủ dữ liệu · Khoảng giá không có sản phẩm |
+| MH-04 | Phân tích tức thời | `/analyze` | 1 | UC06 (A2) | `POST /analyze` | Văn bản không hợp lệ · Vượt giới hạn số lượt · Kết quả chưa chắc chắn · Không có khía cạnh · Văn bản bị cắt |
+| MH-05 | Đăng ký, đăng nhập | `/login`<br>`/register` | 1 | UC07, UC08 (S1) | `POST /auth/register`<br>`POST /auth/login`<br>`POST /auth/logout`<br>`GET /auth/me` | Lỗi theo trường · Sai thông tin đăng nhập |
 
-## Giai đoạn 2
+## Tài khoản người mua — `buyer`
 
-| Mã | Màn hình | Route | Khu | Use case | Trạng thái thiết kế |
-|---|---|---|---|---|---|
-| MH-06 | Giỏ hàng | `/cart` | Mua sắm | UC24 (C8) | Có sản phẩm · Có dòng hết hàng · Giỏ trống |
-| MH-07 | Đặt hàng | `/checkout` | Mua sắm (cần đăng nhập) | UC25 (C9) | Bình thường · Lỗi theo trường · Hết hàng lúc đặt |
-| MH-08 | Thanh toán giả lập | `/payment/:orderCode` | Mua sắm (cần đăng nhập) | UC25 (C9) | Chờ thanh toán · Đơn đã thanh toán |
-| MH-09 | Kết quả đặt hàng | `/checkout/result/:orderCode` | Mua sắm (cần đăng nhập) | UC25 (C9) | Thành công · Thanh toán thất bại |
-| MH-10 | Đơn hàng của tôi | `/account/orders` | Mua sắm (cần đăng nhập) | UC26 (C10) | Bình thường · Hủy bị từ chối |
-| MH-11 | Viết đánh giá | `/account/orders/:orderCode/review/:itemId` | Mua sắm (cần đăng nhập) | UC10 (C6) | Đang viết · Xác nhận khía cạnh · Không nhận ra khía cạnh · Hoàn tất |
-| MH-14 | Gửi yêu cầu hỗ trợ | `/support` | Mua sắm (cần đăng nhập) | UC11 (C7) | Đang soạn · Đã gửi |
-| MH-12 | Bán hàng: danh sách đơn | `/sales/orders` | Bán hàng | UC27 (B7) | Có đơn chờ xử lý · Không có đơn chờ xử lý |
-| MH-13 | Bán hàng: chi tiết đơn | `/sales/orders/:orderCode` | Bán hàng | UC27 (B7) | Đơn thanh toán trực tuyến · Đơn COD · Đơn vừa được người khác cập nhật |
-| MH-15 | Tổng quan phản hồi | `/category/overview` | Ngành hàng | UC12, UC13, UC14 (B1, B4, S3) | Bình thường · Có cảnh báo và kết xuất (vẽ ở board thứ 2) |
-| MH-16 | Sản phẩm và tồn kho | `/category/products` | Ngành hàng | UC15 (B6) | — |
-| MH-17 | Hồ sơ sản phẩm | `/category/products/new`, `/category/products/:productId/edit` | Ngành hàng | UC15 (B6) | Sửa sản phẩm · Thêm sản phẩm mới |
-| MH-18 | Tra cứu đánh giá | `/cs/reviews`, `/category/reviews` | CSKH, Ngành hàng | UC16 (B2) | — |
-| MH-19 | Hàng đợi sàng lọc | `/cs/moderation` | CSKH | UC17 (B3) | — |
-| MH-20 | Xử lý yêu cầu hỗ trợ | `/cs/tickets` | CSKH | UC18, UC28 (B5, B8) | — |
-| MH-21 | Tài khoản và phân quyền | `/admin/accounts` | Quản trị | UC19 (S2) | Danh sách · Đang tạo tài khoản |
-| MH-22 | Mô hình phân tích | `/admin/models` | Quản trị | UC20 (S2) | — |
-| MH-23 | Phân tích lại và phê duyệt | `/admin/runs` | Quản trị | UC21, UC22, UC23 (S5) | Chờ duyệt mô hình · Đang chạy lại · Chờ duyệt công bố · Đã công bố |
+| Mã | Màn hình | Route | GĐ | Use case (yêu cầu) | Endpoint | Trạng thái cần làm |
+|---|---|---|---|---|---|---|
+| MH-06 | Giỏ hàng | `/cart` | 1 | UC24 (C8) | `GET /cart`<br>`PATCH /cart/items/{product_id}`<br>`DELETE /cart/items/{product_id}` | Giỏ rỗng · Dòng hết hàng hoặc ngừng bán, khóa nút Đặt hàng |
+| MH-07 | Đặt hàng | `/checkout` | 1 | UC25 (C9) | `POST /orders (tiêu đề Idempotency-Key)` | Lỗi theo trường · Hết hàng lúc đặt |
+| MH-08 | Thanh toán trực tuyến | `/payment/:paymentId` | 1 | UC26 (C10) | `GET /mock-pay/{payment_id}`<br>`POST /mock-pay/{payment_id}` | Đơn đã thanh toán |
+| MH-09 | Kết quả đặt hàng | `/checkout/result/:orderId` | 1 | UC25, UC26 (C9, C10) | `GET /me/orders/{id}` | Thanh toán thất bại, đơn đã hủy |
+| MH-10 | Đơn hàng của tôi | `/account/orders`<br>`/account/orders/:orderId` | 1 | UC27 (C11) | `GET /me/orders`<br>`GET /me/orders/{id}`<br>`POST /me/orders/{id}/cancel` | Đơn không còn hủy được · Đơn đã hủy kèm lý do · Dòng đã đánh giá |
+| MH-11 | Viết đánh giá | `/account/order-items/:orderItemId/review` | 1 | UC10 (C6, A1) | `POST /order-items/{id}/review`<br>`PUT /reviews/{id}/aspect-feedback` | Không nhận ra khía cạnh nào · Hoàn tất |
+| MH-14 | Gửi yêu cầu hỗ trợ | `/support` | 2 | UC11 (C7) | `POST /support-tickets`<br>`GET /me/support-tickets` | Đã gửi: mã yêu cầu và thông báo đã gửi xác nhận |
 
-Endpoint Giai đoạn 2 chưa có trong bản báo cáo hiện tại (Phụ lục C còn trống).
+## Bán hàng — `sales_staff`
 
-## Vai trò và khu
+| Mã | Màn hình | Route | GĐ | Use case (yêu cầu) | Endpoint | Trạng thái cần làm |
+|---|---|---|---|---|---|---|
+| MH-12 | Bán hàng: danh sách đơn | `/sales/orders` | 1 | UC28 (B7) | `GET /admin/orders` | Không có đơn chờ xử lý |
+| MH-13 | Bán hàng: chi tiết đơn | `/sales/orders/:orderId` | 1 | UC28 (B7) | `GET /admin/orders/{id}`<br>`PATCH /admin/orders/{id}/status` | Đơn COD · Đơn vừa được người khác cập nhật |
 
-Lấy từ ma trận RACI (Bảng 5.17), cấu hình ở [`src/constants/roles.ts`](../src/constants/roles.ts).
+## Quản lý ngành hàng — `category_manager`
 
-| Vai trò (`user_role`) | Trang đích sau khi đăng nhập | Được vào khu |
-|---|---|---|
-| `buyer` (người mua) | `/` | Mua sắm |
-| `category_manager` (quản lý ngành hàng) | `/category/overview` | Mua sắm, Ngành hàng |
-| `cs_agent` (chăm sóc khách hàng) | `/cs/reviews` | Mua sắm, CSKH, Bán hàng* |
-| `admin` (quản trị hệ thống) | `/admin/accounts` | Mua sắm, Quản trị |
+| Mã | Màn hình | Route | GĐ | Use case (yêu cầu) | Endpoint | Trạng thái cần làm |
+|---|---|---|---|---|---|---|
+| MH-15 | Ngành hàng: tổng quan phản hồi | `/category/overview` | 1 | UC12, UC13 (GĐ2), UC14 (GĐ2) (B1, B4 (GĐ2), S3 (GĐ2)) | `GET /dashboard/aspects`<br>`GĐ2: GET /dashboard/anomalies, GET /dashboard/export` | Ô dưới 8 lượt nhắc · GĐ2: cảnh báo, kết xuất (board thứ hai) |
+| MH-16 | Ngành hàng: sản phẩm và tồn kho | `/category/products` | 1 | UC15 (B6, B8) | `GET /admin/products` | Không có sản phẩm khớp bộ lọc |
+| MH-17 | Ngành hàng: hồ sơ sản phẩm | `/category/products/:productId/edit`<br>`/category/products/new` | 1 | UC15 (B6, B8) | `GET, POST /admin/products`<br>`PUT /admin/products/{id}`<br>`PATCH /admin/products/{id}/status`<br>`GET, POST /admin/products/{id}/stock-movements` | Thêm sản phẩm mới: nhãn sản phẩm mới, điểm khởi đầu theo mức trung bình |
 
-\* Thiết kế MH-12/13 ghi vai trò "Nhân viên bán hàng", nhưng báo cáo không có vai trò này và giao xử lý đơn (B7) cho CSKH. Tạm thời để CSKH vào khu Bán hàng (xem mục "Cần chốt" trong README).
+## Chăm sóc khách hàng — `cs_agent`
+
+| Mã | Màn hình | Route | GĐ | Use case (yêu cầu) | Endpoint | Trạng thái cần làm |
+|---|---|---|---|---|---|---|
+| MH-18 | CSKH: tra cứu đánh giá | `/cs/reviews`<br>`/category/reviews` | 1 | UC16 (B2) | `GET /reviews/search` | Không có kết quả |
+| MH-19 | CSKH: hàng đợi sàng lọc | `/cs/moderation` | 2 | UC17 (B3) | `GET /review-queue`<br>`POST /review-queue/{id}/resolve` | Hết mục trong nhóm |
+| MH-20 | CSKH: xử lý yêu cầu hỗ trợ | `/cs/tickets` | 2 | UC18 (B5) | `GET /support-tickets`<br>`GET, PATCH /support-tickets/{id}`<br>`POST /support-tickets/{id}/replies` | Không có yêu cầu ở trạng thái đang lọc |
+
+## Quản trị hệ thống — `admin`
+
+| Mã | Màn hình | Route | GĐ | Use case (yêu cầu) | Endpoint | Trạng thái cần làm |
+|---|---|---|---|---|---|---|
+| MH-21 | Hệ thống: tài khoản và phân quyền | `/admin/accounts` | 1 | UC19 (S2) | `GET, POST /admin/users`<br>`PATCH /admin/users/{id}` | Không thao tác được trên tài khoản của chính mình |
+| MH-22 | Hệ thống: mô hình phân tích | `/admin/models` | 1 | UC20 (S2) | `GET /admin/models`<br>`GET /admin/models/{id}` | Chỉ số ngoài ngưỡng được đánh dấu |
+| MH-23 | Hệ thống: phân tích lại và phê duyệt | `/admin/runs` | 1 | UC21, UC22, UC23 (S5) | `POST, GET /admin/runs`<br>`GET /admin/runs/{id}/diff`<br>`POST /admin/models/{id}/approve \| reject`<br>`POST /admin/runs/{id}/publish \| reject` | Chờ duyệt mô hình · Đang chạy lại · Chờ duyệt công bố · Đã công bố |
+

@@ -1,8 +1,9 @@
 /**
  * Dữ liệu giả cho danh mục — chép từ mock data trong file thiết kế (MH-01, MH-02, MH-03)
  * để giao diện khi dev trông giống bản thiết kế. KHÔNG phải số liệu của mô hình thật.
+ * Đây là dữ liệu gốc bất biến; trạng thái thay đổi được (tồn kho, đơn hàng…) nằm ở src/mocks/db.ts.
  */
-import type { AspectStat, Brand, ProductDetail, Review } from '@/api/types'
+import type { AdminProduct, AspectStat, Brand, ProductDetail, Review } from '@/api/types'
 import { ASPECT_CODES, type AspectCode, type Polarity } from '@/constants/aspects'
 
 export const BRANDS: Brand[] = [
@@ -42,18 +43,28 @@ const RAW_PRODUCTS: [string, string, number, number, number, '' | 'out' | 'new']
   ['Samsung', 'Samsung Galaxy A31', 5_490_000, 0, 0, 'new'],
 ]
 
-export const PRODUCTS: ProductDetail[] = RAW_PRODUCTS.map(
+/**
+ * Tồn kho cố định để test case tính được bằng tay (Bảng 5.56, 5.57):
+ * A51 = 12 (TC-53), Redmi Note 9S = 5 (TC-29), A21s = 3 (TC-52), Vsmart Live 4 = 1 (TC-33),
+ * A50 = 0 (hết hàng). Còn lại 15–30.
+ */
+const STOCK_BY_ID: Record<number, number> = { 7: 5, 12: 12, 16: 1, 17: 3, 20: 0, 23: 20 }
+
+export const PRODUCTS: AdminProduct[] = RAW_PRODUCTS.map(
   ([brand, name, price, star, rv, flag], i) => ({
     id: i + 1,
+    sku: `SP-${String(i + 1).padStart(4, '0')}`,
     name,
     brand: brandByName(brand),
     price,
     image_url: null,
+    images: [],
     avg_star: star,
     review_count: rv,
-    in_stock: flag !== 'out',
+    stock: flag === 'out' ? 0 : (STOCK_BY_ID[i + 1] ?? 15 + ((i * 7) % 16)),
     is_new: flag === 'new',
     status: 'active',
+    description: null,
     specs: {
       'Màn hình': '6.5", Super AMOLED, Full HD+',
       Chip: 'Đang cập nhật',
@@ -417,6 +428,17 @@ const RAW_REVIEWS: [number, 'user' | 'visfd', string | null, string, RawTag[]][]
     [
       ['FEATURES', 'neg'],
       ['GENERAL', 'neg'],
+    ],
+  ],
+  // Nhãn Pin chê dưới ngưỡng τ — dùng cho tra cứu below_tau (TC-54).
+  [
+    3,
+    'visfd',
+    null,
+    'Pin hơi tụt nhanh khi chơi game, chắc do mình dùng nhiều. Máy vẫn mượt.',
+    [
+      ['BATTERY', 'neg', 1],
+      ['PERFORMANCE', 'pos'],
     ],
   ],
 ]

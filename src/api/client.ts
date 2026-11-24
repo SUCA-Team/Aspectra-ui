@@ -19,7 +19,10 @@ export const http = axios.create({
 
 http.interceptors.request.use((config) => {
   const token = useAuthStore.getState().accessToken
-  if (token) config.headers.set('Authorization', `Bearer ${token}`)
+  // Không ghi đè nếu lời gọi đã tự đặt Authorization (ví dụ test gửi thay hai người dùng).
+  if (token && !config.headers.has('Authorization')) {
+    config.headers.set('Authorization', `Bearer ${token}`)
+  }
   return config
 })
 

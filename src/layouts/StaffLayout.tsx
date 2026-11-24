@@ -1,29 +1,26 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
-import { useCurrentUser, useLogout } from '@/api'
+import { useCurrentUser, useLogout, usePendingOrderCount } from '@/api'
 import { LogoMark, StoreIcon } from '@/components/icons'
-import { AREA_ACCESS, ROLE_LABELS } from '@/constants/roles'
-import { STAFF_AREAS, type StaffArea } from './staff-nav'
+import { ROLE_LABELS, type StaffAreaId } from '@/constants/roles'
+import { STAFF_AREAS, type StaffNavItem } from './staff-nav'
 
-/** Khung trang khu quản trị: sidebar tối + header trắng có tên, vai trò, đăng xuất. */
-export function StaffLayout({ area }: { area: StaffArea['id'] }) {
+/**
+ * Khung trang chung của bốn khu nhân viên (mục 5.3.8): thanh điều hướng dọc nền tối, vùng nội
+ * dung dạng bảng. Màn hình hẹp (NF-06): sidebar chuyển thành thanh ngang phía trên.
+ */
+export function StaffLayout({ area }: { area: StaffAreaId }) {
   const config = STAFF_AREAS[area]
+  const items = config.items.filter((item) => item.phase === 1)
   const { data: user } = useCurrentUser()
   const logout = useLogout()
   const navigate = useNavigate()
 
-  // Các khu khác mà vai trò hiện tại cũng được vào (ví dụ CSKH vừa ở khu CSKH vừa xử lý đơn).
-  const otherAreas = user
-    ? Object.values(STAFF_AREAS).filter(
-        (a) => a.id !== area && AREA_ACCESS[a.id].includes(user.role),
-      )
-    : []
-
   return (
-    <div className="flex min-h-screen bg-page-staff text-base leading-[1.55]">
-      <aside className="w-[260px] shrink-0 bg-side py-6 text-side-fg">
+    <div className="flex min-h-screen flex-col bg-page-staff text-base leading-[1.55] md:flex-row">
+      <aside className="shrink-0 bg-side text-side-fg md:w-[260px] md:py-6">
         <Link
-          to={config.items[0]?.to ?? '/'}
-          className="flex items-center gap-2.5 border-b border-side-line px-6 pb-5.5 text-[19px] font-extrabold text-white"
+          to={items[0]?.to ?? '/'}
+          className="flex items-center gap-2.5 border-side-line px-6 py-4 text-[19px] font-extrabold text-white md:border-b md:pt-0 md:pb-5.5"
         >
           <LogoMark size={26} />
           Aspectra
@@ -31,23 +28,16 @@ export function StaffLayout({ area }: { area: StaffArea['id'] }) {
             Quản trị
           </span>
         </Link>
-        <nav aria-label={config.navLabel} className="flex flex-col py-3.5">
-          {config.items.map((item) => (
-            <SideLink key={item.to} to={item.to} label={item.label} />
-          ))}
-          {otherAreas.map((a) => (
-            <div key={a.id} className="mt-4 flex flex-col">
-              <span className="px-6 pb-1 text-xs font-bold tracking-wider text-side-fg-muted uppercase">
-                {a.navLabel}
-              </span>
-              {a.items.map((item) => (
-                <SideLink key={item.to} to={item.to} label={item.label} />
-              ))}
-            </div>
+        <nav
+          aria-label={config.navLabel}
+          className="flex overflow-x-auto md:flex-col md:overflow-visible md:py-3.5"
+        >
+          {items.map((item) => (
+            <SideLink key={item.to} item={item} />
           ))}
           <Link
             to="/"
-            className="mt-4.5 flex items-center gap-3 border-l-3 border-transparent px-6 py-2.75 font-semibold text-side-fg-muted"
+            className="flex min-h-11 shrink-0 items-center gap-3 border-transparent px-6 py-2.75 font-semibold whitespace-nowrap text-side-fg-muted md:mt-4.5 md:border-l-3"
           >
             <StoreIcon />
             Xem cửa hàng
@@ -56,9 +46,9 @@ export function StaffLayout({ area }: { area: StaffArea['id'] }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-8 py-3">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-4 py-3 md:px-8">
           <span className="font-bold text-ink-2">{config.headerTitle}</span>
-          <div className="flex items-center gap-3 text-[15px]">
+          <div className="flex flex-wrap items-center gap-3 text-[15px]">
             <span className="font-bold">{user?.full_name}</span>
             {user && (
               <span className="rounded-md bg-primary-tint px-2.5 py-0.75 text-xs font-extrabold tracking-[0.06em] text-primary-strong uppercase">
@@ -78,7 +68,7 @@ export function StaffLayout({ area }: { area: StaffArea['id'] }) {
             </button>
           </div>
         </header>
-        <main className="flex flex-col gap-5.5 px-8 pt-7 pb-10">
+        <main className="flex min-w-0 flex-col gap-5.5 px-4 pt-7 pb-10 md:px-8">
           <Outlet />
         </main>
       </div>
@@ -86,19 +76,35 @@ export function StaffLayout({ area }: { area: StaffArea['id'] }) {
   )
 }
 
-function SideLink({ to, label }: { to: string; label: string }) {
+/** Số mục đang chờ xử lý của từng mục menu. */
+function useNavBadge(badge: StaffNavItem['badge']) {
+  const pendingOrders = usePendingOrderCount(badge === 'pending_orders')
+  if (badge === 'pending_orders') return pendingOrders
+  return undefined
+}
+
+function SideLink({ item }: { item: StaffNavItem }) {
+  const count = useNavBadge(item.badge)
   return (
     <NavLink
-      to={to}
+      to={item.to}
       className={({ isActive }) =>
-        `flex items-center gap-3 border-l-3 px-6 py-2.75 ${
+        `flex min-h-11 shrink-0 items-center gap-3 border-b-3 px-6 py-2.75 whitespace-nowrap md:border-b-0 md:border-l-3 ${
           isActive
             ? 'border-side-accent bg-side-active font-bold text-white'
             : 'border-transparent font-semibold text-side-fg-muted'
         }`
       }
     >
-      {label}
+      {item.label}
+      {count !== undefined && count > 0 && (
+        <span
+          className="ml-auto min-w-[22px] rounded-full bg-side-accent px-[7px] text-center text-xs font-extrabold text-side"
+          aria-label={`${count} đang chờ xử lý`}
+        >
+          {count}
+        </span>
+      )}
     </NavLink>
   )
 }

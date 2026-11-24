@@ -1,10 +1,10 @@
 import { ScreenPlaceholder } from '@/components/ScreenPlaceholder'
 
 /**
- * MH-13 · Bán hàng: chi tiết đơn — UC27.
- * Thiết kế: xem SCREENS['MH-13'].designFile trong src/app/screens.ts.
+ * MH-13 · Bán hàng: chi tiết đơn — UC28.
+ * Thành phần, trạng thái và endpoint: xem SCREENS['MH-13'] trong src/app/screens.ts (Bảng 5.52).
  *
- * Lưu ý nghiệp vụ: Mọi đổi trạng thái đi qua OrderStateMachine ở backend; xử lý xung đột khi đơn vừa được người khác cập nhật.
+ * Lưu ý nghiệp vụ: Chỉ hiện bước tiếp theo hợp lệ (STAFF_NEXT_STATUS). 409 INVALID_TRANSITION khi đơn vừa được người khác cập nhật → tải lại đơn.
  */
 export default function OrderDetailPage() {
   return <ScreenPlaceholder code="MH-13" />
