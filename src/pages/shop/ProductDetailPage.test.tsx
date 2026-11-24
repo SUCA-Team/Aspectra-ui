@@ -1,0 +1,92 @@
+/** MH-02 · Chi tiết sản phẩm (UC02, UC03, UC24; TC-05 → TC-09, TC-29 ở mức giao diện). */
+import { act } from 'react'
+import { describe, expect, it } from 'vitest'
+import { ACCOUNTS, loginAs } from '@/test/helpers'
+import { clickByText, renderAt, text, view, waitFor } from '@/test/render-app'
+
+const A51 = '/products/12' // tồn 12, có đủ 10 khía cạnh; Lưu trữ chỉ 2 lượt nhắc
+const A50 = '/products/20' // hết hàng
+const A31 = '/products/23' // sản phẩm mới, chưa có đánh giá
+
+const aspectRows = () => [...view().querySelectorAll('#khia-canh button[aria-pressed]')]
+const reviewArticles = () => [...view().querySelectorAll('#danh-gia article')]
+
+describe('MH-02 Chi tiết sản phẩm', () => {
+  it('giá, tình trạng còn hàng, mười khía cạnh kèm số lượt nhắc; khía cạnh dưới 8 lượt hiện "chưa đủ dữ liệu"', async () => {
+    await renderAt(A51)
+    await waitFor(() => aspectRows().length === 10)
+    expect(text()).toContain('6.290.000 ₫')
+    expect(text()).toContain('Còn hàng (12 sản phẩm)')
+    const storage = aspectRows().find((r) => r.textContent!.startsWith('Lưu trữ'))!
+    expect(storage.textContent).toContain('Chưa đủ dữ liệu thống kê (cần ít nhất 8 lượt nhắc)')
+    expect(storage.textContent).toContain('2 lượt')
+    expect(storage.textContent).not.toMatch(/% khen/)
+    expect(text()).toContain('Người mua nói gì')
+  })
+
+  it('đánh giá không hiện tên người viết; bấm một khía cạnh rồi chọn Chê → chỉ đánh giá chê khía cạnh đó (UC03)', async () => {
+    const router = await renderAt(A51)
+    await waitFor(() => reviewArticles().length > 0)
+    expect(text()).toContain('Đánh giá lịch sử')
+
+    const battery = aspectRows().find((r) => r.textContent!.startsWith('Pin'))!
+    await act(async () => (battery as HTMLButtonElement).click())
+    await waitFor(() => router.state.location.search === '?aspect=BATTERY')
+    await clickByText(/^Chê \(\d+\)$/, '#danh-gia button')
+    await waitFor(() => router.state.location.search === '?aspect=BATTERY&polarity=negative')
+    await waitFor(
+      () =>
+        reviewArticles().length > 0 &&
+        reviewArticles().every((a) => a.textContent!.includes('Pin: chê')),
+    )
+  })
+
+  it('chưa đăng nhập bấm Thêm vào giỏ → sang đăng nhập rồi quay lại trang sản phẩm (UC24 luồng 1a)', async () => {
+    const router = await renderAt(A51)
+    await waitFor(() => text().includes('Thêm vào giỏ'))
+    await clickByText('Thêm vào giỏ')
+    await waitFor(() => router.state.location.pathname === '/login')
+    expect(router.state.location.search).toBe(`?next=${encodeURIComponent(A51)}`)
+  })
+
+  it('người mua chọn số lượng 2 rồi thêm vào giỏ → báo đã thêm, số trên giỏ hàng tăng', async () => {
+    await loginAs(ACCOUNTS.buyer)
+    await renderAt(A51)
+    await waitFor(() => text().includes('Thêm vào giỏ'))
+    await act(async () => view().querySelector<HTMLButtonElement>('[aria-label="Tăng"]')!.click())
+    await clickByText('Thêm vào giỏ')
+    await waitFor(() => text().includes('Đã thêm 2 sản phẩm vào giỏ hàng.'))
+    await waitFor(() => !!view().querySelector('[aria-label="Giỏ hàng, 2 sản phẩm"]'))
+  })
+
+  it('Mua ngay → thêm vào giỏ rồi sang trang đặt hàng', async () => {
+    await loginAs(ACCOUNTS.buyer)
+    const router = await renderAt(A51)
+    await waitFor(() => text().includes('MUA NGAY'))
+    const buyNow = [...view().querySelectorAll('button')].find((b) =>
+      b.textContent!.startsWith('MUA NGAY'),
+    )!
+    await act(async () => buyNow.click())
+    await waitFor(() => router.state.location.pathname === '/checkout')
+  })
+
+  it('hết hàng: giá mờ, nút "Hết hàng" bị khóa, gợi ý xem máy tương tự', async () => {
+    await renderAt(A50)
+    await waitFor(() => text().includes('Tạm hết hàng.'))
+    const btn = [...view().querySelectorAll('button')].find((b) => b.textContent === 'Hết hàng')!
+    expect(btn.disabled).toBe(true)
+    expect(text()).toContain('Xem máy tương tự')
+  })
+
+  it('sản phẩm mới chưa có đánh giá: không có biểu đồ khía cạnh, có thông báo riêng', async () => {
+    await renderAt(A31)
+    await waitFor(() => text().includes('Sản phẩm mới, chưa có đánh giá.'))
+    expect(text()).toContain('Chưa có đánh giá nào')
+    expect(view().querySelector('#khia-canh')).toBeNull()
+  })
+
+  it('mã sản phẩm không tồn tại → trang không tìm thấy', async () => {
+    await renderAt('/products/9999')
+    await waitFor(() => text().includes('404'))
+  })
+})

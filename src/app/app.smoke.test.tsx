@@ -2,59 +2,12 @@
  * Smoke test: dựng toàn bộ app (router + layout + guard + React Query + mock API) trong jsdom
  * để bảo đảm mọi đường dẫn render được và phân quyền theo sáu khu (RACI, Bảng 5.18) hoạt động.
  */
-import { act } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
-import { createMemoryRouter } from 'react-router'
-import { RouterProvider } from 'react-router/dom'
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { cartApi } from '@/api'
 import { AREA_ACCESS, type UserRole } from '@/constants/roles'
 import { ACCOUNTS, loginAs } from '@/test/helpers'
-import { AppProviders } from './providers'
-import { queryClient } from './query-client'
-import { routes } from './router'
+import { hasScreen, renderAt, text, view, waitFor } from '@/test/render-app'
 import { SCREENS } from './screens'
-
-;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
-
-let root: Root | null = null
-let container: HTMLDivElement | null = null
-
-afterEach(() => {
-  act(() => root?.unmount())
-  container?.remove()
-  queryClient.clear()
-})
-
-async function renderAt(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] })
-  container = document.createElement('div')
-  document.body.append(container)
-  root = createRoot(container)
-  await act(async () => {
-    root!.render(
-      <AppProviders>
-        <RouterProvider router={router} />
-      </AppProviders>,
-    )
-  })
-  return router
-}
-
-async function waitFor(check: () => boolean, timeout = 3000) {
-  const start = Date.now()
-  while (!check()) {
-    if (Date.now() - start > timeout)
-      throw new Error(`Hết thời gian chờ. DOM: ${container?.textContent?.slice(0, 300)}`)
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 20))
-    })
-  }
-}
-
-const text = () => container?.textContent ?? ''
-/** Mỗi màn (thật hoặc placeholder) gắn data-screen="MH-xx" ở phần tử gốc. */
-const hasScreen = (code: string) => !!container?.querySelector(`[data-screen="${code}"]`)
 
 const EMAIL_BY_ROLE: Record<UserRole, string> = {
   buyer: ACCOUNTS.buyer,
@@ -70,7 +23,7 @@ describe('App smoke test', () => {
     await waitFor(() => hasScreen('MH-01'))
     expect(text()).toContain('Aspectra')
     expect(text()).toContain('Điều khoản sử dụng')
-    const notice = container!.querySelector('[data-testid="payment-notice"]')!
+    const notice = view().querySelector('[data-testid="payment-notice"]')!
     expect(notice.textContent).toMatch(/Thanh toán trực tuyến là giả lập/)
     expect(notice.getAttribute('href')).toBe('/terms#thanh-toan')
     // Ngoài dòng nhắc ở chân trang, màn hình không có ghi chú trình diễn nào khác.
@@ -138,7 +91,7 @@ describe('App smoke test', () => {
     await loginAs(ACCOUNTS.cs)
     await renderAt('/cs/reviews')
     await waitFor(() => hasScreen('MH-18'))
-    const nav = container!.querySelector('nav[aria-label="Chăm sóc khách hàng"]')!
+    const nav = view().querySelector('nav[aria-label="Chăm sóc khách hàng"]')!
     expect(nav.textContent).toContain('Tra cứu đánh giá')
     expect(nav.textContent).not.toContain('Hàng đợi sàng lọc')
     expect(text()).not.toContain('Khu bán hàng')
@@ -155,13 +108,13 @@ describe('App smoke test', () => {
     await loginAs(ACCOUNTS.sales)
     await renderAt('/sales/orders')
     await waitFor(() => hasScreen('MH-12'))
-    await waitFor(() => !!container!.querySelector('[aria-label="1 đang chờ xử lý"]'))
+    await waitFor(() => !!view().querySelector('[aria-label="1 đang chờ xử lý"]'))
   })
 
   it('người mua thấy số món trong giỏ trên header (UC24 bước 3)', async () => {
     await loginAs(ACCOUNTS.buyer)
     await cartApi.add({ product_id: 12, quantity: 2 })
     await renderAt('/')
-    await waitFor(() => !!container!.querySelector('[aria-label="Giỏ hàng, 2 sản phẩm"]'))
+    await waitFor(() => !!view().querySelector('[aria-label="Giỏ hàng, 2 sản phẩm"]'))
   })
 })

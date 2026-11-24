@@ -95,3 +95,52 @@ export function StoreIcon(props: IconProps) {
     </svg>
   )
 }
+
+// ───────── Khối cam kết (MH-01, MH-02) ─────────
+
+export function ShieldCheckIcon(props: IconProps) {
+  return (
+    <svg {...base({ size: 22, strokeWidth: 1.8, ...props })}>
+      <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" />
+      <path d="M9 12l2 2 4-4" />
+    </svg>
+  )
+}
+
+export function BoxIcon(props: IconProps) {
+  return (
+    <svg {...base({ size: 22, strokeWidth: 1.8, ...props })}>
+      <path d="M3 7l9-4 9 4-9 4z" />
+      <path d="M3 7v10l9 4 9-4V7" />
+      <path d="M12 11v10" />
+    </svg>
+  )
+}
+
+export function SwapIcon(props: IconProps) {
+  return (
+    <svg {...base({ size: 22, strokeWidth: 1.8, ...props })}>
+      <path d="M4 8h13l-3-3M20 16H7l3 3" />
+    </svg>
+  )
+}
+
+export function TruckIcon(props: IconProps) {
+  return (
+    <svg {...base({ size: 22, strokeWidth: 1.8, ...props })}>
+      <path d="M2 6h11v10H2zM13 10h4l4 4v2h-8z" />
+      <circle cx="6" cy="18" r="1.8" />
+      <circle cx="17" cy="18" r="1.8" />
+    </svg>
+  )
+}
+
+/** Trạng thái không có kết quả. */
+export function SearchEmptyIcon(props: IconProps) {
+  return (
+    <svg {...base({ size: 56, strokeWidth: 1.5, ...props })}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.5-3.5M8.5 11h5" />
+    </svg>
+  )
+}

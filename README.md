@@ -140,6 +140,8 @@ Riêng TC-21 → TC-23 và TC-47 kiểm thử mô hình và lượt batch, thu�
 
 Đổi hợp đồng API thì sửa đồng thời ba chỗ: `types.ts`, `mocks/routes/*` và test.
 
+Test giao diện của từng màn nằm cạnh trang (ví dụ `src/pages/shop/HomePage.test.tsx`). Các test này dựng cả app trên mock bằng `renderAt(path)` trong `src/test/render-app.tsx`, rồi bấm và kiểm tra như người dùng.
+
 ## Thiết kế và các chỗ báo cáo còn thiếu
 
 - **Đã chốt: báo cáo là nguồn chuẩn**; board lệch thì board sửa. Từ bản 22:30 ngày 24/11, Bảng D.1 đã theo ngôn ngữ thiết kế của board. Phần board còn lệch, chủ yếu là nội dung vài màn và cỡ chữ khu quản trị, nằm ở [`docs/DESIGN-SYNC.md`](docs/DESIGN-SYNC.md).

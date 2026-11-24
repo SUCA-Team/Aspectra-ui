@@ -61,7 +61,7 @@ function ShopHeader() {
 
   return (
     <header className="sticky top-0 z-50 bg-primary text-white">
-      <div className="ctn flex min-h-16 flex-wrap items-center gap-x-3 gap-y-2 py-2">
+      <div className="ctn flex min-h-16 flex-wrap items-center gap-x-1 gap-y-2 py-2 sm:gap-x-3">
         <Link to="/" className="mr-1 flex items-center gap-2 text-xl font-bold whitespace-nowrap">
           <LogoMark />
           Aspectra

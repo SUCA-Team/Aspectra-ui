@@ -74,7 +74,7 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
       'Ô tìm kiếm; bộ lọc hãng, khoảng giá; sắp xếp; thẻ sản phẩm gồm ảnh, tên, giá, số sao, số đánh giá; phân trang 20 sản phẩm mỗi trang',
     states: ['Không có kết quả: gợi ý bỏ bớt bộ lọc'],
     designFile: 'MH-01-trang-chu-va-danh-muc.html',
-    status: 'todo',
+    status: 'done',
   },
   'MH-02': {
     code: 'MH-02',
@@ -98,7 +98,7 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
       'Nhãn trên board là "✓ Đã mua tại Aspectra" — Bảng 5.52 ghi nhãn "Đã mua hàng"',
     ],
     designFile: 'MH-02-chi-tiet-san-pham.html',
-    status: 'todo',
+    status: 'done',
   },
   'MH-03': {
     code: 'MH-03',
