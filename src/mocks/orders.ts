@@ -118,6 +118,7 @@ export function toOrderDetail(order: MockOrder): OrderDetail {
     shipping_fee: order.shipping_fee,
     cancel_reason: order.cancel_reason,
     history: order.history,
+    payment_id: paymentOf(order).id,
     refund: order.refund,
   }
 }

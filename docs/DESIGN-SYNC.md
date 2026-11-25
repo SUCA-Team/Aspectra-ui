@@ -43,7 +43,10 @@ Mọi giá trị nằm ở `src/styles/index.css`. Nếu nhóm đổi Bảng D.1
 | MH-02 | Không hiện tên người viết; đánh giá của người mua trên hệ thống có nhãn **Đã mua hàng** (Bảng 5.52). | Hiện tên viết tắt, ví dụ "Trần Minh K."; nhãn ghi "✓ Đã mua tại Aspectra". |
 | MH-04 | τ = 0,80; Phụ lục D dùng đúng giá trị này. | Dữ liệu mẫu dùng τ = 70%. |
 | MH-06 | Đánh dấu dòng *hết hàng hoặc ngừng bán*. | Chỉ vẽ dòng hết hàng. |
+| MH-07 | `POST /orders` nhận họ tên, số điện thoại, địa chỉ (một chuỗi), ghi chú, phương thức thanh toán. | Có thêm danh xưng Anh/Chị, email, chọn phường/xã từ danh sách, "Lưu địa chỉ cho lần sau". Code bỏ các ô không có trong API; phường/xã nhập dạng chữ rồi ghép thành địa chỉ. |
+| MH-07 | Chỉ chân trang và MH-08 được ghi giả lập (mục 5.3.8). | Phương thức thanh toán trực tuyến gắn nhãn "Giả lập" và câu "Ở đồ án đây là cổng giả lập, không trừ tiền thật". |
 | MH-08 | Rời trang thì đơn giữ trạng thái chờ thanh toán, không có thời hạn (UC26 luồng 7b). | "Giữ hàng đến 22:56 (15 phút)". |
+| MH-09 | GĐ1 chưa có chức năng gửi email (UC19, Bảng 8.2). | "Chúng tôi sẽ xác nhận đơn … và gửi thông báo qua email." Code ghi "theo dõi trạng thái ở Đơn hàng của tôi". |
 | MH-10 | `order_status` có 6 giá trị. | Tab lọc thiếu "Chờ thanh toán" và "Đã xác nhận". |
 | MH-11 | Lúc viết có hàng chip khía cạnh gợi ý nên nhắc tới. | Chỉ có đoạn hướng dẫn bằng chữ. |
 | MH-13 | Nút **Đánh dấu đã hoàn tiền** kèm ghi chú cho đơn cần hoàn tiền (UC28 luồng 3b). | Chưa có. |

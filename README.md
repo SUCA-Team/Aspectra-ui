@@ -31,7 +31,7 @@ cp .env.example .env.local     # mặc định đang bật mock API
 npm run dev                    # http://localhost:5173
 ```
 
-Khi `VITE_ENABLE_MOCKS=true`, app không cần backend. Mọi lệnh gọi `/api/v1` được MSW giả lập theo đúng đặc tả: tồn kho, trạng thái đơn, thanh toán giả lập, phân quyền và mã lỗi. Dữ liệu sống trong bộ nhớ, tải lại trang là về trạng thái gốc.
+Khi `VITE_ENABLE_MOCKS=true`, app không cần backend. Mọi lệnh gọi `/api/v1` được MSW giả lập theo đúng đặc tả: tồn kho, trạng thái đơn, thanh toán giả lập, phân quyền và mã lỗi. Dữ liệu mock (giỏ, đơn, phiên đăng nhập) được giữ khi tải lại trang (F5) cho tới khi đóng tab. Muốn về dữ liệu mẫu ban đầu thì bấm nút trên trang `/dev/screens`.
 
 Mục lục mọi màn hình (chỉ có khi dev): http://localhost:5173/dev/screens
 

@@ -28,6 +28,8 @@ const staffArea = (area: StaffAreaId, children: RouteObject[]): RouteObject => (
 export const routes: RouteObject[] = [
   {
     errorElement: <RouteErrorPage />,
+    // Khung trống trong lúc tải chunk trang đầu tiên (route lazy).
+    hydrateFallbackElement: <div className="min-h-screen bg-page" />,
     children: [
       {
         element: <ShopLayout />,

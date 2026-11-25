@@ -152,7 +152,7 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     components: 'Biểu mẫu email, mật khẩu, họ tên; chuyển qua lại giữa đăng nhập và đăng ký',
     states: ['Lỗi theo trường', 'Sai thông tin đăng nhập'],
     designFile: 'MH-05-dang-ky-dang-nhap.html',
-    status: 'todo',
+    status: 'done',
   },
 
   TERMS: {
@@ -187,7 +187,7 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     states: ['Giỏ rỗng', 'Dòng hết hàng hoặc ngừng bán, khóa nút Đặt hàng'],
     designNotes: ['Board chỉ vẽ dòng "hết hàng", chưa có dòng "ngừng bán"'],
     designFile: 'MH-06-gio-hang.html',
-    status: 'todo',
+    status: 'done',
   },
   'MH-07': {
     code: 'MH-07',
@@ -201,8 +201,12 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     components:
       'Thanh tiến trình; thông tin người nhận; chọn COD hoặc thanh toán trực tuyến; tóm tắt đơn và phí giao',
     states: ['Lỗi theo trường', 'Hết hàng lúc đặt'],
+    designNotes: [
+      'Board có ô danh xưng (Anh/Chị), email, chọn phường/xã từ danh sách và "Lưu địa chỉ" — POST /orders chỉ nhận recipient_name, phone, address, note, payment_method; code nhập phường/xã dạng chữ và ghép thành address',
+      'Board gắn nhãn "Giả lập" và câu "Ở đồ án đây là cổng giả lập" ở phương thức thanh toán — mục 5.3.8 chỉ cho phép dòng nhắc ở chân trang và nhãn trên MH-08',
+    ],
     designFile: 'MH-07-dat-hang.html',
-    status: 'todo',
+    status: 'done',
   },
   'MH-08': {
     code: 'MH-08',
@@ -220,7 +224,7 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
       'Board có "Giữ hàng đến … (15 phút)" — báo cáo không có thời hạn giữ đơn chờ thanh toán (UC26 luồng 7b)',
     ],
     designFile: 'MH-08-thanh-toan-gia-lap.html',
-    status: 'todo',
+    status: 'done',
   },
   'MH-09': {
     code: 'MH-09',
@@ -233,8 +237,11 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     endpoints: ['GET /me/orders/{id}'],
     components: 'Mã đơn, trạng thái đơn và thanh toán, tổng tiền, liên kết tới đơn hàng',
     states: ['Thanh toán thất bại, đơn đã hủy'],
+    designNotes: [
+      'Board ghi "gửi thông báo qua email" — GĐ1 chưa có chức năng gửi email (UC19, Bảng 8.2)',
+    ],
     designFile: 'MH-09-ket-qua-dat-hang.html',
-    status: 'todo',
+    status: 'done',
   },
   'MH-10': {
     code: 'MH-10',

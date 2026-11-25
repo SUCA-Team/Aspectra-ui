@@ -43,6 +43,12 @@ export const STAFF_CANCELLABLE: readonly OrderStatus[] = [
 export const PAYMENT_METHODS = ['cod', 'mock_online'] as const
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number]
 
+/**
+ * Phí giao hàng cố định theo cấu hình (UC25, quy tắc nghiệp vụ); MH-07 hiện trước khi đặt.
+ * [GIẢ ĐỊNH] Báo cáo chưa có điểm cuối trả phí giao trước khi tạo đơn (BS-35) — giá trị theo board.
+ */
+export const SHIPPING_FEE = 30_000
+
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   cod: 'Thanh toán khi nhận hàng (COD)',
   mock_online: 'Thanh toán trực tuyến',

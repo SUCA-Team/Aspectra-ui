@@ -57,6 +57,8 @@ Phần board còn lệch báo cáo, như tên người viết ở MH-02, τ = 0,
 | BS-32 | UC20, Bảng C.1 | Khôi phục phiên bản khi đang có một ứng viên khác | Nhỏ |
 | BS-33 | Bảng C.1 (`GET /dashboard/aspects`) | `period` lọc theo mốc thời gian nào | Nhỏ |
 | BS-34 | Hình 5.9 | Kiểm tra hình sitemap đã vẽ trang Điều khoản sử dụng | Nhỏ |
+| BS-35 | Bảng 5.51, UC25 | Phí giao hàng hiển thị trước khi đặt lấy từ đâu | Nhỏ |
+| BS-36 | Bảng 5.51, UC26 luồng 7b | Đơn chờ thanh toán không có cách mở lại trang thanh toán | Nên có |
 
 ### BS-28: Lưu lần đánh dấu đã hoàn tiền ở đâu [Nên có]
 - **Mâu thuẫn:**
@@ -96,6 +98,18 @@ Phần board còn lệch báo cáo, như tên người viết ở MH-02, τ = 0,
 
 ### BS-34: Hình 5.9 [Nhỏ]
 - Đoạn văn mục 5.3.2 đã thêm trang tĩnh Điều khoản sử dụng. Cần kiểm tra Hình 5.9 có vẽ thêm trang này chưa. Bản PDF không cho trích chữ trong hình nên không đối chiếu tự động được.
+
+### BS-35: Phí giao hàng trước khi đặt [Nhỏ]
+- UC25 ghi phí giao hàng "cố định theo cấu hình", MH-07 hiện phí giao và tổng thanh toán trước khi bấm đặt. Nhưng chưa có điểm cuối nào trả phí này trước khi đơn được tạo; chỉ `GET /me/orders/{id}` trả `shipping_fee` sau khi đặt.
+- **Đề xuất, chọn một:**
+  - `GET /cart` trả thêm `shipping_fee`.
+  - Hoặc ghi rõ phí giao là hằng số công bố cùng giao diện, ví dụ 30.000 ₫.
+- **Frontend đang làm:** dùng hằng số 30.000 ₫ theo board (`SHIPPING_FEE`).
+
+### BS-36: Thanh toán lại đơn đang chờ thanh toán [Nên có]
+- UC26 luồng 7b: người mua rời trang thanh toán thì đơn giữ trạng thái chờ thanh toán, "người mua thanh toán lại hoặc tự hủy". Trang thanh toán giả lập mở theo `/payment/{payment_id}`, nhưng `GET /me/orders/{id}` không trả `payment_id` hay `redirect_url`. Vì vậy từ MH-09 hoặc MH-10 không mở lại được trang thanh toán.
+- **Đề xuất sửa ô phản hồi `GET /me/orders/{id}`:** thêm "payment_id (để thanh toán lại khi đơn chờ thanh toán)".
+- **Frontend đang làm:** đọc trường `payment_id`; mock đã trả trường này. Nút "Thanh toán ngay" có ở MH-09 và sẽ có ở MH-10.
 
 ## Chỗ báo cáo tự đánh dấu chưa xong
 

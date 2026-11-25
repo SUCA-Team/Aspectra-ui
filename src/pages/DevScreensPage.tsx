@@ -30,6 +30,21 @@ export default function DevScreensPage() {
           <b>{role ? ROLE_LABELS[role] : 'khách'}</b>
         </span>
       </div>
+      <div className="note info items-center justify-between">
+        <span>
+          Dữ liệu mock (giỏ, đơn, phiên đăng nhập) được giữ khi tải lại trang, cho tới khi đóng tab.
+          Tài khoản mẫu: xem README, mật khẩu chung <b>matkhau123</b>.
+        </span>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          onClick={() =>
+            (globalThis as { __aspectraMock?: { reset: () => void } }).__aspectraMock?.reset()
+          }
+        >
+          Về dữ liệu mẫu ban đầu
+        </button>
+      </div>
       <div className="table-scroll">
         <table className="w-full min-w-[760px] border-collapse text-sm">
           <thead>

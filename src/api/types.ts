@@ -363,6 +363,11 @@ export interface OrderDetail extends OrderSummary {
   shipping_fee: number
   cancel_reason: string | null
   history: OrderStatusEvent[]
+  /**
+   * [GIẢ ĐỊNH] Mã thanh toán của đơn, để người mua thanh toán lại đơn đang chờ thanh toán
+   * (UC26 luồng 7b) — Bảng 5.51 chưa trả trường này (BS-36).
+   */
+  payment_id: number
   /** Chỉ có sau khi nhân viên đánh dấu đã hoàn tiền. */
   refund: RefundRecord | null
 }

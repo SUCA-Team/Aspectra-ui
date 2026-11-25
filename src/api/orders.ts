@@ -6,6 +6,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { cartKeys } from './cart'
 import { catalogKeys } from './catalog'
 import { http } from './client'
+import { ApiError } from './errors'
 import type {
   CancelOrderRequest,
   CreateOrderRequest,
@@ -65,6 +66,13 @@ export function useCreateOrder() {
       void queryClient.invalidateQueries({ queryKey: orderKeys.mine })
       void queryClient.invalidateQueries({ queryKey: catalogKeys.all }) // tồn kho đã đổi
     },
+    onError: (error) => {
+      // Thiếu hàng / giỏ rỗng: giỏ và tồn kho phía máy chủ đã khác → tải lại để đánh dấu dòng.
+      if (error instanceof ApiError && ['OUT_OF_STOCK', 'CART_EMPTY'].includes(error.code)) {
+        void queryClient.invalidateQueries({ queryKey: cartKeys.cart })
+        void queryClient.invalidateQueries({ queryKey: catalogKeys.all })
+      }
+    },
   })
 }
 
@@ -96,8 +104,12 @@ export function useMyOrders(params: MyOrderListParams) {
   })
 }
 
-export function useMyOrder(id: number) {
-  return useQuery({ queryKey: orderKeys.mineDetail(id), queryFn: () => ordersApi.getMine(id) })
+export function useMyOrder(id: number, enabled = true) {
+  return useQuery({
+    queryKey: orderKeys.mineDetail(id),
+    queryFn: () => ordersApi.getMine(id),
+    enabled: enabled && id > 0,
+  })
 }
 
 /** 409 INVALID_TRANSITION khi đơn đã được xác nhận trở đi (UC27 luồng 5a). */

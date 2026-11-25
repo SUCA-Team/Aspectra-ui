@@ -131,7 +131,7 @@ function HeaderLink(props: {
     >
       {props.icon}
       {props.badge !== undefined && props.badge > 0 && (
-        <span className="absolute top-0.5 left-6 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white px-[5px] text-[11px] font-bold text-primary">
+        <span className="absolute -top-0.5 left-[17px] inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white px-[5px] text-[11px] font-bold text-primary">
           {props.badge}
         </span>
       )}
@@ -174,7 +174,7 @@ function AccountMenu() {
         className="flex h-ctl cursor-pointer items-center gap-1.5 rounded-ctl border-0 bg-transparent px-2.5 leading-tight font-medium text-white"
       >
         <span className="flex size-7 items-center justify-center rounded-full bg-white text-[13px] font-bold text-primary">
-          {name.charAt(0).toUpperCase()}
+          {(name.split(' ').at(-1) ?? name).charAt(0).toUpperCase()}
         </span>
         <span className="hidden text-left sm:inline">
           {name.split(' ').at(-1)}

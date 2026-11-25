@@ -21,8 +21,7 @@ import type { OrderStatus, PaymentMethod, PaymentStatus } from '@/constants/orde
 import { PRODUCTS } from './data/catalog'
 import { SEED_USERS, type MockUser } from './data/users'
 
-/** Phí giao hàng cố định theo cấu hình (UC25, quy tắc nghiệp vụ). Thiết kế MH-07 dùng 30.000 ₫. */
-export const SHIPPING_FEE = 30_000
+export { SHIPPING_FEE } from '@/constants/orders'
 /** Lượt đã công bố ban đầu; số liệu khía cạnh gốc gắn với lượt này. */
 export const BASE_RUN_ID = 14
 /** Ngưỡng tỉ lệ đảo cực bắt buộc kiểm tay — giá trị minh họa 3% (UC23, quy tắc nghiệp vụ). */
@@ -219,7 +218,14 @@ function createState() {
   }
 }
 
+export type MockState = ReturnType<typeof createState>
+
 export let db = createState()
+
+/** Nạp lại trạng thái đã lưu (src/mocks/persist.ts — chỉ dùng trong trình duyệt). */
+export function loadMockDb(state: MockState) {
+  db = state
+}
 
 export function resetMockDb(
   overrides?: Partial<Pick<ReturnType<typeof createState>, 'runDurationMs'>>,
