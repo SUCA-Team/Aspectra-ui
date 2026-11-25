@@ -310,7 +310,7 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
       'Thẻ đếm theo trạng thái và số đơn cần hoàn tiền; bảng đơn lọc theo trạng thái, tìm theo mã, sắp theo thời gian chờ; nhãn cần hoàn tiền; phân trang',
     states: ['Không có đơn chờ xử lý'],
     designFile: 'MH-12-ban-hang-danh-sach-don.html',
-    status: 'todo',
+    status: 'done',
   },
   'MH-13': {
     code: 'MH-13',
@@ -330,7 +330,7 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     states: ['Đơn COD', 'Đơn vừa được người khác cập nhật'],
     designNotes: ['Board chưa có nút "Đánh dấu đã hoàn tiền" kèm ghi chú (UC28 luồng 3b)'],
     designFile: 'MH-13-ban-hang-chi-tiet-don.html',
-    status: 'todo',
+    status: 'done',
   },
 
   // ───────── Khu quản lý ngành hàng ─────────

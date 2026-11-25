@@ -7,7 +7,12 @@ import { useId, useState } from 'react'
 export function CancelOrderDialog(props: {
   code: string
   description: string
+  /** Rỗng: chỉ ô nhập tự do. */
   reasons: string[]
+  reasonHint?: string
+  placeholder?: string
+  confirmLabel?: string
+  cancelLabel?: string
   pending: boolean
   onConfirm: (reason: string) => void
   onClose: () => void
@@ -16,7 +21,9 @@ export function CancelOrderDialog(props: {
   const [choice, setChoice] = useState<string | null>(null)
   const [other, setOther] = useState('')
   const [touched, setTouched] = useState(false)
-  const isOther = choice === 'Lý do khác'
+  // Không có lý do soạn sẵn → chỉ một ô nhập tự do (MH-13).
+  const freeTextOnly = props.reasons.length === 0
+  const isOther = freeTextOnly || choice === 'Lý do khác'
   const reason = isOther ? other.trim() : (choice ?? '')
   const invalid = !reason
 
@@ -29,8 +36,10 @@ export function CancelOrderDialog(props: {
       <strong id={titleId}>Hủy đơn {props.code}?</strong>
       <span>{props.description}</span>
       <fieldset className="m-0 flex flex-col gap-1.5 border-0 p-0">
-        <legend className="mb-1 p-0 text-[13px] font-bold">Lý do hủy (bắt buộc)</legend>
-        {[...props.reasons, 'Lý do khác'].map((r) => (
+        <legend className="mb-1 p-0 text-[13px] font-bold">
+          Lý do hủy (bắt buộc{props.reasonHint ? `, ${props.reasonHint}` : ''})
+        </legend>
+        {(freeTextOnly ? [] : [...props.reasons, 'Lý do khác']).map((r) => (
           <label key={r} className="flex min-h-8 cursor-pointer items-center gap-2 text-ink">
             <input
               type="radio"
@@ -44,12 +53,12 @@ export function CancelOrderDialog(props: {
         ))}
         {isOther && (
           <textarea
-            aria-label="Lý do khác"
+            aria-label={freeTextOnly ? 'Lý do hủy' : 'Lý do khác'}
             value={other}
             maxLength={500}
             onChange={(e) => setOther(e.target.value)}
             rows={2}
-            placeholder="Nhập lý do"
+            placeholder={props.placeholder ?? 'Nhập lý do'}
             className="inp mt-1 min-h-16 text-ink"
           />
         )}
@@ -69,10 +78,10 @@ export function CancelOrderDialog(props: {
             if (!invalid) props.onConfirm(reason)
           }}
         >
-          {props.pending ? 'Đang hủy…' : 'Xác nhận hủy'}
+          {props.pending ? 'Đang hủy…' : (props.confirmLabel ?? 'Xác nhận hủy')}
         </button>
         <button type="button" className="btn btn-ghost" onClick={props.onClose}>
-          Giữ đơn
+          {props.cancelLabel ?? 'Giữ đơn'}
         </button>
       </div>
     </div>
