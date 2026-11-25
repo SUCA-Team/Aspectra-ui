@@ -1,0 +1,144 @@
+/**
+ * Phase F — khu quản trị hệ thống: MH-21 tài khoản (UC19), MH-22 mô hình (UC20),
+ * MH-23 phân tích lại và phê duyệt (UC21–UC23; TC-57 → TC-59 ở mức giao diện).
+ */
+import { act } from 'react'
+import { describe, expect, it } from 'vitest'
+import { db } from '@/mocks/db'
+import { ACCOUNTS, loginAs } from '@/test/helpers'
+import { clickByText, renderAt, text, typeInto, view, waitFor } from '@/test/render-app'
+
+const rowOf = (needle: string) =>
+  [...view().querySelectorAll('tbody tr')].find((r) => r.textContent!.includes(needle))!
+const byLabel = (label: string) => {
+  const el = [...view().querySelectorAll('label')].find((l) => l.textContent!.startsWith(label))!
+  return view().querySelector<HTMLInputElement>(`#${CSS.escape(el.htmlFor)}`)!
+}
+
+describe('MH-21 Tài khoản và phân quyền', () => {
+  it('không thao tác trên tài khoản của chính mình; tạo nhân viên với mật khẩu ban đầu; nhật ký ghi lại', async () => {
+    await loginAs(ACCOUNTS.admin)
+    await renderAt('/admin/accounts')
+    await waitFor(() => !!rowOf('admin@aspectra.test'))
+    await waitFor(() => rowOf('admin@aspectra.test').textContent!.includes('Tài khoản của bạn'))
+    expect(rowOf('admin@aspectra.test').querySelector('button')).toBeNull()
+
+    await clickByText('+ Tạo tài khoản nhân viên')
+    await typeInto(byLabel('Họ và tên'), 'Võ Thị Mai')
+    await typeInto(byLabel('Email công việc'), 'mai@aspectra.test')
+    await typeInto(byLabel('Mật khẩu ban đầu'), '123')
+    await clickByText('Tạo tài khoản')
+    await waitFor(() => text().includes('Mật khẩu ban đầu tối thiểu 8 ký tự'))
+    await typeInto(byLabel('Mật khẩu ban đầu'), 'batdau2026')
+    await clickByText('Tạo tài khoản')
+    await waitFor(() => text().includes('Đã tạo tài khoản mai@aspectra.test'))
+    await waitFor(() => !!rowOf('mai@aspectra.test'))
+    await waitFor(() =>
+      view()
+        .querySelector('[aria-labelledby="h-audit"]')!
+        .textContent!.includes('Lê Hoàng Nam tạo'),
+    )
+  })
+
+  it('khóa tài khoản có bước xác nhận; mở khóa; đổi vai trò', async () => {
+    await loginAs(ACCOUNTS.admin)
+    await renderAt('/admin/accounts')
+    await waitFor(() => !!rowOf('banhang@aspectra.test'))
+    await act(async () =>
+      [...rowOf('banhang@aspectra.test').querySelectorAll('button')]
+        .find((b) => b.textContent === 'Khóa')!
+        .click(),
+    )
+    await waitFor(() => !!view().querySelector('[role=alertdialog]'))
+    await clickByText('Xác nhận khóa')
+    await waitFor(() => rowOf('banhang@aspectra.test').textContent!.includes('Đã khóa'))
+    await act(async () =>
+      [...rowOf('banhang@aspectra.test').querySelectorAll('button')]
+        .find((b) => b.textContent === 'Mở khóa')!
+        .click(),
+    )
+    await waitFor(() => rowOf('banhang@aspectra.test').textContent!.includes('Hoạt động'))
+
+    await act(async () =>
+      [...rowOf('cskh@aspectra.test').querySelectorAll('button')]
+        .find((b) => b.textContent === 'Đổi vai trò')!
+        .click(),
+    )
+    const select = rowOf('cskh@aspectra.test').querySelector('select')!
+    await act(async () => {
+      select.value = 'category_manager'
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    await act(async () =>
+      [...rowOf('cskh@aspectra.test').querySelectorAll('button')]
+        .find((b) => b.textContent === 'Lưu')!
+        .click(),
+    )
+    await waitFor(() => rowOf('cskh@aspectra.test').textContent!.includes('Quản lý ngành hàng'))
+  })
+})
+
+describe('MH-22 Mô hình phân tích', () => {
+  it('tham số T, τ, C; số nhãn đã hiệu chỉnh so với mốc 400; khôi phục phiên bản cũ có xác nhận', async () => {
+    await loginAs(ACCOUNTS.admin)
+    await renderAt('/admin/models')
+    await waitFor(() => text().includes('Tham số vận hành'))
+    expect(text()).toContain('Đang hoạt động: v1.2')
+    expect(text()).toContain('132 / 400')
+    expect(text()).toContain('0,80')
+    expect(text()).toContain('8 (mọi khía cạnh)')
+    expect(text()).not.toContain('Ngoài ngưỡng')
+
+    await act(async () =>
+      [...rowOf('v1.1').querySelectorAll('button')]
+        .find((b) => b.textContent === 'Khôi phục')!
+        .click(),
+    )
+    await clickByText('Xác nhận khôi phục')
+    await waitFor(() => rowOf('v1.1').textContent!.includes('Ứng viên'))
+  })
+
+  it('chỉ số vận hành ngoài ngưỡng được đánh dấu (tỉ lệ nhãn dưới ngưỡng ngoài 10–20%)', async () => {
+    db.models[1]!.ops!.below_tau_ratio = 0.27
+    await loginAs(ACCOUNTS.admin)
+    await renderAt('/admin/models')
+    await waitFor(() => text().includes('⚠ Ngoài ngưỡng · Khoảng mục tiêu 10–20%'))
+  })
+})
+
+describe('MH-23 Phân tích lại và phê duyệt', () => {
+  it('điểm duyệt 1 → chạy lại → điểm duyệt 2 khóa nút tới khi xác nhận đã kiểm mẫu → đã công bố', async () => {
+    await loginAs(ACCOUNTS.admin)
+    await renderAt('/admin/runs')
+    await waitFor(() => text().includes('Điểm duyệt 1 · So sánh trên tập kiểm thử'))
+    expect(text()).toContain('Cập nhật mô hình v1.2 → v1.3')
+    await clickByText('Duyệt đưa vào vận hành')
+    await waitFor(() => !!view().querySelector('[role=alertdialog]'))
+    await clickByText('Xác nhận')
+
+    await waitFor(() => text().includes('Điểm duyệt 2 · Báo cáo khác biệt'), 5000)
+    expect(text()).toContain('⚠ Vượt ngưỡng · cần kiểm tay mẫu')
+    const publish = [...view().querySelectorAll('button')].find(
+      (b) => b.textContent === 'Duyệt công bố',
+    )!
+    expect(publish.disabled).toBe(true)
+    await act(async () => view().querySelector<HTMLInputElement>('input[type=checkbox]')!.click())
+    expect(publish.disabled).toBe(false)
+    await act(async () => publish.click())
+    await clickByText('Xác nhận')
+    await waitFor(() => text().includes('✓ Đã công bố lượt #15'))
+  })
+
+  it('đổi lịch chạy hằng ngày; chạy phân tích đánh giá mới ngay', async () => {
+    await loginAs(ACCOUNTS.admin)
+    await renderAt('/admin/runs')
+    await waitFor(() => text().includes('Lịch tự động: 02:00 hằng ngày'))
+    await clickByText('Đổi lịch')
+    await typeInto(view().querySelector<HTMLInputElement>('input[type=time]')!, '03:30')
+    await clickByText('Lưu lịch')
+    await waitFor(() => text().includes('Lịch tự động: 03:30 hằng ngày'))
+
+    await clickByText('Chạy phân tích ngay')
+    await waitFor(() => /Đã chạy và công bố lượt #\d+/.test(text()))
+  })
+})

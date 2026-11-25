@@ -215,8 +215,14 @@ export function useModels() {
   return useQuery({ queryKey: adminKeys.models, queryFn: adminApi.listModels })
 }
 
+/** Đang có lượt chạy thì tự tải lại để cập nhật tiến độ (MH-23). */
 export function useRuns() {
-  return useQuery({ queryKey: adminKeys.runs, queryFn: adminApi.listRuns })
+  return useQuery({
+    queryKey: adminKeys.runs,
+    queryFn: adminApi.listRuns,
+    refetchInterval: (query) =>
+      query.state.data?.some((r) => r.status === 'running') ? 1000 : false,
+  })
 }
 
 export function useRunDiff(id: number | null) {

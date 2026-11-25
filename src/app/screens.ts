@@ -465,9 +465,10 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     states: ['Không thao tác được trên tài khoản của chính mình'],
     designNotes: [
       'Board có nút "Tạo và gửi lời mời" — báo cáo: GĐ1 quản trị viên đặt mật khẩu ban đầu (tối thiểu 8 ký tự); lời mời qua email là GĐ2',
+      'Board có ô tìm theo tên hoặc email và tab "Nhân viên" gộp nhiều vai trò — GET /admin/users chỉ lọc theo một vai trò, chưa có tham số tìm kiếm',
     ],
     designFile: 'MH-21-he-thong-tai-khoan-va-phan-quyen.html',
-    status: 'todo',
+    status: 'done',
   },
   'MH-22': {
     code: 'MH-22',
@@ -484,10 +485,11 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     designNotes: [
       'Board ghi τ = 0,70; báo cáo chốt τ = 0,80 và Phụ lục D yêu cầu dùng đúng giá trị này',
       'Board chưa vẽ trạng thái "chỉ số ngoài ngưỡng được đánh dấu" (độ trễ vượt NF-03, tỉ lệ nhãn dưới ngưỡng ngoài 10–20%)',
-      'Board chưa ghi số nhãn đã hiệu chỉnh so với mốc 400 (QT-04)',
+      'Board ghi "412 / 500 khía cạnh" — QT-04 chốt mốc 400 nhãn đã hiệu chỉnh',
+      'Board có cột "Dữ liệu huấn luyện" và thẻ "Đánh giá mới chờ phân tích" — GET /admin/models chưa trả hai số liệu này',
     ],
     designFile: 'MH-22-he-thong-mo-hinh-phan-tich.html',
-    status: 'todo',
+    status: 'done',
   },
   'MH-23': {
     code: 'MH-23',
@@ -509,8 +511,9 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     states: ['Chờ duyệt mô hình', 'Đang chạy lại', 'Chờ duyệt công bố', 'Đã công bố'],
     designNotes: [
       'Board chỉ hiển thị "Lịch tự động: 02:00 hằng ngày" — UC21: quản trị viên bật, tắt hoặc đổi giờ chạy',
+      'Bảng lịch sử trên board có cột "Người duyệt" — GET /admin/runs chưa trả người duyệt (có trong nhật ký thao tác)',
     ],
     designFile: 'MH-23-he-thong-phan-tich-lai-va-phe-duyet.html',
-    status: 'todo',
+    status: 'done',
   },
 }

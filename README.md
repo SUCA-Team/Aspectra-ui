@@ -96,7 +96,30 @@ docs/             thiết kế, báo cáo, SCREENS.md, DESIGN-SYNC.md
 docker/           cấu hình nginx cho container frontend
 ```
 
-Hiện mỗi page chỉ hiển thị `ScreenPlaceholder`. Placeholder liệt kê thành phần chính, trạng thái cần làm, endpoint, và chỗ board còn lệch báo cáo. Làm xong màn nào thì thay placeholder bằng giao diện thật, rồi đổi `status` của màn đó trong `src/app/screens.ts`.
+Đủ 20 màn Giai đoạn 1 đã có giao diện thật. Ba màn Giai đoạn 2 (MH-14, MH-19, MH-20) vẫn hiển thị `ScreenPlaceholder`, liệt kê thành phần, trạng thái, endpoint và chỗ board còn lệch. Làm xong màn nào thì đổi `status` của màn đó trong `src/app/screens.ts`.
+
+Thành phần dùng chung nằm ở `src/components/`:
+
+- `product/`: thẻ sản phẩm, ảnh minh họa, nút thêm vào giỏ, khối cam kết.
+- `aspects/`, `review/`: biểu đồ khía cạnh, mục đánh giá.
+- `orders/`: nhãn trạng thái, dòng thời gian, hộp hủy đơn.
+- `shop/`: thanh tiến trình mua hàng, tổng đơn, QR minh họa.
+- `ui/`: ô nhập, phân trang, bộ chọn số lượng, sao, hộp lỗi.
+
+## Thử nhanh trên trình duyệt
+
+Chạy `npm run dev` rồi mở http://localhost:5173, đăng nhập bằng tài khoản mẫu ở trên.
+
+| Vai trò            | Luồng nên thử                                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Khách              | Trang chủ lọc và sắp xếp; chi tiết sản phẩm, bấm một khía cạnh để lọc đánh giá; gợi ý theo khía cạnh; phân tích tức thời             |
+| Người mua          | Thêm vào giỏ → đặt hàng COD hoặc trực tuyến → thanh toán giả lập → kết quả; đơn hàng của tôi, hủy đơn; viết đánh giá khi đơn đã giao |
+| Nhân viên bán hàng | Xác nhận → đang giao → đã giao; hủy đơn có lý do; đánh dấu đã hoàn tiền cho đơn trực tuyến bị hủy                                    |
+| Quản lý ngành hàng | Ma trận điểm chê, bấm ô để xem đánh giá; thêm, sửa sản phẩm, điều chỉnh tồn kho                                                      |
+| CSKH               | Tra cứu đánh giá theo khía cạnh, cực, độ tin cậy; mở tóm tắt đơn                                                                     |
+| Quản trị           | Tạo nhân viên, khóa tài khoản, xem nhật ký; khôi phục phiên bản; duyệt mô hình → duyệt công bố; đổi lịch chạy                        |
+
+Muốn thử viết đánh giá thì đơn phải ở trạng thái "đã giao": đăng nhập `banhang@aspectra.test` rồi chuyển đơn qua từng bước. Dữ liệu được giữ khi tải lại trang; nút về dữ liệu mẫu nằm ở `/dev/screens`.
 
 ## Quy ước
 

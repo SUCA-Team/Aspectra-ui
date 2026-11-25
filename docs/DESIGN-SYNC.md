@@ -56,8 +56,11 @@ Mọi giá trị nằm ở `src/styles/index.css`. Nếu nhóm đổi Bảng D.1
 | MH-18 | Mở **tóm tắt đơn** ngay trên trang (mã đơn, trạng thái, ngày giao, thanh toán), không gồm thông tin nhận hàng; đánh giá UIT-ViSFD không có liên kết (UC16). | Liên kết dẫn sang MH-13 thuộc khu bán hàng. |
 | MH-18 | `GET /reviews/search` không có tham số sắp xếp. | Ô "Sắp xếp" (mới nhất, độ tin cậy thấp trước, số sao thấp trước). |
 | MH-21 | Tạo tài khoản nhân viên **với mật khẩu ban đầu**; lời mời qua email là GĐ2 (UC19). | Nút "Tạo và gửi lời mời". |
+| MH-21 | `GET /admin/users` lọc theo một vai trò, chưa có tìm kiếm. | Ô tìm theo tên hoặc email, tab "Nhân viên" gộp bốn vai trò. Code bỏ hai phần này. |
 | MH-22 | τ = 0,80; chỉ số ngoài ngưỡng được đánh dấu; số nhãn đã hiệu chỉnh so với **mốc 400** (QT-04). | Ghi τ = 0,70; chưa vẽ trạng thái đánh dấu; chưa có mốc 400. |
+| MH-22 | `GET /admin/models` trả chỉ số, tham số, C, số nhãn đã hiệu chỉnh. | Cột "Dữ liệu huấn luyện", thẻ "Đánh giá mới chờ phân tích"; mốc ghi "412 / 500". |
 | MH-23 | **Đặt lịch** chạy hằng ngày: bật, tắt hoặc đổi giờ (UC21). | Chỉ hiển thị dòng "Lịch tự động: 02:00 hằng ngày", chưa có thao tác bật, tắt, đổi giờ. |
+| MH-23 | `GET /admin/runs` không trả người duyệt. | Cột "Người duyệt" trong lịch sử lượt chạy. Code bỏ cột này; người duyệt xem ở nhật ký thao tác (MH-21). |
 | Điều khoản sử dụng | Trang tĩnh dùng chung cho mọi vai trò (Bảng 5.52). | Chưa vẽ. Code đã có ở `/terms`. |
 
 ## Cách làm hiện tại
