@@ -161,7 +161,10 @@ export const catalogHandlers = [
     // UC04 bước 5: xếp theo điểm, nhưng dành một tỉ lệ vị trí (mock: 20%, tối thiểu 1)
     // cho sản phẩm chưa đủ dữ liệu để máy mới không bị chìm mãi. Tỉ lệ thật do backend quyết.
     const ranked = items.filter((i) => !i.insufficient_data).sort((a, b) => b.score - a.score)
-    const fresh = items.filter((i) => i.insufficient_data)
+    // Vị trí dành cho sản phẩm mới (Bảng 5.52): ưu tiên sản phẩm mới về trước.
+    const fresh = items
+      .filter((i) => i.insufficient_data)
+      .sort((a, b) => Number(b.product.is_new) - Number(a.product.is_new))
     const reserved = Math.min(fresh.length, Math.max(1, Math.floor(limit * 0.2)))
     return HttpResponse.json({
       items: [...ranked.slice(0, limit - reserved), ...fresh.slice(0, reserved)],

@@ -113,7 +113,7 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
       'Chọn khía cạnh ưu tiên, khoảng giá; danh sách xếp hạng kèm điểm phù hợp và câu giải thích; vị trí dành cho sản phẩm mới',
     states: ['Chưa chọn khía cạnh', 'Sản phẩm chưa đủ dữ liệu', 'Khoảng giá không có sản phẩm'],
     designFile: 'MH-03-goi-y-theo-khia-canh.html',
-    status: 'todo',
+    status: 'done',
   },
   'MH-04': {
     code: 'MH-04',
@@ -137,7 +137,7 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
       'Dữ liệu mẫu trên board dùng τ = 70%; báo cáo chốt τ = 0,80 và Phụ lục D yêu cầu dùng đúng giá trị này',
     ],
     designFile: 'MH-04-phan-tich-tuc-thoi.html',
-    status: 'todo',
+    status: 'done',
   },
   'MH-05': {
     code: 'MH-05',
