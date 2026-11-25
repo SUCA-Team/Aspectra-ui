@@ -32,6 +32,20 @@ export const ASPECT_LABELS: Record<AspectCode, string> = {
   STORAGE: 'Lưu trữ',
 }
 
+/** Nhãn rút gọn cho cột ma trận bảng điều khiển (MH-15). */
+export const ASPECT_SHORT_LABELS: Record<AspectCode, string> = {
+  GENERAL: 'Chung',
+  PERFORMANCE: 'Hiệu năng',
+  BATTERY: 'Pin',
+  CAMERA: 'Camera',
+  SCREEN: 'Màn hình',
+  PRICE: 'Giá cả',
+  DESIGN: 'Thiết kế',
+  FEATURES: 'Tính năng',
+  'SER&ACC': 'Dịch vụ',
+  STORAGE: 'Lưu trữ',
+}
+
 export function isAspectCode(value: string): value is AspectCode {
   return (ASPECT_CODES as readonly string[]).includes(value)
 }

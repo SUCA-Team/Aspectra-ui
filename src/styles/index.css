@@ -46,6 +46,12 @@
   --color-neu-bg: #eef2f8;
   --color-neu-fg: #475569;
 
+  /* Ma trận điểm chê (MH-15): bốn mức từ thấp tới cao, cùng họ màu cam của "chê" theo board. */
+  --color-heat-1: #fff7ed;
+  --color-heat-2: #ffedd5;
+  --color-heat-3: #fed7aa;
+  --color-heat-4: #fdba74;
+
   /* Cảnh báo / chưa chắc chắn (dưới ngưỡng tin cậy τ) */
   --color-warn: #c2410c;
   --color-warn-bg: #fff7ed;

@@ -346,8 +346,12 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     components:
       'Bộ lọc thời gian, hãng; thẻ chỉ số (số đánh giá, số sản phẩm, tỉ lệ chê chung); ma trận điểm chê theo sản phẩm và khía cạnh; chi tiết ô được chọn với phân bố khen, chê, trung tính và trung vị điểm chê của khía cạnh. GĐ2 thêm cảnh báo chê / tốt bất thường, hàng rào IQR và kết xuất CSV, PDF',
     states: ['Ô dưới 8 lượt nhắc', 'GĐ2: cảnh báo, kết xuất (board thứ hai)'],
+    designNotes: [
+      'Thẻ chỉ số trên board là "tỉ lệ khen chung" và "ô chưa đủ dữ liệu" — Bảng 5.52 ghi số đánh giá, số sản phẩm, tỉ lệ chê chung',
+      'Board có "Số liệu cập nhật lúc …" và "So với lần cập nhật trước" — GET /dashboard/aspects chỉ trả run_id, không có thời điểm hay số liệu lượt trước',
+    ],
     designFile: 'MH-15-nganh-hang-tong-quan-phan-hoi.html',
-    status: 'todo',
+    status: 'done',
   },
   'MH-16': {
     code: 'MH-16',
@@ -363,7 +367,7 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     states: ['Không có sản phẩm khớp bộ lọc'],
     designNotes: ['Board chưa vẽ trạng thái "Không có sản phẩm khớp bộ lọc"'],
     designFile: 'MH-16-nganh-hang-san-pham-va-ton-kho.html',
-    status: 'todo',
+    status: 'done',
   },
   'MH-17': {
     code: 'MH-17',
@@ -383,8 +387,11 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     components:
       'Thông tin cơ bản, ảnh, thông số; khung tồn kho với loại điều chỉnh, số lượng, ghi chú và lịch sử thay đổi; tóm tắt phản hồi khách hàng; ngừng kinh doanh có bước xác nhận',
     states: ['Thêm sản phẩm mới: nhãn sản phẩm mới, điểm khởi đầu theo mức trung bình'],
+    designNotes: [
+      'Board có nút "Tải ảnh" — Bảng C.1 nhận images là danh sách đường dẫn, chưa có điểm cuối tải tệp; code nhập đường dẫn ảnh',
+    ],
     designFile: 'MH-17-nganh-hang-ho-so-san-pham.html',
-    status: 'todo',
+    status: 'done',
   },
 
   // ───────── Khu chăm sóc khách hàng ─────────
@@ -403,9 +410,10 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     states: ['Không có kết quả'],
     designNotes: [
       'Liên kết "mở đơn liên quan" trên board dẫn tới MH-13 (khu bán hàng) — báo cáo: mở tóm tắt đơn (mã đơn, trạng thái, ngày giao, thanh toán) ngay trên MH-18; đánh giá UIT-ViSFD không có liên kết',
+      'Board có ô "Sắp xếp" (mới nhất, độ tin cậy thấp trước, số sao thấp trước) — GET /reviews/search chưa có tham số sắp xếp',
     ],
     designFile: 'MH-18-cskh-tra-cuu-danh-gia.html',
-    status: 'todo',
+    status: 'done',
   },
   'MH-19': {
     code: 'MH-19',

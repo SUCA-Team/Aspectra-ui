@@ -50,8 +50,11 @@ Mọi giá trị nằm ở `src/styles/index.css`. Nếu nhóm đổi Bảng D.1
 | MH-10 | `order_status` có 6 giá trị. | Tab lọc thiếu "Chờ thanh toán" và "Đã xác nhận". |
 | MH-11 | Đánh giá hiển thị không kèm thông tin định danh người viết (mục 4.1.4). | Dòng chú thích "Đánh giá hiển thị công khai với tên viết tắt của bạn (Minh N.)". |
 | MH-13 | Nút **Đánh dấu đã hoàn tiền** kèm ghi chú cho đơn cần hoàn tiền (UC28 luồng 3b). | Chưa có. |
+| MH-15 | Thẻ chỉ số: số đánh giá, số sản phẩm, tỉ lệ chê chung (Bảng 5.52). | Thẻ "tỉ lệ khen chung", "ô chưa đủ dữ liệu"; dòng "Số liệu cập nhật lúc …" và "So với lần cập nhật trước" không có trong `GET /dashboard/aspects`. |
 | MH-16 | Trạng thái "Không có sản phẩm khớp bộ lọc". | Chưa vẽ. |
+| MH-17 | `images` là danh sách đường dẫn (Bảng C.1). | Nút "Tải ảnh" — chưa có điểm cuối tải tệp. Code nhập đường dẫn ảnh. |
 | MH-18 | Mở **tóm tắt đơn** ngay trên trang (mã đơn, trạng thái, ngày giao, thanh toán), không gồm thông tin nhận hàng; đánh giá UIT-ViSFD không có liên kết (UC16). | Liên kết dẫn sang MH-13 thuộc khu bán hàng. |
+| MH-18 | `GET /reviews/search` không có tham số sắp xếp. | Ô "Sắp xếp" (mới nhất, độ tin cậy thấp trước, số sao thấp trước). |
 | MH-21 | Tạo tài khoản nhân viên **với mật khẩu ban đầu**; lời mời qua email là GĐ2 (UC19). | Nút "Tạo và gửi lời mời". |
 | MH-22 | τ = 0,80; chỉ số ngoài ngưỡng được đánh dấu; số nhãn đã hiệu chỉnh so với **mốc 400** (QT-04). | Ghi τ = 0,70; chưa vẽ trạng thái đánh dấu; chưa có mốc 400. |
 | MH-23 | **Đặt lịch** chạy hằng ngày: bật, tắt hoặc đổi giờ (UC21). | Chỉ hiển thị dòng "Lịch tự động: 02:00 hằng ngày", chưa có thao tác bật, tắt, đổi giờ. |
