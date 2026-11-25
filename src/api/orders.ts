@@ -121,5 +121,7 @@ export function useCancelMyOrder(id: number) {
       queryClient.setQueryData(orderKeys.mineDetail(id), order)
       void queryClient.invalidateQueries({ queryKey: orderKeys.mine })
     },
+    // Đơn vừa được xác nhận (409 INVALID_TRANSITION) → tải lại để thấy trạng thái mới.
+    onError: () => void queryClient.invalidateQueries({ queryKey: orderKeys.mine }),
   })
 }

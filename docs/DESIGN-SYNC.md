@@ -48,7 +48,7 @@ Mọi giá trị nằm ở `src/styles/index.css`. Nếu nhóm đổi Bảng D.1
 | MH-08 | Rời trang thì đơn giữ trạng thái chờ thanh toán, không có thời hạn (UC26 luồng 7b). | "Giữ hàng đến 22:56 (15 phút)". |
 | MH-09 | GĐ1 chưa có chức năng gửi email (UC19, Bảng 8.2). | "Chúng tôi sẽ xác nhận đơn … và gửi thông báo qua email." Code ghi "theo dõi trạng thái ở Đơn hàng của tôi". |
 | MH-10 | `order_status` có 6 giá trị. | Tab lọc thiếu "Chờ thanh toán" và "Đã xác nhận". |
-| MH-11 | Lúc viết có hàng chip khía cạnh gợi ý nên nhắc tới. | Chỉ có đoạn hướng dẫn bằng chữ. |
+| MH-11 | Đánh giá hiển thị không kèm thông tin định danh người viết (mục 4.1.4). | Dòng chú thích "Đánh giá hiển thị công khai với tên viết tắt của bạn (Minh N.)". |
 | MH-13 | Nút **Đánh dấu đã hoàn tiền** kèm ghi chú cho đơn cần hoàn tiền (UC28 luồng 3b). | Chưa có. |
 | MH-16 | Trạng thái "Không có sản phẩm khớp bộ lọc". | Chưa vẽ. |
 | MH-18 | Mở **tóm tắt đơn** ngay trên trang (mã đơn, trạng thái, ngày giao, thanh toán), không gồm thông tin nhận hàng; đánh giá UIT-ViSFD không có liên kết (UC16). | Liên kết dẫn sang MH-13 thuộc khu bán hàng. |

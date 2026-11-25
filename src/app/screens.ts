@@ -260,7 +260,7 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
       'Tab lọc trên board thiếu "Chờ thanh toán" và "Đã xác nhận" (order_status có 6 giá trị)',
     ],
     designFile: 'MH-10-don-hang-cua-toi.html',
-    status: 'todo',
+    status: 'done',
   },
   'MH-11': {
     code: 'MH-11',
@@ -275,10 +275,10 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
       'Thẻ sản phẩm của dòng đơn; chọn số sao; chip khía cạnh gợi ý khi viết; ô nội dung; sau khi gửi: khía cạnh hệ thống nhận ra, chọn lại Khen / Trung tính / Chê hoặc bỏ, thêm khía cạnh bị sót; nút Xác nhận và Bỏ qua',
     states: ['Không nhận ra khía cạnh nào', 'Hoàn tất'],
     designNotes: [
-      'Lúc viết, board chỉ có đoạn hướng dẫn chữ — báo cáo yêu cầu hàng chip khía cạnh gợi ý nên nhắc tới',
+      'Board ghi "Đánh giá hiển thị công khai với tên viết tắt của bạn (Minh N.)" — mục 4.1.4, Bảng 5.52: không hiển thị thông tin định danh người viết',
     ],
     designFile: 'MH-11-viet-danh-gia.html',
-    status: 'todo',
+    status: 'done',
   },
   'MH-14': {
     code: 'MH-14',

@@ -24,3 +24,15 @@ export function formatDate(iso: string): string {
     year: 'numeric',
   })
 }
+
+/** Ngày giờ ISO → "02/11 · 22:41" (dòng thời gian đơn). */
+export function formatDayTime(iso: string): string {
+  const d = new Date(iso)
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)} · ${p(d.getHours())}:${p(d.getMinutes())}`
+}
+
+/** Ngày giờ ISO → "02/11/2026 · 22:41". */
+export function formatDateTime(iso: string): string {
+  return `${formatDate(iso)} · ${formatDayTime(iso).split(' · ')[1]}`
+}
