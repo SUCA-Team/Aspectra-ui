@@ -2,7 +2,10 @@
 import { describe, expect, it } from 'vitest'
 import { clickByText, renderAt, text, view, waitFor } from '@/test/render-app'
 
-const cards = () => [...view().querySelectorAll<HTMLAnchorElement>('a.card')]
+/** Thẻ trong lưới danh mục, không tính các thẻ ở phần gợi ý phía trên. */
+const cards = () => [
+  ...view().querySelectorAll<HTMLElement>('section[aria-labelledby="h-catalog"] article.card'),
+]
 
 describe('MH-01 Trang chủ và danh mục', () => {
   it('lưới 20 sản phẩm mỗi trang, phân trang theo số; thẻ có giá, số sao, nhãn Mới về / Tạm hết hàng', async () => {
@@ -10,7 +13,7 @@ describe('MH-01 Trang chủ và danh mục', () => {
     await waitFor(() => cards().length > 0)
     expect(cards()).toHaveLength(20)
     expect(text()).toContain('Hiển thị 1–20 trong 23 sản phẩm')
-    expect(cards()[0]!.getAttribute('href')).toMatch(/^\/products\/\d+$/)
+    expect(cards()[0]!.querySelector('a')!.getAttribute('href')).toMatch(/^\/products\/\d+$/)
     expect(cards()[0]!.textContent).toMatch(/₫/)
 
     await clickByText('2')
@@ -40,6 +43,40 @@ describe('MH-01 Trang chủ và danh mục', () => {
     await waitFor(() => !!dropBrand)
     dropBrand.click()
     await waitFor(() => router.state.location.search === '?price=p2')
+  })
+
+  it('trang chủ có banner theo nhu cầu, bảng xếp hạng, gợi ý theo túi tiền; tìm hoặc lọc thì ẩn', async () => {
+    const router = await renderAt('/')
+    const banner = () => view().querySelector('section[aria-label="Gợi ý theo nhu cầu"]')
+    await waitFor(() => /Galaxy M31: 96% khen pin trên 26 lượt nhắc/.test(banner()!.textContent!))
+    await clickByText('Chụp ảnh đẹp')
+    await waitFor(() => /khen camera trên \d+ lượt nhắc/.test(banner()!.textContent!))
+
+    const ranks = () => [...view().querySelectorAll('section[aria-labelledby="h-rank"] ol')]
+    await waitFor(() => ranks().length === 3 && ranks().every((l) => l.children.length === 5))
+    expect(ranks()[0]!.children[0]!.textContent).toMatch(/Galaxy M31.*87.*26 lượt/)
+
+    const budget = () => view().querySelector('section[aria-labelledby="h-budget"]')!
+    await waitFor(() => budget().querySelectorAll('article.card').length === 5)
+    await clickByText('Trên 13 triệu')
+    await waitFor(() => budget().textContent!.includes('iPhone 11'))
+    expect(router.state.location.search).toBe('')
+
+    await clickByText('Apple')
+    await waitFor(() => router.state.location.search === '?brand_id=2')
+    expect(banner()).toBeNull()
+    expect(view().querySelector('section[aria-labelledby="h-rank"]')).toBeNull()
+  })
+
+  it('thẻ nêu khía cạnh được khen nhất và hay bị chê, luôn kèm số lượt nhắc (BS-38)', async () => {
+    await renderAt('/')
+    await waitFor(() => cards().length > 0)
+    const m31 = cards().find((c) => c.textContent!.includes('Galaxy M31'))!
+    expect(m31.querySelector('.corner')!.textContent).toBe('96% khen pin 26 lượt')
+    expect(m31.textContent).toMatch(/Hay bị chê: tính năng \d+%, \d+ lượt/)
+    expect(m31.querySelector('button')!.getAttribute('aria-label')).toBe(
+      'Thêm vào giỏ: Samsung Galaxy M31',
+    )
   })
 
   it('sắp xếp giá thấp → cao', async () => {

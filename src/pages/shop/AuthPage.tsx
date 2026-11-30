@@ -74,22 +74,19 @@ function AuthIntro() {
   return (
     <section
       aria-label="Giới thiệu"
-      className="hidden flex-col justify-between gap-10 bg-ink px-12 py-12 text-white md:flex"
+      className="hidden flex-col justify-between gap-10 bg-sun px-12 py-12 text-on-sun md:flex"
     >
       <span className="flex items-center gap-2.5 text-lg font-bold">
-        <LogoMark />
+        <LogoMark inverted={false} />
         Aspectra
       </span>
       <div className="flex flex-col gap-5">
-        <p className="m-0 text-sm font-bold tracking-[0.24em] text-side-accent-soft uppercase">
-          Mua đúng máy, không đoán mò
-        </p>
-        <h2 className="title-hero max-w-[16ch]">
+        <h2 className="title-hero max-w-[16ch] text-ink">
           Biết người dùng thật sự nói gì về chiếc máy bạn định mua.
         </h2>
         <div
           aria-hidden="true"
-          className="flex max-w-[400px] flex-col gap-2.5 rounded-blk bg-white px-6 py-5 text-ink shadow-[0_24px_60px_rgb(0_0_0/0.25)]"
+          className="flex max-w-[400px] flex-col gap-2.5 rounded-blk bg-white px-6 py-5 text-ink shadow-[0_12px_32px_rgb(61_47_8/0.14)]"
         >
           <strong>Samsung Galaxy A70</strong>
           {(
@@ -109,7 +106,7 @@ function AuthIntro() {
           <span className="text-[13px] text-muted">Tỉ lệ khen · dựa trên 35 và 32 lượt nhắc</span>
         </div>
       </div>
-      <p className="m-0 text-sm text-primary-tint">© 2026 Aspectra</p>
+      <p className="m-0 text-sm">© 2026 Aspectra</p>
     </section>
   )
 }

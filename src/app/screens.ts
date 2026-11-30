@@ -69,10 +69,15 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     phase: 1,
     useCases: ['UC01'],
     requirements: ['C1'],
-    endpoints: ['GET /products', 'GET /brands'],
+    endpoints: ['GET /products', 'GET /brands', 'GET /recommendations'],
     components:
       'Ô tìm kiếm; bộ lọc hãng, khoảng giá; sắp xếp; thẻ sản phẩm gồm ảnh, tên, giá, số sao, số đánh giá; phân trang 20 sản phẩm mỗi trang',
     states: ['Không có kết quả: gợi ý bỏ bớt bộ lọc'],
+    designNotes: [
+      'Theme Sao vàng (30/11) thay bộ màu của board trên mọi màn; màu đã đổi so với Bảng D.1 ghi ở mục A của DESIGN-SYNC',
+      'Thêm banner theo nhu cầu, bảng xếp hạng người mua khen, gợi ý theo túi tiền; chỉ hiện khi chưa tìm hay lọc',
+      'Thẻ có nhãn khía cạnh được khen nhất, dòng "Hay bị chê", nút Thêm vào giỏ; cần GET /products trả thêm dữ liệu (BS-38)',
+    ],
     designFile: 'MH-01-trang-chu-va-danh-muc.html',
     status: 'done',
   },

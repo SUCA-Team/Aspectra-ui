@@ -13,7 +13,7 @@ export function ScreenPlaceholder({ code }: { code: ScreenCode }) {
       className="blk mt-4 flex flex-col gap-4 border border-dashed border-line-strong"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rk top">{s.code}</span>
+        <span className="tag new">{s.code}</span>
         <h1 className="h1">{s.title}</h1>
         <span className={`tag ${s.phase === 1 ? 'new' : 'out'}`}>Giai đoạn {s.phase}</span>
         <span className="tag low">Chưa hiện thực</span>

@@ -123,7 +123,7 @@ export default function AccountsPage() {
             onClick={() => update({ role: key })}
             className={`h-ctl cursor-pointer rounded-full border px-3.5 text-sm ${
               role === key
-                ? 'border-primary bg-primary font-bold text-white'
+                ? 'border-sun-strong bg-sun font-bold text-on-sun'
                 : 'border-line-strong bg-white font-semibold text-ink-2'
             }`}
           >

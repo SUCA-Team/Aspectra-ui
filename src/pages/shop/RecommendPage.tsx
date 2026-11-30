@@ -6,6 +6,7 @@ import { AddToCartButton } from '@/components/product/AddToCartButton'
 import { PhoneArt } from '@/components/product/PhoneArt'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { Pagination } from '@/components/ui/Pagination'
+import { RankStar } from '@/components/ui/RankStar'
 import { ASPECT_CODES, ASPECT_LABELS, isAspectCode, type AspectCode } from '@/constants/aspects'
 import { PRICE_RANGES, type PriceKey } from '@/constants/price-ranges'
 import { formatPercent, formatVnd } from '@/lib/format'
@@ -481,9 +482,9 @@ function RecommendationCard({
   return (
     <article className={`rc ${top ? 'top' : ''}`} aria-label={`Hạng ${rank}: ${product.name}`}>
       <div className="rc-art flex flex-col items-center gap-2">
-        <span className={`rk ${top ? 'top' : ''}`}>#{rank}</span>
+        <RankStar rank={rank} size={42} prefix="#" />
         <Link to={`/products/${product.id}`} aria-hidden="true" tabIndex={-1}>
-          <PhoneArt productId={product.id} name={product.name} className="h-18 w-auto md:h-24" />
+          <PhoneArt productId={product.id} name={product.name} className="h-16 w-auto md:h-28" />
         </Link>
       </div>
       <div className="rc-main">

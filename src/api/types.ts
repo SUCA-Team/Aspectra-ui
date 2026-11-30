@@ -82,6 +82,19 @@ export interface ProductSummary {
   stock: number
   /** Chưa có khía cạnh nào đạt 8 lượt nhắc — trạng thái sản phẩm mới ở QT-03b. */
   is_new: boolean
+  /**
+   * Khía cạnh được khen / bị chê nhiều nhất trong các khía cạnh đủ 8 lượt nhắc, không tính Đánh giá
+   * chung. Chưa có trong Bảng 5.51 (đề xuất BS-38) nên để tùy chọn: thiếu thì thẻ ẩn nhãn này.
+   */
+  top_praise?: AspectHighlight | null
+  top_complaint?: AspectHighlight | null
+}
+
+export interface AspectHighlight {
+  aspect: AspectCode
+  /** Tỉ lệ khen (hoặc chê) 0..1 trên n_total. */
+  ratio: number
+  n_total: number
 }
 
 export interface ProductDetail extends ProductSummary {

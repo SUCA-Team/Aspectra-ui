@@ -101,7 +101,7 @@ export default function CartPage() {
           </div>
           <button
             type="button"
-            className="btn btn-pri btn-lg mt-1.5 w-full"
+            className="btn btn-sun btn-lg mt-1.5 w-full"
             disabled={blocked}
             onClick={() => void navigate('/checkout')}
           >

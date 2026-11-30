@@ -68,7 +68,7 @@ function ShopHeader() {
         </Link>
         <Link
           to="/"
-          className="hidden h-ctl items-center gap-1.5 rounded-ctl bg-white/16 px-3 font-semibold whitespace-nowrap md:flex"
+          className="hidden h-ctl items-center gap-1.5 rounded-ctl bg-white/14 px-3 font-semibold whitespace-nowrap md:flex"
         >
           <MenuIcon size={18} />
           Danh mục
@@ -89,13 +89,19 @@ function ShopHeader() {
           />
           <button
             type="submit"
-            className="h-8 cursor-pointer rounded-md border-0 bg-ink px-3.5 font-semibold whitespace-nowrap text-white"
+            className="h-8 cursor-pointer rounded-md border-0 bg-sun px-3.5 font-semibold whitespace-nowrap text-on-sun hover:bg-sun-strong"
           >
             Tìm
           </button>
         </form>
         <span className="flex-1 md:hidden" />
-        <HeaderLink to="/recommend" icon={<RecommendIcon />} label="Gợi ý" sub="theo khía cạnh" />
+        <HeaderLink
+          to="/recommend"
+          icon={<RecommendIcon />}
+          label="Gợi ý"
+          sub="theo khía cạnh"
+          highlight
+        />
         {isShopper && (
           <HeaderLink
             to="/cart"
@@ -118,6 +124,8 @@ function HeaderLink(props: {
   sub?: string
   badge?: number
   ariaLabel?: string
+  /** Lối vào gợi ý nổi bật bằng nền vàng sao. */
+  highlight?: boolean
 }) {
   return (
     <NavLink
@@ -125,7 +133,11 @@ function HeaderLink(props: {
       aria-label={props.ariaLabel}
       className={({ isActive }) =>
         `relative flex h-ctl items-center gap-1.5 rounded-ctl px-2.5 leading-tight font-medium whitespace-nowrap ${
-          isActive ? 'bg-white/18 font-semibold' : ''
+          props.highlight
+            ? `bg-sun text-on-sun hover:bg-sun-strong ${isActive ? 'font-semibold' : ''}`
+            : isActive
+              ? 'bg-white/14 font-semibold'
+              : ''
         }`
       }
     >
@@ -232,8 +244,8 @@ function CategoryNav() {
   const linkClass = (active: boolean) =>
     `flex h-ctl shrink-0 items-center gap-1.5 px-2.5 font-medium whitespace-nowrap ${
       active
-        ? 'font-semibold text-primary-strong shadow-[inset_0_-2px_var(--color-primary)]'
-        : 'text-ink-2'
+        ? 'font-semibold text-ink shadow-[inset_0_-3px_var(--color-sun-strong)]'
+        : 'text-ink-2 hover:shadow-[inset_0_-3px_var(--color-sun)]'
     }`
 
   return (
@@ -278,16 +290,16 @@ function CategoryNav() {
 
 function ShopFooter() {
   const col = 'flex flex-col'
-  const link = 'py-1.5 text-sm text-ink-2'
+  const link = 'py-1.5 text-sm text-primary-tint hover:text-white'
   return (
-    <footer className="mt-6 border-t border-line bg-white">
+    <footer className="mt-6 border-t-4 border-sun bg-primary text-white">
       <div className="ctn grid grid-cols-2 gap-8 pt-8 pb-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="col-span-2 md:col-span-1">
           <Link to="/" className="flex items-center gap-2 text-lg font-bold">
-            <LogoMark inverted={false} />
+            <LogoMark />
             Aspectra
           </Link>
-          <p className="mt-2.5 max-w-80 text-sm text-pretty text-muted">
+          <p className="mt-2.5 max-w-80 text-sm text-pretty text-primary-tint">
             Tán sắc ngôi sao. Mỗi số liệu khen, chê theo khía cạnh đều dẫn về đánh giá thật của
             người mua.
           </p>
@@ -335,7 +347,7 @@ function ShopFooter() {
         </div>
       </div>
       <div className="ctn">
-        <div className="flex flex-wrap justify-between gap-3 border-t border-line py-3.5 text-xs text-muted">
+        <div className="flex flex-wrap justify-between gap-3 border-t border-white/20 py-3.5 text-xs text-primary-tint">
           <span>
             © 2026 Aspectra.{' '}
             <Link to="/terms#thanh-toan" data-testid="payment-notice">

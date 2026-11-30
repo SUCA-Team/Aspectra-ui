@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useBrands, useProducts, type ProductListParams, type ProductSort } from '@/api'
+import { BudgetPicks } from '@/components/home/BudgetPicks'
+import { HomeBanner } from '@/components/home/HomeBanner'
+import { RankingBoard } from '@/components/home/RankingBoard'
 import { SearchEmptyIcon } from '@/components/icons'
 import { Commitments } from '@/components/product/Commitments'
 import { ProductCard, ProductCardSkeleton } from '@/components/product/ProductCard'
@@ -13,7 +16,8 @@ import { rangeText } from '@/lib/pagination'
  * MH-01 · Trang chủ và danh mục — UC01 (Bảng 5.52).
  * Ô tìm kiếm (trên thanh đầu trang), lọc theo hãng và khoảng giá, sắp xếp, lưới 5 cột, phân trang
  * 20 sản phẩm mỗi trang. Bộ lọc giữ trên URL (q, brand_id, price, sort, page) để chia sẻ hoặc
- * quay lại được.
+ * quay lại được. Banner, bảng xếp hạng và gợi ý theo túi tiền chỉ hiện khi chưa tìm hay lọc gì, để
+ * kết quả luôn nằm ngay đầu trang.
  */
 
 const PAGE_SIZE = 20
@@ -82,6 +86,7 @@ export default function HomePage() {
   if (range)
     active.push({ key: 'price', label: range.label, drop: () => update({ price: undefined }) })
   const clearAll = () => update({ q: undefined, brand_id: undefined, price: undefined })
+  const isStorefront = !q && !brandId && !price && page === 1
 
   const total = products.data?.total ?? 0
   const goToPage = (n: number) => {
@@ -91,7 +96,16 @@ export default function HomePage() {
 
   return (
     <div data-screen="MH-01" className="flex flex-col">
-      {!q && <HomeBanner />}
+      {isStorefront && (
+        <div className="flex flex-col gap-4">
+          <HomeBanner />
+          <section aria-label="Cam kết của cửa hàng" className="blk">
+            <Commitments />
+          </section>
+          <RankingBoard />
+          <BudgetPicks />
+        </div>
+      )}
 
       <nav
         className="flex items-center gap-1.5 py-3 text-[13px] text-muted"
@@ -106,7 +120,7 @@ export default function HomePage() {
 
       <section className="blk flex flex-col gap-3.5" aria-labelledby="h-catalog">
         <div className="flex flex-wrap items-baseline gap-2.5">
-          <h1 id="h-catalog" className="h1">
+          <h1 id="h-catalog" className="title-page">
             {q ? `Kết quả cho “${q}”` : 'Điện thoại'}
           </h1>
           {products.data && <span className="text-muted">{total} sản phẩm</span>}
@@ -165,23 +179,15 @@ export default function HomePage() {
 
         <hr className="m-0 h-px border-0 bg-line" />
 
-        <div
-          className="flex flex-wrap items-center gap-x-5 gap-y-1"
-          role="group"
-          aria-label="Sắp xếp"
-        >
-          <span className="text-[13px] text-muted">Sắp xếp theo</span>
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Sắp xếp">
+          <span className="w-full text-[13px] text-muted sm:w-18">Sắp xếp</span>
           {SORTS.map(([key, label]) => (
             <button
               key={key}
               type="button"
               aria-pressed={sort === key}
               onClick={() => update({ sort: key === 'rating' ? undefined : key })}
-              className={`h-ctl cursor-pointer border-0 bg-transparent md:h-auto md:py-1.5 ${
-                sort === key
-                  ? 'font-semibold text-primary-strong shadow-[inset_0_-2px_var(--color-primary)]'
-                  : 'font-medium text-ink-2'
-              }`}
+              className={`chip ${sort === key ? 'on' : ''}`}
             >
               {label}
             </button>
@@ -226,9 +232,11 @@ export default function HomePage() {
         )}
       </section>
 
-      <section className="blk mt-3">
-        <Commitments />
-      </section>
+      {!isStorefront && (
+        <section className="blk mt-3">
+          <Commitments />
+        </section>
+      )}
     </div>
   )
 }
@@ -292,90 +300,6 @@ function EmptyResult(props: {
           )}
         </div>
       )}
-    </div>
-  )
-}
-
-/** Banner trang chủ theo board MH-01. Hai thẻ "Máy A/B" là hình minh họa ý tưởng, không phải số liệu. */
-function HomeBanner() {
-  return (
-    <section aria-label="Giới thiệu" className="mt-4 grid gap-3 md:grid-cols-[2fr_1fr]">
-      <div className="relative flex min-h-[264px] items-center gap-6 overflow-hidden rounded-blk bg-[linear-gradient(115deg,var(--color-primary-strong)_0%,var(--color-primary)_55%,var(--color-pos)_130%)] px-6 py-8 text-white md:px-8">
-        <div className="min-w-0 flex-1">
-          <p className="m-0 mb-2 text-xs font-semibold tracking-[0.08em] uppercase opacity-85">
-            Tán sắc ngôi sao
-          </p>
-          <h2 className="title-hero">Cùng 4 sao, khác hẳn nhau ở điều bạn quan tâm</h2>
-          <p className="mt-2.5 mb-4.5 max-w-[360px] opacity-90">
-            Aspectra tách đánh giá thật theo 10 khía cạnh như pin, camera, hiệu năng để bạn chọn
-            đúng máy.
-          </p>
-          <Link to="/recommend" className="btn bg-white text-primary">
-            Chọn máy theo khía cạnh →
-          </Link>
-        </div>
-        <div className="hidden flex-col gap-2.5 lg:flex" aria-hidden="true">
-          <BannerCompare
-            name="Máy A"
-            rows={[
-              ['Màn hình', 82],
-              ['Hiệu năng', 76],
-              ['Pin', 31],
-            ]}
-          />
-          <BannerCompare
-            name="Máy B"
-            rows={[
-              ['Pin', 85],
-              ['Camera', 34],
-              ['Dịch vụ', 40],
-            ]}
-          />
-        </div>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-1 md:grid-rows-2">
-        <Link
-          to="/analyze"
-          className="flex flex-col justify-center gap-1 rounded-blk bg-pos-bg px-5 py-4.5"
-        >
-          <span className="tag self-start bg-pos text-white">Miễn phí</span>
-          <b className="text-base">Phân tích tức thời</b>
-          <span className="text-[13px] text-muted">
-            Dán một đánh giá bất kỳ, xem ngay khen chê theo khía cạnh.
-          </span>
-        </Link>
-        <div className="flex flex-col justify-center gap-1 rounded-blk bg-warn-bg px-5 py-4.5">
-          <span className="tag self-start bg-warn text-white">COD</span>
-          <b className="text-base">Thanh toán khi nhận hàng</b>
-          <span className="text-[13px] text-muted">
-            Giao toàn quốc, kiểm tra máy trước khi trả tiền.
-          </span>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function BannerCompare({ name, rows }: { name: string; rows: [string, number][] }) {
-  return (
-    <div className="flex w-[230px] flex-col gap-2 rounded-[10px] bg-white px-3.5 py-3 text-ink shadow-[0_8px_24px_rgb(16_24_40/0.18)]">
-      <div className="flex justify-between font-bold">
-        <span>{name}</span>
-        <span className="whitespace-nowrap">
-          <span className="stars">★</span> 4,0
-        </span>
-      </div>
-      {rows.map(([label, pct]) => (
-        <div key={label} className="grid grid-cols-[72px_1fr_64px] items-center gap-2 text-xs">
-          <span>{label}</span>
-          <span className="sent h-2">
-            <span className="bg-pos" style={{ width: `${pct}%` }} />
-          </span>
-          <span className="text-right whitespace-nowrap">
-            <b>{pct}%</b> khen
-          </span>
-        </div>
-      ))}
     </div>
   )
 }

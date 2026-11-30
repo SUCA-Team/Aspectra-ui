@@ -126,7 +126,7 @@ export default function OrdersPage() {
                 onClick={() => update({ status: key })}
                 className={`h-ctl cursor-pointer rounded-full border px-4 text-sm ${
                   on
-                    ? 'border-primary bg-primary font-bold text-white'
+                    ? 'border-sun-strong bg-sun font-bold text-on-sun'
                     : 'border-line-strong bg-white font-semibold text-ink-2'
                 }`}
               >
@@ -225,7 +225,7 @@ export default function OrdersPage() {
 
 function StatCard(props: { label: string; value?: number; note: string; tone?: string }) {
   return (
-    <div className="rounded-blk bg-white px-5 py-4 shadow-[0_1px_2px_rgb(11_42_111/0.06)]">
+    <div className="rounded-blk bg-white px-5 py-4 shadow-[0_1px_2px_rgb(27_53_101/0.06)]">
       <div className="mb-1.5 text-sm text-muted">{props.label}</div>
       <div className={`text-[28px] leading-tight font-bold ${props.tone ?? 'text-ink'}`}>
         {props.value ?? '–'}

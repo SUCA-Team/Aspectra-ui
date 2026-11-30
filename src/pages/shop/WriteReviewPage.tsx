@@ -174,7 +174,7 @@ function WriteStep({
                 aria-pressed={star === n}
                 onClick={() => setStar(n)}
                 className={`flex size-11 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-[34px] leading-none ${
-                  n <= star ? 'text-star' : 'text-line-strong'
+                  n <= star ? 'text-star' : 'text-disabled'
                 }`}
               >
                 ★
@@ -242,7 +242,7 @@ function WriteStep({
           bạn.
         </p>
       </form>
-      <aside className="flex min-w-0 flex-[1_1_360px] flex-col gap-3.5 rounded-blk bg-primary-soft p-7">
+      <aside className="flex min-w-0 flex-[1_1_360px] flex-col gap-3.5 rounded-blk bg-sun-soft p-7">
         <h2 className="h3">Đánh giá thế nào cho hữu ích?</h2>
         <ul className="m-0 flex list-disc flex-col gap-2 pl-5 text-ink">
           <li>Nói rõ điều bạn thích và chưa thích, ví dụ pin, camera, độ mượt.</li>
@@ -348,13 +348,13 @@ function ConfirmAspects({
       aria-live="polite"
       className="flex min-w-0 flex-[1.2_1_460px] flex-col gap-4"
     >
-      <div className="rounded-blk bg-primary px-6 py-5 text-white">
-        <h2 id="h-confirm" className="h3 text-white">
+      <div className="rounded-blk bg-sun px-6 py-5 text-on-sun">
+        <h2 id="h-confirm" className="h3 text-ink">
           {none && keys.length === 0
             ? 'Chưa nhận ra khía cạnh cụ thể'
             : 'Aspectra hiểu đánh giá của bạn như sau'}
         </h2>
-        <p className="mt-1 mb-0 text-sm text-primary-tint">
+        <p className="mt-1 mb-0 text-sm">
           {none && keys.length === 0
             ? 'Đánh giá và số sao của bạn vẫn được ghi nhận. Nếu muốn, hãy chọn khía cạnh bạn đã nhắc tới.'
             : 'Kiểm tra lại và sửa nếu chưa đúng.'}

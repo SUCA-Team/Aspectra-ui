@@ -21,7 +21,7 @@ function base({ size = 20, ...rest }: IconProps): SVGProps<SVGSVGElement> {
 /** Logo Aspectra: kính lúp + cột biểu đồ. `inverted` dùng trên nền xanh. */
 export function LogoMark({ size = 30, inverted = true }: { size?: number; inverted?: boolean }) {
   const stroke = inverted ? '#FFFFFF' : 'var(--color-primary)'
-  const bars = inverted ? '#BFDBFE' : 'var(--color-pos)'
+  const bars = inverted ? 'var(--color-sun)' : 'var(--color-pos)'
   return (
     <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
       <circle cx="12" cy="12" r="8.5" stroke={stroke} strokeWidth="2.5" />
@@ -131,6 +131,35 @@ export function TruckIcon(props: IconProps) {
       <path d="M2 6h11v10H2zM13 10h4l4 4v2h-8z" />
       <circle cx="6" cy="18" r="1.8" />
       <circle cx="17" cy="18" r="1.8" />
+    </svg>
+  )
+}
+
+// ───────── Khía cạnh (MH-01) ─────────
+
+export function BatteryIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="2" y="7" width="17" height="10" rx="2" />
+      <path d="M22 10v4M6 10v4M10 10v4" />
+    </svg>
+  )
+}
+
+export function CameraIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M3 8h4l2-3h6l2 3h4v11H3z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </svg>
+  )
+}
+
+export function ChipIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="6" y="6" width="12" height="12" rx="2" />
+      <path d="M10 2v4M14 2v4M10 18v4M14 18v4M2 10h4M2 14h4M18 10h4M18 14h4" />
     </svg>
   )
 }

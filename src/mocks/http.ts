@@ -1,6 +1,12 @@
 /** Tiện ích dùng chung cho các handler mock: đường dẫn, lỗi chuẩn, phân trang, xác thực vai trò. */
 import { HttpResponse } from 'msw'
-import type { ApiErrorBody, AspectStat, ProductDetail, ProductSummary } from '@/api/types'
+import type {
+  ApiErrorBody,
+  AspectHighlight,
+  AspectStat,
+  ProductDetail,
+  ProductSummary,
+} from '@/api/types'
 import { env } from '@/config/env'
 import type { UserRole } from '@/constants/roles'
 import { aspectStatsFor, smoothed } from './data/catalog'
@@ -107,6 +113,16 @@ export function isNewProduct(p: ProductDetail): boolean {
   return !publishedStats(p).some((s) => s.n_total >= 8)
 }
 
+/** Khía cạnh có tỉ lệ khen (hoặc chê) cao nhất, đủ dữ liệu, không tính Đánh giá chung (BS-38). */
+function topAspect(p: ProductDetail, count: 'n_pos' | 'n_neg'): AspectHighlight | null {
+  const best = publishedStats(p)
+    .filter((s) => s.enough_data && s.aspect !== 'GENERAL' && s[count] > 0)
+    .sort((a, b) => b[count] / b.n_total - a[count] / a.n_total || b.n_total - a.n_total)[0]
+  return best
+    ? { aspect: best.aspect, ratio: best[count] / best.n_total, n_total: best.n_total }
+    : null
+}
+
 /** Bản rút gọn sản phẩm cho danh sách, giỏ hàng, gợi ý (Bảng 5.51, GET /products). */
 export function toSummary(p: (typeof db.products)[number]): ProductSummary {
   return {
@@ -119,6 +135,8 @@ export function toSummary(p: (typeof db.products)[number]): ProductSummary {
     review_count: p.review_count,
     stock: p.stock,
     is_new: isNewProduct(p),
+    top_praise: topAspect(p, 'n_pos'),
+    top_complaint: topAspect(p, 'n_neg'),
   }
 }
 

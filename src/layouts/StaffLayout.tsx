@@ -51,7 +51,7 @@ export function StaffLayout({ area }: { area: StaffAreaId }) {
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <span className="font-bold">{user?.full_name}</span>
             {user && (
-              <span className="rounded-md bg-primary-tint px-2.5 py-0.75 text-xs font-bold tracking-[0.06em] text-primary-strong uppercase">
+              <span className="rounded-md bg-sun px-2.5 py-0.75 text-xs font-bold tracking-[0.06em] text-on-sun uppercase">
                 {ROLE_LABELS[user.role]}
               </span>
             )}

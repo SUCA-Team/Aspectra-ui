@@ -457,7 +457,7 @@ function StockPanel({ product }: { product: AdminProduct }) {
             role="radio"
             aria-checked={kind === k}
             onClick={() => pick(k)}
-            className={`chip ${kind === k ? 'border-primary bg-primary text-white' : ''}`}
+            className={`chip ${kind === k ? 'border-sun-strong bg-sun text-on-sun' : ''}`}
           >
             {KIND_LABELS[k]}
           </button>

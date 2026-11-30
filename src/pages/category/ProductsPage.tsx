@@ -96,7 +96,7 @@ export default function ProductsPage() {
                 onClick={() => update({ tab: key === 'all' ? undefined : key })}
                 className={`h-ctl cursor-pointer rounded-full border px-4 text-sm ${
                   on
-                    ? 'border-primary bg-primary font-bold text-white'
+                    ? 'border-sun-strong bg-sun font-bold text-on-sun'
                     : 'border-line-strong bg-white font-semibold text-ink-2'
                 }`}
               >

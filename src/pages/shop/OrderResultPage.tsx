@@ -95,7 +95,7 @@ function Result({ order }: { order: OrderDetail }) {
           </>
         ) : waiting ? (
           <>
-            <Link to={`/payment/${order.payment_id}`} className="btn btn-pri btn-lg">
+            <Link to={`/payment/${order.payment_id}`} className="btn btn-sun btn-lg">
               Thanh toán ngay
             </Link>
             <Link to={`/account/orders/${order.id}`} className="btn btn-out btn-lg">

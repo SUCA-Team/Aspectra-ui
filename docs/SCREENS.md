@@ -12,7 +12,7 @@ Xem từng màn thiết kế: `npm run design:extract` rồi mở `docs/design/s
 
 | Mã | Màn hình | Route | GĐ | Use case (yêu cầu) | Endpoint | Trạng thái cần làm |
 |---|---|---|---|---|---|---|
-| MH-01 | Trang chủ và danh mục | `/` | 1 | UC01 (C1) | `GET /products`<br>`GET /brands` | Không có kết quả: gợi ý bỏ bớt bộ lọc |
+| MH-01 | Trang chủ và danh mục | `/` | 1 | UC01 (C1) | `GET /products`<br>`GET /brands`<br>`GET /recommendations` | Không có kết quả: gợi ý bỏ bớt bộ lọc |
 | MH-02 | Chi tiết sản phẩm | `/products/:productId` | 1 | UC02, UC03, UC24 (C2, C3, C8) | `GET /products/{id}`<br>`GET /products/{id}/aspects`<br>`GET /products/{id}/reviews`<br>`POST /cart/items` | Khía cạnh chưa đủ dữ liệu · Sản phẩm mới chưa có đánh giá · Hết hàng |
 | MH-03 | Gợi ý theo khía cạnh | `/recommend` | 1 | UC04 (C4) | `GET /aspects`<br>`GET /recommendations` | Chưa chọn khía cạnh · Sản phẩm chưa đủ dữ liệu · Khoảng giá không có sản phẩm |
 | MH-04 | Phân tích tức thời | `/analyze` | 1 | UC06 (A2) | `POST /analyze` | Văn bản không hợp lệ · Vượt giới hạn số lượt · Kết quả chưa chắc chắn · Không có khía cạnh · Văn bản bị cắt |

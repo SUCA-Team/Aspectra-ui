@@ -71,13 +71,10 @@ export default function AnalyzePage() {
     )
 
   return (
-    <div data-screen="MH-04" className="flex flex-col gap-10 pt-4 pb-10">
-      <section className="flex flex-col items-center gap-3.5 text-center">
-        <p className="m-0 text-sm font-bold tracking-[0.14em] text-primary uppercase">
-          Công cụ miễn phí
-        </p>
-        <h1 className="title-hero">Phân tích tức thời</h1>
-        <p className="m-0 max-w-[720px] text-[15px] text-ink-2">
+    <div data-screen="MH-04" className="flex flex-col gap-6 pt-4 pb-10">
+      <section className="flex flex-col items-center gap-2.5 rounded-blk bg-sun px-5 py-8 text-center text-on-sun">
+        <h1 className="title-hero text-ink">Phân tích tức thời</h1>
+        <p className="m-0 max-w-[720px] text-[15px]">
           Dán một đánh giá bất kỳ về điện thoại. Mô hình cho biết đánh giá nhắc tới khía cạnh nào,
           khen hay chê, và chắc chắn đến đâu.
         </p>
@@ -138,7 +135,7 @@ export default function AnalyzePage() {
           )}
           <button
             type="submit"
-            className="btn btn-lg w-full bg-ink text-white"
+            className="btn btn-pri btn-lg w-full"
             disabled={limited || analyze.isPending}
           >
             {limited
@@ -153,7 +150,7 @@ export default function AnalyzePage() {
               <button
                 key={label}
                 type="button"
-                className="chip border-primary-tint bg-page"
+                className="chip"
                 onClick={() => {
                   setText(sample)
                   setTouched(false)
@@ -175,7 +172,7 @@ export default function AnalyzePage() {
               {describeError(analyze.error).message}
             </p>
           ) : !result ? (
-            <div className="rounded-blk border border-dashed border-primary-tint px-8 py-10 text-center text-ink-2">
+            <div className="rounded-blk border border-dashed border-line-strong px-8 py-10 text-center text-ink-2">
               {analyze.isPending ? 'Đang phân tích…' : 'Kết quả phân tích sẽ hiện ở đây.'}
             </div>
           ) : (
@@ -193,7 +190,7 @@ function Result({ result }: { result: AnalyzeResponse }) {
 
   if (result.aspects.length === 0) {
     return (
-      <div className="flex flex-col gap-2.5 rounded-blk border border-dashed border-primary-tint bg-white p-8">
+      <div className="flex flex-col gap-2.5 rounded-blk border border-dashed border-line-strong bg-white p-8">
         <h2 className="h2">Không tìm thấy khía cạnh nào</h2>
         <p className="m-0 text-ink-2">
           Hãy thử mô tả cụ thể hơn về pin, camera, màn hình, hiệu năng…
@@ -207,9 +204,9 @@ function Result({ result }: { result: AnalyzeResponse }) {
 
   return (
     <>
-      <div className="rounded-blk bg-primary px-7 py-6 text-white">
-        <h2 className="h2 text-white">Nhận ra {result.aspects.length} khía cạnh</h2>
-        <p className="m-0 text-sm text-primary-tint">trong đánh giá bạn vừa nhập</p>
+      <div className="rounded-blk bg-sun px-7 py-5 text-on-sun">
+        <h2 className="h2 text-ink">Nhận ra {result.aspects.length} khía cạnh</h2>
+        <p className="m-0 text-sm">trong đánh giá bạn vừa nhập</p>
       </div>
       <ul className="m-0 flex list-none flex-col gap-3 p-0">
         {result.aspects.map((a) => {

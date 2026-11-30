@@ -240,7 +240,7 @@ function Kpis({ data }: { data: DashboardResponse }) {
       {cards.map(([label, value, note, tone]) => (
         <div
           key={label}
-          className="rounded-blk bg-white px-5 py-4 shadow-[0_1px_2px_rgb(11_42_111/0.06)]"
+          className="rounded-blk bg-white px-5 py-4 shadow-[0_1px_2px_rgb(27_53_101/0.06)]"
         >
           <div className="mb-1 text-sm text-muted">{label}</div>
           <div className={`text-[26px] leading-tight font-bold ${tone ?? 'text-ink'}`}>{value}</div>
@@ -265,7 +265,7 @@ function CellDetail({ data, selected }: { data: DashboardResponse; selected: Sel
     <section
       aria-labelledby="h-detail"
       aria-live="polite"
-      className="flex flex-wrap gap-x-8 gap-y-4.5 rounded-blk border-2 border-primary bg-white px-6 py-5.5"
+      className="flex flex-wrap gap-x-8 gap-y-4.5 rounded-blk border-2 border-sun-strong bg-white px-6 py-5.5"
     >
       <div className="flex flex-[1_1_280px] flex-col gap-1.5">
         <h2 id="h-detail" className="h2">

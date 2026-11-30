@@ -32,6 +32,7 @@ import {
 import { LOW_STOCK_MAX } from '@/constants/orders'
 import { isStaffRole } from '@/constants/roles'
 import { formatPercent, formatStar, formatVnd } from '@/lib/format'
+import { starPoints } from '@/lib/star'
 import { NotFoundPage } from '@/pages/StatusPages'
 import { isSessionValid, useAuthStore } from '@/stores/auth-store'
 
@@ -157,17 +158,26 @@ function ProductView({ product }: { product: ProductDetail }) {
   )
 }
 
+const STAR = starPoints(200, 210, 200, 0.5)
+
 function Gallery({ product }: { product: ProductDetail }) {
   const images = product.images.length ? product.images : [null]
   const [current, setCurrent] = useState(0)
   return (
     <>
-      <div className="flex h-[300px] items-center justify-center rounded-blk bg-page md:h-[440px]">
+      <div className="relative flex h-[300px] items-center justify-center overflow-hidden rounded-blk bg-sun-soft md:h-[440px]">
+        <svg
+          viewBox="0 0 400 400"
+          aria-hidden="true"
+          className="absolute h-[125%] text-sun opacity-60"
+        >
+          <polygon points={STAR} fill="currentColor" />
+        </svg>
         <PhoneArt
           productId={product.id}
           name={product.name}
           imageUrl={images[current]}
-          className="h-[240px] w-auto md:h-[340px]"
+          className="relative h-[240px] w-auto md:h-[340px]"
         />
       </div>
       {images.length > 1 && (
@@ -303,7 +313,7 @@ function BuyBox({ product }: { product: ProductDetail }) {
           <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
-              className="btn btn-pri btn-lg h-14 flex-col gap-0 leading-tight"
+              className="btn btn-sun btn-lg h-14 flex-col gap-0 leading-tight"
               disabled={addToCart.isPending}
               onClick={() => submit(true)}
             >
@@ -353,7 +363,7 @@ function BuyerSummary({ stats, reviewCount }: { stats: AspectStat[]; reviewCount
   return (
     <section
       aria-labelledby="h-sum"
-      className="flex flex-col gap-2.5 rounded-blk border border-line px-4 py-3.5"
+      className="flex flex-col gap-2.5 rounded-blk border border-sun-strong bg-sun-soft px-4 py-3.5"
     >
       <div className="flex items-center justify-between">
         <h2 id="h-sum" className="h3">

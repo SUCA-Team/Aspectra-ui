@@ -1,7 +1,9 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens theo báo cáo Bảng D.1 "Thông số ngôn ngữ thiết kế" và mục 5.3.8 (nguồn chuẩn).
+ * Design tokens của theme "Sao vàng" (nhóm chọn 30/11 theo góp ý của giảng viên): xanh lam dịu và
+ * vàng sao. Phông, bo góc, cỡ nút, khung 1.200px, giá đỏ và ba màu khen/chê/trung tính vẫn theo
+ * báo cáo Bảng D.1; các màu đã đổi so với D.1 liệt kê ở docs/DESIGN-SYNC.md (mục A) và BS-38.
  * Giá trị D.1 không quy định (bo góc thẻ, cỡ tiêu đề phụ…) lấy theo board thiết kế
  * (docs/design/aspectra-ui-board.html). Chỗ board còn lệch D.1 ghi ở docs/DESIGN-SYNC.md.
  * Dùng trong JSX qua tiện ích Tailwind, ví dụ: bg-primary, text-ink, border-line, h-ctl.
@@ -11,24 +13,31 @@
   /* D.1: Be Vietnam Pro 400–700, thiết kế riêng cho tiếng Việt; chữ số thẳng hàng. */
   --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* Thương hiệu: xanh dương cho thanh đầu trang, nút chính, thanh lọc, liên kết. */
-  --color-primary: #1d4ed8;
-  --color-primary-strong: #1e3a8a;
-  --color-primary-soft: #eaf0fb;
-  --color-primary-tint: #dbeafe;
+  /* Thương hiệu: xanh lam dịu cho thanh đầu trang, nút, liên kết. */
+  --color-primary: #2b569b;
+  --color-primary-strong: #1f4380;
+  --color-primary-soft: #ebf1fa;
+  --color-primary-tint: #d8e5f7;
+
+  /* Vàng sao: banner, nhãn khen trên thẻ, mục đang chọn, nút mua. Chữ trên nền vàng luôn dùng
+     on-sun (tương phản trên 9:1); không dùng vàng làm màu chữ trên nền sáng. */
+  --color-sun: #ffdb78;
+  --color-sun-strong: #eebd45;
+  --color-sun-soft: #fff5d8;
+  --color-on-sun: #3d2f08;
 
   /* Chữ: xanh đậm cho tiêu đề và nội dung; hai màu chữ phụ. */
-  --color-ink: #0b2a6f;
-  --color-ink-2: #3d4b6b;
-  --color-muted: #5b6785;
-  --color-disabled: #8090b0;
+  --color-ink: #1b3565;
+  --color-ink-2: #45526d;
+  --color-muted: #5c6882;
+  --color-disabled: #8592ad;
 
   /* Nền và bề mặt */
-  --color-page: #f5f8ff;
-  --color-page-staff: #f3f6fc;
+  --color-page: #f7f9fc;
+  --color-page-staff: #f7f9fc;
   --color-surface: #ffffff;
-  --color-line: #dce6fa;
-  --color-line-strong: #c9d6f0;
+  --color-line: #e1e8f2;
+  --color-line-strong: #cad5e6;
 
   /* D.1: giá màu đỏ #D92D20 trên thẻ sản phẩm, trang chi tiết, giỏ hàng và đơn hàng. */
   --color-price: #d92d20;
@@ -59,14 +68,14 @@
   --color-unsure: #b45309;
   --color-unsure-bg: #fffbeb;
 
-  /* Khu quản trị (D.1): thanh điều hướng #0F1E3D, mục đang chọn #1A2E57 với vạch #60A5FA. */
-  --color-side: #0f1e3d;
-  --color-side-active: #1a2e57;
-  --color-side-line: #22345e;
-  --color-side-accent: #60a5fa;
-  --color-side-accent-soft: #93c5fd;
-  --color-side-fg: #e2e8f0;
-  --color-side-fg-muted: #cbd5e1;
+  /* Khu quản trị: cùng họ xanh của cửa hàng, mục đang chọn có vạch vàng. */
+  --color-side: #264b88;
+  --color-side-active: #34609f;
+  --color-side-line: #3c6299;
+  --color-side-accent: #ffdb78;
+  --color-side-accent-soft: #ffe6a1;
+  --color-side-fg: #eef3fb;
+  --color-side-fg-muted: #dbe5f3;
 
   /* Bo góc (D.1): nút và ô nhập 8px; nhãn và thanh lọc bo tròn hoàn toàn (rounded-full).
      Thẻ sản phẩm 8px, khối nội dung 12px theo board. */
@@ -74,8 +83,9 @@
   --radius-card: 8px;
   --radius-blk: 12px;
 
-  /* Cỡ chữ (D.1): nội dung 14px; tiêu đề trang 20–26px. */
+  /* Cỡ chữ (D.1): nội dung 14px; tiêu đề trang 20–26px. Riêng banner trang chủ tới 40px. */
   --text-body: 14px;
+  --text-banner: 40px;
   --text-title: 22px;
   --text-hero: 26px;
 
@@ -223,6 +233,20 @@
     background: var(--color-primary);
     color: #fff;
   }
+  .btn-pri:hover {
+    background: var(--color-primary-strong);
+  }
+  /* Nút mua và đặt hàng: vàng sao. */
+  .btn-sun {
+    background: var(--color-sun);
+    color: var(--color-on-sun);
+  }
+  .btn-sun:hover {
+    background: var(--color-sun-strong);
+  }
+  .btn-out:hover {
+    background: var(--color-primary-soft);
+  }
   .btn-out {
     background: var(--color-surface);
     border-color: var(--color-primary);
@@ -268,18 +292,21 @@
     cursor: pointer;
     white-space: nowrap;
   }
+  .chip:hover {
+    border-color: var(--color-sun-strong);
+  }
   .chip.on {
-    border-color: var(--color-primary);
-    background: var(--color-primary-soft);
-    color: var(--color-primary-strong);
+    border-color: var(--color-sun-strong);
+    background: var(--color-sun);
+    color: var(--color-on-sun);
     font-weight: 600;
   }
   /* Chip "đang lọc" có nút bỏ. */
   .chip.x {
     height: 28px;
-    background: var(--color-primary-soft);
-    border-color: var(--color-primary-soft);
-    color: var(--color-primary-strong);
+    background: var(--color-sun-soft);
+    border-color: var(--color-sun-strong);
+    color: var(--color-on-sun);
     font-weight: 600;
   }
   @media (max-width: 767.98px) {
@@ -299,6 +326,41 @@
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-card);
+    transition: border-color 0.15s;
+  }
+  .card:hover {
+    border-color: var(--color-primary);
+  }
+  /* Nhãn góc thẻ: khía cạnh được khen nhất, kèm số lượt nhắc. */
+  .corner {
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    z-index: 1;
+    max-width: calc(100% - 8px);
+    padding: 3px 10px;
+    border-radius: var(--radius-card) 0 var(--radius-card) 0;
+    background: var(--color-sun);
+    color: var(--color-on-sun);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .corner b {
+    font-size: 14px;
+  }
+  .corner small {
+    font-size: 11px;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  .corner.new {
+    background: var(--color-primary);
+    color: #fff;
+  }
+  .corner.out {
+    background: var(--color-line);
+    color: var(--color-ink-2);
   }
 
   /* Nhãn nhỏ: Tạm hết hàng / Mới về / Sắp hết — bo tròn hoàn toàn (D.1). */
@@ -316,8 +378,8 @@
     color: var(--color-ink-2);
   }
   .tag.new {
-    background: var(--color-primary-soft);
-    color: var(--color-primary-strong);
+    background: var(--color-sun);
+    color: var(--color-on-sun);
   }
   .tag.low {
     background: var(--color-warn-bg);
@@ -508,9 +570,9 @@
     color: var(--color-primary-strong);
   }
   .steps .cur .n {
-    background: var(--color-primary);
-    border-color: var(--color-primary);
-    color: #fff;
+    background: var(--color-sun);
+    border-color: var(--color-sun-strong);
+    color: var(--color-on-sun);
   }
   .steps .ln {
     width: 40px;
@@ -533,25 +595,33 @@
     border-radius: var(--radius-blk);
   }
   .rc.top {
-    border: 1.5px solid var(--color-primary);
-    box-shadow: 0 4px 16px rgb(29 78 216 / 0.12);
+    border: 2px solid var(--color-sun-strong);
+    background: linear-gradient(var(--color-sun-soft), var(--color-surface) 72px);
   }
-  .rk {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 40px;
-    height: 28px;
-    padding: 0 8px;
-    border-radius: 999px;
-    background: var(--color-primary-soft);
-    color: var(--color-primary-strong);
+
+  /* Ngôi sao hạng: ba hạng đầu vàng, hạng sau xám nhạt. */
+  .rank {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
     font-weight: 700;
-    font-size: 13px;
+    color: var(--color-ink);
+    line-height: 1;
   }
-  .rk.top {
-    background: var(--color-primary);
-    color: #fff;
+  .rank svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: var(--color-line);
+  }
+  .rank.top svg {
+    fill: var(--color-sun);
+  }
+  .rank > span {
+    position: relative;
+    padding-top: 2px;
   }
 
   .rc-main {
@@ -630,6 +700,6 @@
     overflow-x: auto;
     background: var(--color-surface);
     border-radius: var(--radius-blk);
-    box-shadow: 0 1px 2px rgb(11 42 111 / 0.06);
+    box-shadow: 0 1px 2px rgb(27 53 101 / 0.06);
   }
 }

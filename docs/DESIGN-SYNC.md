@@ -4,6 +4,8 @@ So sánh board thiết kế `docs/design/aspectra-ui-board.html` (bản chỉnh 
 
 **Nguyên tắc đã chốt (24/11): báo cáo là nguồn chuẩn.** Báo cáo và board lệch nhau thì code làm theo báo cáo, còn board là bên phải sửa. Các mục dưới đây là chỗ board cần sửa trước khi chụp ảnh cho Phụ lục D.
 
+**Ngoại lệ từ 30/11: theme "Sao vàng".** Giảng viên góp ý giao diện nhạt, nhóm chọn bộ màu xanh lam dịu và vàng sao. Code đi trước báo cáo ở phần màu và trang chủ; báo cáo cần sửa theo BS-38, BS-39.
+
 Chỗ báo cáo còn thiếu (API, mã lỗi, màn hình) nằm ở file riêng [`docs/report/can-bo-sung-bao-cao.md`](report/can-bo-sung-bao-cao.md).
 
 ## Phần đã khớp
@@ -34,6 +36,21 @@ Bản 22:30 sửa mục 5.3.8 và Bảng D.1 theo board, nên phần lớn ngôn
 | Màu trung tính | `#CBD5E1` | MH-02 dùng `#CBD5E1`, MH-04 dùng `#94A3B8` | `#CBD5E1` |
 
 Mọi giá trị nằm ở `src/styles/index.css`. Nếu nhóm đổi Bảng D.1 thì chỉ cần sửa token ở đó.
+
+### Màu của theme Sao vàng so với Bảng D.1
+
+| Thông số | Bảng D.1 | Theme Sao vàng (code) |
+|---|---|---|
+| Màu chủ đạo | `#1D4ED8` | `#2B569B`, đậm hơn khi rê chuột `#1F4380` |
+| Màu nhấn | Chưa có | Vàng sao `#FFDB78`, viền `#EEBD45`, nền nhạt `#FFF5D8`, chữ trên vàng `#3D2F08` |
+| Màu chữ chính, chữ phụ | `#0B2A6F`; `#3D4B6B`, `#5B6785` | `#1B3565`; `#45526D`, `#5C6882` |
+| Nền trang, viền | `#F5F8FF`, `#DCE6FA` | `#F7F9FC`, `#E1E8F2` |
+| Thanh lọc, mục đang chọn | Xanh dương | Vàng sao |
+| Nút mua, đặt hàng, thanh toán | Xanh dương | Vàng sao; các nút khác giữ xanh |
+| Khu quản trị | `#0F1E3D`, đang chọn `#1A2E57`, vạch `#60A5FA` | `#264B88`, đang chọn `#34609F`, vạch `#FFDB78` |
+| Tiêu đề banner trang chủ | Tối đa 26 px | Tối đa 40 px, chỉ ở banner |
+
+Giữ nguyên theo D.1: phông Be Vietnam Pro, bo góc, cỡ nút và vùng chạm, khung 1.200 px, lưới 5 cột, giá đỏ `#D92D20`, ba màu khen, chê, trung tính và kiểu "chưa đủ dữ liệu".
 
 ## B. Nội dung từng màn hình
 

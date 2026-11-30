@@ -82,7 +82,7 @@ export default function MyOrdersPage() {
       <div
         role="tablist"
         aria-label="Lọc theo trạng thái"
-        className="flex flex-wrap gap-1.5 self-start rounded-3xl bg-primary p-1.5"
+        className="flex flex-wrap gap-1.5 self-start rounded-3xl border border-line bg-white p-1.5"
       >
         {tabs.map(([key, label]) => {
           const on = status === key
@@ -94,7 +94,9 @@ export default function MyOrdersPage() {
               aria-selected={on}
               onClick={() => setFilter(key)}
               className={`h-ctl cursor-pointer rounded-full border-0 px-4 text-sm ${
-                on ? 'bg-white font-bold text-ink' : 'bg-transparent font-semibold text-white'
+                on
+                  ? 'bg-sun font-bold text-on-sun'
+                  : 'bg-transparent font-semibold text-ink-2 hover:bg-sun-soft'
               }`}
             >
               {label}
@@ -164,7 +166,7 @@ function OrderCard({ order, selected }: { order: OrderSummary; selected: boolean
       to={`/account/orders/${order.id}${qs ? `?${qs}` : ''}`}
       aria-current={selected ? 'true' : undefined}
       className={`flex flex-col gap-1 rounded-blk border-2 bg-white px-5 py-4 ${
-        selected ? 'border-primary shadow-[0_14px_34px_rgb(29_78_216/0.12)]' : 'border-line'
+        selected ? 'border-sun-strong bg-sun-soft' : 'border-line'
       }`}
     >
       <span className="flex items-center justify-between gap-2">
@@ -236,7 +238,7 @@ function OrderDetailView({ order }: { order: OrderDetail }) {
       {order.status === 'pending_payment' && (
         <div className="note warn flex-wrap items-center justify-between">
           <span>Đơn đang chờ thanh toán trực tuyến. Bạn có thể thanh toán tiếp hoặc hủy đơn.</span>
-          <Link to={`/payment/${order.payment_id}`} className="btn btn-pri btn-sm">
+          <Link to={`/payment/${order.payment_id}`} className="btn btn-sun btn-sm">
             Thanh toán ngay
           </Link>
         </div>

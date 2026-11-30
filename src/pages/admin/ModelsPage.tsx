@@ -169,7 +169,7 @@ function smoothingText(data: ModelsOverview) {
 function Kpi(props: { label: string; value: string; note: string; outOfRange?: boolean }) {
   return (
     <div
-      className={`rounded-blk px-5 py-4 shadow-[0_1px_2px_rgb(11_42_111/0.06)] ${
+      className={`rounded-blk px-5 py-4 shadow-[0_1px_2px_rgb(27_53_101/0.06)] ${
         props.outOfRange ? 'border-2 border-warn bg-warn-bg' : 'bg-white'
       }`}
     >

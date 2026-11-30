@@ -298,7 +298,7 @@ export default function CheckoutPage() {
                     key={m.value}
                     className={`flex cursor-pointer items-start gap-3 rounded-ctl px-3.5 py-3 ${
                       on
-                        ? 'border-[1.5px] border-primary bg-primary-soft'
+                        ? 'border-[1.5px] border-sun-strong bg-sun-soft'
                         : 'border border-line-strong bg-white'
                     }`}
                   >
@@ -348,7 +348,7 @@ export default function CheckoutPage() {
           ) : (
             <button
               type="submit"
-              className="btn btn-pri btn-lg w-full"
+              className="btn btn-sun btn-lg w-full"
               disabled={createOrder.isPending}
             >
               {createOrder.isPending

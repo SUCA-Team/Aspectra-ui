@@ -202,7 +202,7 @@ function FilterChip(props: { on: boolean; onClick: () => void; children: ReactNo
       type="button"
       aria-pressed={props.on}
       onClick={props.onClick}
-      className={`chip ${props.on ? 'border-primary bg-primary font-bold text-white' : ''}`}
+      className={`chip ${props.on ? 'border-sun-strong bg-sun font-bold text-on-sun' : ''}`}
     >
       {props.children}
     </button>

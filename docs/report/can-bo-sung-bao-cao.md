@@ -120,6 +120,19 @@ Phần board còn lệch báo cáo, như tên người viết ở MH-02, τ = 0,
   - Bằng điểm sau khi làm tròn 0–100: sản phẩm có tổng số lượt nhắc ở các khía cạnh được chọn nhiều hơn đứng trước.
 - **Frontend đang làm:** mock làm đúng như trên. Màn MH-03 chỉ hiển thị `explanation` và thứ tự do backend trả, nhưng mục "Điểm phù hợp được tính thế nào?" có ghi quy tắc bằng điểm, nên backend cần làm theo.
 
+### BS-38: Khía cạnh nổi bật trong danh sách sản phẩm [Nên có]
+- Thẻ sản phẩm (MH-01, MH-02) của theme Sao vàng hiện nhãn "96% khen pin, 26 lượt" và dòng "Hay bị chê: tính năng 40%, 10 lượt". `GET /products` hiện chỉ trả giá, sao, số đánh giá, tồn kho; gọi `GET /products/{id}/aspects` cho từng thẻ thì quá nhiều lời gọi.
+- **Đề xuất thêm vào ô phản hồi `GET /products` (Bảng 5.51):** "top_praise, top_complaint: khía cạnh có tỉ lệ khen, tỉ lệ chê cao nhất trong các khía cạnh đủ 8 lượt nhắc, không tính Đánh giá chung; mỗi giá trị gồm aspect, ratio, n_total, hoặc null". Các nơi khác trả cùng bản rút gọn sản phẩm cũng có hai trường này.
+- **Frontend đang làm:** hai trường để tùy chọn; backend chưa trả thì thẻ ẩn nhãn và dòng chê, phần còn lại vẫn dùng được.
+
+### BS-39: Ngôn ngữ thiết kế theo theme Sao vàng [Nên có]
+- Mục 5.3.8 ghi "xanh dương và trắng làm tông chủ đạo", trang chủ chỉ có ô tìm kiếm, bộ lọc và lưới. Code đã đổi sang theme Sao vàng theo góp ý của giảng viên.
+- **Đề xuất sửa:**
+  - 5.3.8, đoạn "Ngôn ngữ thiết kế": xanh lam dịu cho thanh đầu trang, nút và chân trang; vàng sao cho banner, nhãn khen, mục đang chọn và nút mua; vàng chỉ làm nền, không làm màu chữ.
+  - Bảng D.1: cập nhật các dòng màu theo bảng "Màu của theme Sao vàng" ở `docs/DESIGN-SYNC.md`; thêm cỡ 40 px cho tiêu đề banner.
+  - Bảng 5.52, MH-01: thêm banner theo nhu cầu, bảng xếp hạng người mua khen, gợi ý theo túi tiền; thêm UC04 vào cột use case vì banner và bảng xếp hạng gọi `GET /recommendations`.
+  - Phụ lục D: ảnh 23 màn chụp từ app thay cho board cũ.
+
 ## Chỗ báo cáo tự đánh dấu chưa xong
 
 Liệt kê để tiện theo dõi; các mục này không ảnh hưởng tới việc dựng frontend.
