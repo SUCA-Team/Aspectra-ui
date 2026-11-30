@@ -2,7 +2,7 @@
 
 Nhật ký công việc theo ngày, mới nhất ở trên. Mỗi phần việc xong thì commit và ghi vào đây ngay.
 
-**Hiện tại (30/11/2026):** 21/23 màn có giao diện thật. Còn MH-14 và MH-20 (yêu cầu hỗ trợ, Giai đoạn 2) là màn chờ. Mọi thứ chạy trên mock, chưa nối backend. 220 test tự động đều đạt. Nhánh làm việc: `theme-sao-vang`, chưa đẩy lên GitHub (chờ nối xong backend).
+**Hiện tại (30/11/2026):** 21/23 màn có giao diện thật. Còn MH-14 và MH-20 (yêu cầu hỗ trợ, Giai đoạn 2) là màn chờ. Mọi thứ chạy trên mock, chưa nối backend. 221 test tự động đều đạt. Nhánh làm việc: `theme-sao-vang`, chưa đẩy lên GitHub (chờ nối xong backend).
 
 ## Việc đang chờ
 
@@ -25,6 +25,8 @@ Nhật ký công việc theo ngày, mới nhất ở trên. Mỗi phần việc 
 | `f87121a` | MH-19 hàng đợi sàng lọc: cần xử lý, đang xử lý, đã xử lý; chuyển đánh giá từ MH-18 | BS-43 |
 | `70cc9bf` | MH-02: mục phản hồi về dịch vụ | BS-44 |
 | `fe42584` | MH-19: giữ bình luận tối đa 1 tiếng | BS-43 |
+| `2ceb22d` | Tài liệu: thêm nhật ký tiến độ, sửa README và bảng tổng hợp BS | TIEN-DO, README |
+| `7305b68` | Trang `/dev/screens`: nạp dữ liệu demo và đăng nhập nhanh theo vai trò; bỏ `docs/demo/` khỏi kho mã | README |
 
 **Quyết định trong ngày**
 

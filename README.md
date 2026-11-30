@@ -33,7 +33,7 @@ cp .env.example .env.local     # mặc định đang bật mock API
 npm run dev                    # http://localhost:5173
 ```
 
-Khi `VITE_ENABLE_MOCKS=true`, app không cần backend. Mọi lệnh gọi `/api/v1` được MSW giả lập theo đúng đặc tả: tồn kho, trạng thái đơn, thanh toán giả lập, phân quyền và mã lỗi. Dữ liệu mock (giỏ, đơn, phiên đăng nhập) được giữ khi tải lại trang (F5) cho tới khi đóng tab. Muốn về dữ liệu mẫu ban đầu thì bấm nút trên trang `/dev/screens`.
+Khi `VITE_ENABLE_MOCKS=true`, app không cần backend. Mọi lệnh gọi `/api/v1` được MSW giả lập theo đúng đặc tả: tồn kho, trạng thái đơn, thanh toán giả lập, phân quyền và mã lỗi. Dữ liệu mock (giỏ, đơn, phiên đăng nhập) được giữ khi tải lại trang (F5) cho tới khi đóng tab. Trang `/dev/screens` có nút về dữ liệu mẫu ban đầu, nút **Nạp dữ liệu demo** (đơn ở đủ trạng thái và một đánh giá của người mua) và đăng nhập nhanh theo vai trò.
 
 Mục lục mọi màn hình (chỉ có khi dev): http://localhost:5173/dev/screens
 
@@ -127,7 +127,7 @@ Chạy `npm run dev` rồi mở http://localhost:5173, đăng nhập bằng tài
 | CSKH               | Tra cứu đánh giá theo khía cạnh, cực, độ tin cậy; mở tóm tắt đơn; chuyển đánh giá vào hàng đợi; hàng đợi sàng lọc: nhận, sửa nhãn, duyệt, chuyển bộ phận, từ chối. Mở `cskh2` ở cửa sổ ẩn danh để thấy mục người khác đang giữ |
 | Quản trị           | Tạo nhân viên, khóa tài khoản, xem nhật ký; khôi phục phiên bản; duyệt mô hình → duyệt công bố; đổi lịch chạy                                                                                                                  |
 
-Muốn thử viết đánh giá thì đơn phải ở trạng thái "đã giao": đăng nhập `banhang@aspectra.test` rồi chuyển đơn qua từng bước. Dữ liệu được giữ khi tải lại trang; nút về dữ liệu mẫu nằm ở `/dev/screens`.
+Muốn thử viết đánh giá thì đơn phải ở trạng thái "đã giao": nạp dữ liệu demo ở `/dev/screens`, hoặc đăng nhập `banhang@aspectra.test` rồi chuyển đơn qua từng bước. Dữ liệu được giữ khi tải lại trang; nút về dữ liệu mẫu nằm ở `/dev/screens`.
 
 ## Quy ước
 
