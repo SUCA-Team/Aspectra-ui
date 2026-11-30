@@ -158,6 +158,56 @@ Phần board còn lệch báo cáo, như tên người viết ở MH-02, τ = 0,
 - **Không cần đổi API:** ma trận MH-15, lịch sử tồn kho MH-17, bảng phiên bản MH-22, lịch sử lượt chạy MH-23. Các điểm cuối này trả trọn danh sách nên frontend tự sắp xếp và chia trang.
 - **Frontend đang làm:** gửi `sort_by`, `order` như trên, mock đã hỗ trợ. MH-12 sắp theo thời điểm đặt vẫn dùng `sort` của Bảng 5.51. Số dòng mỗi trang cho chọn 10, 20, 50 (trong giới hạn `size` tối đa 50).
 
+### BS-43: Ba trạng thái xử lý của hàng đợi sàng lọc (UC17, MH-19) [Lớn]
+- Bảng B.7 và C.1 có hàng đợi và bốn thao tác, nhưng một mục chỉ có "chưa xử lý" hoặc "đã xử lý". Nhóm cần thêm **đang xử lý**, để nhiều chuyên viên cùng làm mà không trùng việc và biết ai đang giữ mục nào.
+- MH-19 đã dựng trên mock (30/11). Đặc tả chạy được cho backend: `src/mocks/routes/moderation.ts`; điều kiện nghiệm thu: `src/api/api.moderation.test.ts` (12 ca); kiểu dữ liệu: khối UC17 trong `src/api/types.ts`. Chưa có backend thì tắt `PHASE2.moderation` ở `src/config/features.ts`, mọi lối vào tự ẩn.
+
+**Vòng đời**
+
+| Từ | Thao tác | Sang | Điều kiện | Sai điều kiện |
+|---|---|---|---|---|
+| (chưa có) | Hệ thống đưa vào, hoặc CSKH chuyển từ MH-18 | `pending` | Đánh giá chưa có mục chưa xong | Trả về mục đang có (200) |
+| `pending` | Nhận | `in_progress` | Chưa ai giữ | 409 `INVALID_TRANSITION` |
+| `in_progress` | Nhận lại | `in_progress` | Chính người đang giữ: không đổi gì. Người khác: chỉ khi người giữ để quá 30 phút | 409 `INVALID_TRANSITION` |
+| `in_progress` | Trả lại | `pending` | Người đang giữ | 409 `INVALID_TRANSITION` |
+| `in_progress` | Duyệt, sửa rồi duyệt, chuyển bộ phận, từ chối | `resolved` | Người đang giữ | 409 `INVALID_TRANSITION` |
+| `resolved` | Mọi thao tác | | Trạng thái cuối (mỗi nhãn chỉ rà soát một lần) | 409 `ALREADY_REVIEWED` |
+
+Nhận mục phải là một lệnh cập nhật có điều kiện, để hai người bấm cùng lúc chỉ một người được: `UPDATE … SET status = 'in_progress', assignee_id = :me, claimed_at = now() WHERE id = :id AND (status = 'pending' OR (status = 'in_progress' AND claimed_at < now() - interval '30 minutes'))`. Không có dòng nào đổi thì trả 409.
+
+**Điểm cuối** (quyền: CSKH)
+
+| Điểm cuối | Tham số | Phản hồi |
+|---|---|---|
+| `GET /review-queue` (đã có, thêm tham số) | `status`, `kind`, `q`, `mine`, `sort_by` (`risk`, `created_at`, `updated_at`, `star`, `product`), `order`, `page`, `size` | `items`, `page`, `size`, `total`; `counts` theo ba trạng thái (cùng `kind`, `q`; không phụ thuộc `status`, `mine`); `my_resolved_today` |
+| `GET /review-queue/{id}` (mới) | | Như một mục trong danh sách, thêm `history` |
+| `POST /review-queue` (mới) | `review_id`, `kind`, `note` | 201 mục mới; 200 khi đã có mục chưa xong; 409 `ALREADY_REVIEWED` |
+| `POST /review-queue/{id}/claim` (mới) | | 200 mục đã nhận |
+| `POST /review-queue/{id}/release` (mới) | | 200 mục đã trả lại |
+| `POST /review-queue/{id}/resolve` (đã có) | `action`, `labels`, `target`, `reason` | 200 mục đã xử lý |
+
+Thứ tự mặc định: cần xử lý theo rủi ro cao trước, cùng mức thì chờ lâu trước; đang xử lý thì mục của người gọi trước; đã xử lý thì mới nhất trước. Mỗi mục kèm `is_mine` và `can_claim` do máy chủ tính, giao diện không lặp lại quy tắc 30 phút.
+
+**Kiểm tra của `resolve`** (sai trả 422 `VALIDATION_ERROR`)
+- `approve`: không được có nhãn đã sửa. `correct`: phải có ít nhất một nhãn khác mô hình.
+- `approve`, `correct` khi đối tượng đang là `irrelevant`: phải đổi đối tượng trước.
+- `retarget`: `target` hợp lệ và khác đối tượng hiện tại; có thể kèm `labels`; `reason` là ghi chú cho bộ phận nhận.
+- `reject`: bắt buộc `reason`.
+
+**Hệ quả**
+- `reject`, hoặc đổi sang `irrelevant`: `moderation_status = rejected`. Còn lại: `visible`.
+- Nhãn chốt (trừ khi từ chối) ghi vào `label_reviews`, `review_status` là `confirmed` hoặc `corrected`; hết dấu "chưa chắc chắn"; vào thống kê ở lượt chạy kế tiếp. Số nhãn `corrected` cộng vào tiến độ 400 nhãn (QT-04, MH-22).
+- Ghi nhật ký thao tác `review.approve`, `review.correct`, `review.retarget`, `review.reject`.
+
+**Bảng đề xuất** `review_queue_items`: `id`, `review_id`, `kind`, `status`, `risk`, `reasons` (jsonb), `assignee_id` null, `claimed_at` null, `action` null, `target` null, `reason` null, `resolver_id` null, `resolved_at` null, `created_at`. Ràng buộc: chỉ mục duy nhất một phần trên `review_id` với `status <> 'resolved'`; CHECK `in_progress` phải có `assignee_id` và `claimed_at`; CHECK `resolved` phải có `action`, `resolver_id`, `resolved_at`. Bảng `review_queue_events` (`item_id`, `type`, `actor_id` null, `note`, `created_at`) cho phần lịch sử.
+
+**Cần nhóm chốt**
+- Công thức mức rủi ro. Mock tạm dùng: gắn cờ spam hoặc ngôn từ, người viết sửa nhãn, hoặc nhãn dưới 60% là cao; không liên quan là thấp; còn lại là vừa.
+- Thời hạn giữ mục (mock: 30 phút).
+- Bình luận CSKH chuyển tay từ MH-18 vẫn hiển thị cho tới khi xử lý; chỉ cổng kiểm duyệt tự động mới giữ lại.
+- MH-02 chưa có "mục phản hồi dịch vụ riêng" (Bảng 5.8, hành động B); tạm thời bình luận loại này vẫn nằm trong danh sách đánh giá.
+- `GET /reviews/search` thêm trường `queue` (`id`, `status`) để MH-18 biết đánh giá đã ở hàng đợi.
+
 ## Chỗ báo cáo tự đánh dấu chưa xong
 
 Liệt kê để tiện theo dõi; các mục này không ảnh hưởng tới việc dựng frontend.

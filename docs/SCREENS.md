@@ -51,7 +51,7 @@ Xem từng màn thiết kế: `npm run design:extract` rồi mở `docs/design/s
 | Mã | Màn hình | Route | GĐ | Use case (yêu cầu) | Endpoint | Trạng thái cần làm |
 |---|---|---|---|---|---|---|
 | MH-18 | CSKH: tra cứu đánh giá | `/cs/reviews`<br>`/category/reviews` | 1 | UC16 (B2) | `GET /reviews/search`<br>`GET /reviews/{id}/order` | Không có kết quả |
-| MH-19 | CSKH: hàng đợi sàng lọc | `/cs/moderation` | 2 | UC17 (B3) | `GET /review-queue`<br>`POST /review-queue/{id}/resolve` | Hết mục trong nhóm |
+| MH-19 | CSKH: hàng đợi sàng lọc | `/cs/moderation` | 2 | UC17 (B3) | `GET, POST /review-queue`<br>`GET /review-queue/{id}`<br>`POST /review-queue/{id}/claim`<br>`POST /review-queue/{id}/release`<br>`POST /review-queue/{id}/resolve` | Hết mục trong nhóm |
 | MH-20 | CSKH: xử lý yêu cầu hỗ trợ | `/cs/tickets` | 2 | UC18 (B5) | `GET /support-tickets`<br>`GET, PATCH /support-tickets/{id}`<br>`POST /support-tickets/{id}/replies` | Không có yêu cầu ở trạng thái đang lọc |
 
 ## Quản trị hệ thống — `admin`

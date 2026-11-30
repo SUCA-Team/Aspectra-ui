@@ -44,6 +44,7 @@ Tài khoản mẫu, dùng chung mật khẩu `matkhau123`:
 | `banhang@aspectra.test` | Nhân viên bán hàng  | Khu bán hàng (`/sales`)                           |
 | `quanly@aspectra.test`  | Quản lý ngành hàng  | Khu ngành hàng (`/category`)                      |
 | `cskh@aspectra.test`    | Chăm sóc khách hàng | Khu CSKH (`/cs`)                                  |
+| `cskh2@aspectra.test`   | Chăm sóc khách hàng | Khu CSKH (`/cs`)                                  |
 | `admin@aspectra.test`   | Quản trị hệ thống   | Khu quản trị (`/admin`)                           |
 
 Để nối backend thật: đặt `VITE_ENABLE_MOCKS=false` và cho `VITE_API_PROXY_TARGET` trỏ tới FastAPI (mặc định `http://localhost:8000`).

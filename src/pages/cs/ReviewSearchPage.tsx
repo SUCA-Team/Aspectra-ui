@@ -1,15 +1,16 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import {
-  ApiError,
+  useCurrentUser,
+  useEnqueueReview,
   useProducts,
-  useReviewOrderSummary,
   useReviewSearch,
   type ReviewSearchColumn,
   type ReviewSearchItem,
   type ReviewSearchParams,
 } from '@/api'
-import { OrderStatusBadge, PaymentStatusBadge } from '@/components/orders/StatusBadge'
+import { QueueStatusBadge } from '@/components/moderation/QueueBadges'
+import { OrderSummaryBox } from '@/components/review/OrderSummaryBox'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { ListFooter } from '@/components/ui/ListFooter'
 import { SortBar } from '@/components/ui/SortBar'
@@ -23,7 +24,10 @@ import {
   type AspectCode,
   type Polarity,
 } from '@/constants/aspects'
-import { formatDate, formatPercent, formatVnd } from '@/lib/format'
+import { PHASE2 } from '@/config/features'
+import { QUEUE_KIND_LABELS, QUEUE_KINDS, type QueueKind } from '@/constants/moderation'
+import { formatDate, formatPercent } from '@/lib/format'
+import { queueErrorText } from '@/lib/moderation'
 import type { SortColumn } from '@/lib/sort'
 import { useListParams } from '@/lib/use-list'
 
@@ -244,6 +248,7 @@ function KeywordBox({ initial, onSearch }: { initial: string; onSearch: (v: stri
 
 function ResultItem({ review, highlight }: { review: ReviewSearchItem; highlight?: AspectCode }) {
   const [open, setOpen] = useState(false)
+  const { data: user } = useCurrentUser()
   return (
     <article className="blk flex flex-col gap-2.5 px-5 py-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -286,40 +291,81 @@ function ResultItem({ review, highlight }: { review: ReviewSearchItem; highlight
           {open && <OrderSummaryBox reviewId={review.id} />}
         </div>
       )}
+      {PHASE2.moderation && user?.role === 'cs_agent' && <QueueRow review={review} />}
     </article>
   )
 }
 
-/** Tóm tắt đơn: mã đơn, trạng thái, ngày giao, thanh toán, sản phẩm — không có thông tin nhận hàng. */
-function OrderSummaryBox({ reviewId }: { reviewId: number }) {
-  const summary = useReviewOrderSummary(reviewId)
-  if (summary.isError) {
-    return summary.error instanceof ApiError && summary.error.status === 404 ? (
-      <p className="m-0 text-sm text-muted">Đánh giá này không gắn với đơn hàng.</p>
-    ) : (
-      <ErrorNote error={summary.error} />
+/** UC16 bước 4: chuyển đánh giá vào hàng đợi sàng lọc (MH-19), hoặc mở mục đã có. */
+function QueueRow({ review }: { review: ReviewSearchItem }) {
+  const enqueue = useEnqueueReview()
+  const [open, setOpen] = useState(false)
+  const [kind, setKind] = useState<QueueKind>('label')
+  const [note, setNote] = useState('')
+  const queue = enqueue.data ?? review.queue
+
+  if (queue) {
+    return (
+      <div className="flex flex-wrap items-center gap-2.5 border-t border-line pt-2.5 text-sm">
+        <QueueStatusBadge status={queue.status} />
+        <Link className="link" to={`/cs/moderation?status=${queue.status}&item=${queue.id}`}>
+          Mở trong hàng đợi sàng lọc
+        </Link>
+      </div>
     )
   }
-  if (!summary.data) return <div className="h-16 animate-pulse rounded-ctl bg-page" />
-  const s = summary.data
+  if (!open) {
+    return (
+      <div className="border-t border-line pt-2.5">
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(true)}>
+          Chuyển vào hàng đợi
+        </button>
+      </div>
+    )
+  }
   return (
-    <dl className="m-0 grid gap-x-4 gap-y-1.5 rounded-ctl bg-page-staff px-4 py-3 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt className="text-muted">Mã đơn</dt>
-      <dd className="m-0 font-bold">{s.order_code}</dd>
-      <dt className="text-muted">Trạng thái</dt>
-      <dd className="m-0">
-        <OrderStatusBadge status={s.order_status} />
-      </dd>
-      <dt className="text-muted">Ngày giao</dt>
-      <dd className="m-0">{s.delivered_at ? formatDate(s.delivered_at) : 'Chưa giao'}</dd>
-      <dt className="text-muted">Thanh toán</dt>
-      <dd className="m-0">
-        <PaymentStatusBadge status={s.payment_status} />
-      </dd>
-      <dt className="text-muted">Sản phẩm</dt>
-      <dd className="m-0">
-        {s.product.name} · {s.product.quantity} × {formatVnd(s.product.unit_price)}
-      </dd>
-    </dl>
+    <form
+      className="flex flex-wrap items-end gap-2.5 border-t border-line pt-3"
+      onSubmit={(e) => {
+        e.preventDefault()
+        enqueue.mutate({ review_id: review.id, kind, note: note.trim() || undefined })
+      }}
+    >
+      <label className="field">
+        <span className="text-[13px] font-semibold text-ink-2">Lý do chuyển</span>
+        <select
+          className="inp w-auto"
+          value={kind}
+          onChange={(e) => setKind(e.target.value as QueueKind)}
+        >
+          {QUEUE_KINDS.map((k) => (
+            <option key={k} value={k}>
+              {QUEUE_KIND_LABELS[k]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="field min-w-0 flex-[1_1_220px]">
+        <span className="text-[13px] font-semibold text-ink-2">Ghi chú</span>
+        <input
+          className="inp"
+          value={note}
+          maxLength={300}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Ví dụ: nhãn Pin bị ngược nghĩa"
+        />
+      </label>
+      <button type="submit" className="btn btn-pri" disabled={enqueue.isPending}>
+        Chuyển
+      </button>
+      <button type="button" className="btn btn-ghost" onClick={() => setOpen(false)}>
+        Hủy
+      </button>
+      {enqueue.error && (
+        <p role="alert" className="ferr m-0 w-full">
+          {queueErrorText(enqueue.error)}
+        </p>
+      )}
+    </form>
   )
 }

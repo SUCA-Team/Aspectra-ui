@@ -32,6 +32,7 @@ export const ACCOUNTS = {
   sales: 'banhang@aspectra.test',
   category: 'quanly@aspectra.test',
   cs: 'cskh@aspectra.test',
+  cs2: 'cskh2@aspectra.test',
   admin: 'admin@aspectra.test',
 } as const
 

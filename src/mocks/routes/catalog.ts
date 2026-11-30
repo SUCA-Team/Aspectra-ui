@@ -9,7 +9,7 @@ import {
   type Polarity,
 } from '@/constants/aspects'
 import { fakeAnalyze } from '../analyzer'
-import { BRANDS, REVIEWS } from '../data/catalog'
+import { BRANDS } from '../data/catalog'
 import { db } from '../db'
 import {
   api,
@@ -23,6 +23,7 @@ import {
   toDetail,
   toSummary,
 } from '../http'
+import { visibleReviews } from '../moderation'
 
 const notFound = () => fail(404, 'NOT_FOUND', 'Không tìm thấy sản phẩm.')
 
@@ -32,19 +33,12 @@ const notFound = () => fail(404, 'NOT_FOUND', 'Không tìm thấy sản phẩm.'
  */
 function reviewsOf(productId: number): Review[] {
   const product = findProduct(productId)!
-  const userReviews: Review[] = db.userReviews
-    .filter((r) => r.product_id === productId)
-    .map((r) => ({
-      id: r.id,
-      star: r.star,
-      content: r.content,
-      source: 'user',
-      created_at: r.created_at,
-      aspects: r.aspects,
-    }))
-  return [...userReviews, ...(product.review_count > 0 ? REVIEWS : [])].sort((a, b) =>
-    (b.created_at ?? '').localeCompare(a.created_at ?? ''),
-  )
+  return visibleReviews()
+    .filter(
+      (r) => r.product_id === productId || (r.product_id === null && product.review_count > 0),
+    )
+    .map(({ product_id: _p, order_item_id: _o, ...review }): Review => review)
+    .sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''))
 }
 
 /** Chỉ các hạng đầu được ghi "Được xếp cao", và không lấn xuống nửa dưới bảng (BS-37). */

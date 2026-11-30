@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
-import { useCurrentUser, useLogout, usePendingOrderCount } from '@/api'
+import { useCurrentUser, useLogout, usePendingCommentCount, usePendingOrderCount } from '@/api'
 import { LogoMark, StoreIcon } from '@/components/icons'
+import { PHASE2 } from '@/config/features'
 import { ROLE_LABELS, type StaffAreaId } from '@/constants/roles'
 import { STAFF_AREAS, type StaffNavItem } from './staff-nav'
 
@@ -10,7 +11,7 @@ import { STAFF_AREAS, type StaffNavItem } from './staff-nav'
  */
 export function StaffLayout({ area }: { area: StaffAreaId }) {
   const config = STAFF_AREAS[area]
-  const items = config.items.filter((item) => item.phase === 1)
+  const items = config.items.filter((item) => !item.feature || PHASE2[item.feature])
   const { data: user } = useCurrentUser()
   const logout = useLogout()
   const navigate = useNavigate()
@@ -79,7 +80,9 @@ export function StaffLayout({ area }: { area: StaffAreaId }) {
 /** Số mục đang chờ xử lý của từng mục menu. */
 function useNavBadge(badge: StaffNavItem['badge']) {
   const pendingOrders = usePendingOrderCount(badge === 'pending_orders')
+  const pendingComments = usePendingCommentCount(badge === 'pending_comments')
   if (badge === 'pending_orders') return pendingOrders
+  if (badge === 'pending_comments') return pendingComments
   return undefined
 }
 

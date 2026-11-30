@@ -57,6 +57,10 @@ const ACTION_LABELS: Record<string, string> = {
   'run.publish': 'duyệt công bố',
   'run.reject': 'từ chối công bố',
   'run.schedule': 'đặt',
+  'review.approve': 'duyệt',
+  'review.correct': 'sửa nhãn và duyệt',
+  'review.retarget': 'đổi đối tượng',
+  'review.reject': 'từ chối',
 }
 
 const staffSchema = z.object({

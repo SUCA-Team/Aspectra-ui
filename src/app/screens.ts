@@ -435,12 +435,21 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     phase: 2,
     useCases: ['UC17'],
     requirements: ['B3'],
-    endpoints: ['GET /review-queue', 'POST /review-queue/{id}/resolve'],
+    endpoints: [
+      'GET, POST /review-queue',
+      'GET /review-queue/{id}',
+      'POST /review-queue/{id}/claim',
+      'POST /review-queue/{id}/release',
+      'POST /review-queue/{id}/resolve',
+    ],
     components:
-      'Ba nhóm: nhãn chờ xác nhận (gồm nhãn người viết đã sửa), nội dung bị gắn cờ, không liên quan; xếp theo rủi ro; bốn thao tác duyệt, sửa rồi duyệt, chuyển bộ phận, từ chối kèm lý do',
+      'Ba trạng thái cần xử lý, đang xử lý, đã xử lý; nhận, trả lại, nhận thay; ba nhóm: nhãn chờ xác nhận (gồm nhãn người viết đã sửa), nội dung bị gắn cờ, không liên quan; xếp theo rủi ro; bốn thao tác duyệt, sửa rồi duyệt, chuyển bộ phận, từ chối kèm lý do',
     states: ['Hết mục trong nhóm'],
+    designNotes: [
+      'Nhóm thêm ba trạng thái xử lý và bước nhận mục (30/11); báo cáo mới có bốn thao tác, đặc tả bổ sung ở BS-43',
+    ],
     designFile: 'MH-19-cskh-hang-doi-sang-loc.html',
-    status: 'todo',
+    status: 'done',
   },
   'MH-20': {
     code: 'MH-20',

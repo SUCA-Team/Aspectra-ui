@@ -80,6 +80,8 @@ Giữ nguyên theo D.1: phông Be Vietnam Pro, bo góc, cỡ nút và vùng ch�
 | MH-17 | `images` là danh sách đường dẫn (Bảng C.1). | Nút "Tải ảnh" — chưa có điểm cuối tải tệp. Code nhập đường dẫn ảnh. |
 | MH-18 | Mở **tóm tắt đơn** ngay trên trang (mã đơn, trạng thái, ngày giao, thanh toán), không gồm thông tin nhận hàng; đánh giá UIT-ViSFD không có liên kết (UC16). | Liên kết dẫn sang MH-13 thuộc khu bán hàng. |
 | MH-18 | `GET /reviews/search` không có tham số sắp xếp. | Ô "Sắp xếp" (mới nhất, độ tin cậy thấp trước, số sao thấp trước). Code (30/11): có ô sắp xếp hai chiều theo ngày viết, số sao, độ tin cậy, sản phẩm, nguồn; cần API thêm tham số (BS-42). |
+| MH-18 | UC16 bước 4: chuyển nhãn sang rà soát (UC17). | Chưa vẽ. Code (30/11): nút "Chuyển vào hàng đợi" kèm lý do, chỉ CSKH thấy; đánh giá đã ở hàng đợi thì hiện trạng thái và liên kết. |
+| MH-19 | Ba nhóm, bốn thao tác; chưa có trạng thái đang xử lý. | Ba tab theo nhóm, xử lý ngay không cần nhận. Code (30/11): ba trạng thái cần xử lý, đang xử lý, đã xử lý làm tab chính, nhóm thành bộ lọc; phải nhận rồi mới xử lý; có trả lại, nhận thay, lịch sử (BS-43). |
 | MH-21 | Tạo tài khoản nhân viên **với mật khẩu ban đầu**; lời mời qua email là GĐ2 (UC19). | Nút "Tạo và gửi lời mời". |
 | MH-21 | `GET /admin/users` lọc theo một vai trò, chưa có tìm kiếm. | Ô tìm theo tên hoặc email, tab "Nhân viên" gộp bốn vai trò. Code bỏ hai phần này. |
 | MH-22 | τ = 0,80; chỉ số ngoài ngưỡng được đánh dấu; số nhãn đã hiệu chỉnh so với **mốc 400** (QT-04). | Ghi τ = 0,70; chưa vẽ trạng thái đánh dấu; chưa có mốc 400. |

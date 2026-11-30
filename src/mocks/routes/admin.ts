@@ -47,6 +47,7 @@ import {
   readJson,
   sortByQuery,
 } from '../http'
+import { queueRefOf, visibleReviews } from '../moderation'
 import { moveStock, paymentOf } from '../orders'
 import { revokeAllTokens } from './auth'
 
@@ -356,23 +357,17 @@ export const adminHandlers = [
     }
     // Kho mẫu: đánh giá UIT-ViSFD gắn với Galaxy A51 (id 12) + đánh giá người mua vừa viết.
     const a51 = findProduct(12)!
-    const pool: ReviewSearchItem[] = [
-      ...db.userReviews.map((r) => {
-        const order = db.orders.find((o) => o.items.some((i) => i.id === r.order_item_id))
-        const product = findProduct(r.product_id)!
+    const pool: ReviewSearchItem[] = visibleReviews().map(
+      ({ product_id, order_item_id, ...review }) => {
+        const product = (product_id === null ? undefined : findProduct(product_id)) ?? a51
         return {
-          id: r.id,
-          star: r.star,
-          content: r.content,
-          source: 'user' as const,
-          created_at: r.created_at,
-          aspects: r.aspects,
+          ...review,
           product: { id: product.id, name: product.name },
-          has_order: Boolean(order),
+          has_order: db.orders.some((o) => o.items.some((i) => i.id === order_item_id)),
+          queue: queueRefOf(review.id),
         }
-      }),
-      ...REVIEWS.map((r) => ({ ...r, product: { id: a51.id, name: a51.name }, has_order: false })),
-    ]
+      },
+    )
     const list = pool.filter(
       (r) =>
         (productId === undefined || r.product.id === productId) &&

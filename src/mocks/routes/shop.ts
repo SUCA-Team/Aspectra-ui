@@ -31,6 +31,7 @@ import {
   readJson,
   toSummary,
 } from '../http'
+import { allReviews, enqueue } from '../moderation'
 import {
   actorName,
   changeStatus,
@@ -354,6 +355,17 @@ export const shopHandlers = [
     }
     db.userReviews.push(review)
     item.review_id = review.id
+    // Nhãn dưới ngưỡng vào hàng đợi; bình luận vẫn hiển thị (Bảng 5.9 bước 7).
+    const doubtful = review.aspects.filter((a) => a.below_tau)
+    if (doubtful.length > 0) {
+      enqueue(
+        allReviews().find((r) => r.id === review.id)!,
+        review.product_id,
+        'label',
+        doubtful.map((a) => ({ code: 'below_tau', aspect: a.aspect })),
+        null,
+      )
+    }
     return HttpResponse.json(
       {
         review: {
@@ -402,6 +414,16 @@ export const shopHandlers = [
         differs_from_model: (model?.polarity ?? null) !== it.polarity,
       }
     })
+    const edited = review.feedback.filter((f) => f.differs_from_model)
+    if (edited.length > 0) {
+      enqueue(
+        allReviews().find((r) => r.id === review.id)!,
+        review.product_id,
+        'label',
+        edited.map((f) => ({ code: 'author_correction', aspect: f.aspect_code })),
+        null,
+      )
+    }
     return HttpResponse.json({ review_id: review.id, items: review.feedback })
   }),
 ]

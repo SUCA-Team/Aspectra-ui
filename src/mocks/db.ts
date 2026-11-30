@@ -12,6 +12,7 @@ import type {
   ModelVersion,
   OrderStatusEvent,
   RefundRecord,
+  ReviewAspectLabel,
   RunDiffReport,
   RunSchedule,
   ShippingInfo,
@@ -19,6 +20,7 @@ import type {
 } from '@/api/types'
 import type { OrderStatus, PaymentMethod, PaymentStatus } from '@/constants/orders'
 import { PRODUCTS } from './data/catalog'
+import { seedModeration, seedQueue } from './data/queue'
 import { SEED_USERS, type MockUser } from './data/users'
 
 export { SHIPPING_FEE } from '@/constants/orders'
@@ -201,6 +203,12 @@ function createState() {
     /** Số nhãn đã hiệu chỉnh tích lũy cho chu kỳ kế tiếp (QT-04, mốc 400). */
     correctedLabels: 132,
     auditLogs: seedAuditLogs(),
+    /** Hàng đợi sàng lọc (UC17). */
+    queue: seedQueue(),
+    /** Trạng thái hiển thị và đối tượng phản hồi; không có dòng là visible, product. */
+    moderation: seedModeration(),
+    /** Nhãn CSKH đã chốt, đè lên nhãn của mô hình. */
+    settledLabels: new Map<number, ReviewAspectLabel[]>(),
     analyzeHits: [] as number[],
     /** Thời gian một lượt chạy lại toàn bộ "chạy" trước khi sang chờ công bố. Test đặt 0. */
     runDurationMs: 1500,
@@ -214,6 +222,7 @@ function createState() {
       token: 0,
       product: 100,
       audit: 100,
+      queue: 100,
     },
   }
 }
@@ -224,7 +233,9 @@ export let db = createState()
 
 /** Nạp lại trạng thái đã lưu (src/mocks/persist.ts — chỉ dùng trong trình duyệt). */
 export function loadMockDb(state: MockState) {
-  db = state
+  // Trạng thái lưu từ bản cũ có thể thiếu phần mới thêm: bù bằng dữ liệu gốc.
+  const fresh = createState()
+  db = { ...fresh, ...state, seq: { ...fresh.seq, ...state.seq } }
 }
 
 export function resetMockDb(

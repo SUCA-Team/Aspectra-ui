@@ -12,6 +12,16 @@
  */
 import type { AnomalyFlagCode, AspectCode, DashboardPeriod, Polarity } from '@/constants/aspects'
 import type {
+  FeedbackTarget,
+  LabelReviewStatus,
+  ModerationStatus,
+  QueueAction,
+  QueueKind,
+  QueueReasonCode,
+  QueueRisk,
+  QueueStatus,
+} from '@/constants/moderation'
+import type {
   ManualStockReason,
   ModelStatus,
   OrderStatus,
@@ -579,6 +589,8 @@ export interface ReviewSearchItem extends Review {
   product: Pick<ProductSummary, 'id' | 'name'>
   /** Có đơn liên quan hay không (đánh giá nạp từ UIT-ViSFD không gắn đơn — UC16 luồng 4a). */
   has_order: boolean
+  /** Mục hàng đợi sàng lọc mới nhất của đánh giá này (BS-43); null khi chưa từng vào hàng đợi. */
+  queue?: { id: number; status: QueueStatus } | null
 }
 
 /**
@@ -591,6 +603,130 @@ export interface ReviewOrderSummary {
   delivered_at: string | null
   payment_status: PaymentStatus
   product: { id: number; name: string; unit_price: number; quantity: number }
+}
+
+// ───────────────────────── Hàng đợi sàng lọc (UC17) ─────────────────────────
+// Bảng B.7, C.1. Ba trạng thái xử lý, nhận và trả lại mục: đề xuất BS-43.
+
+export type QueueColumn = 'risk' | 'created_at' | 'updated_at' | 'star' | 'product'
+
+/**
+ * GET /review-queue. Không có sort_by thì xếp theo trạng thái: cần xử lý theo rủi ro cao trước, cùng
+ * mức thì chờ lâu trước; đang xử lý thì mục của mình trước; đã xử lý thì mới nhất trước.
+ */
+export interface QueueListParams extends PageParams, SortParams<QueueColumn> {
+  status?: QueueStatus
+  kind?: QueueKind
+  /** Tìm trong nội dung bình luận và tên sản phẩm. */
+  q?: string
+  /** Chỉ mục mình đang giữ hoặc đã xử lý. */
+  mine?: boolean
+}
+
+export interface QueuePerson {
+  id: number
+  full_name: string
+}
+
+export interface QueueReason {
+  code: QueueReasonCode
+  /** Khía cạnh liên quan, với lý do về nhãn. */
+  aspect?: AspectCode
+  /** Diễn giải thêm của hệ thống hoặc ghi chú của nhân viên. */
+  detail?: string | null
+}
+
+export interface QueueLabel {
+  aspect: AspectCode
+  /** null: mô hình không nhận ra, người viết thêm vào. */
+  model_polarity: Polarity | null
+  confidence: number | null
+  below_tau: boolean
+  /** Người viết sửa thành cực này, null là bỏ khía cạnh; không có trường này là không sửa. */
+  author_polarity?: Polarity | null
+  /** Cực đang có hiệu lực: của mô hình, hoặc CSKH đã chốt; null là không nhắc. */
+  polarity: Polarity | null
+  /** null: nhãn không thuộc diện rà soát. */
+  review_status: LabelReviewStatus | null
+}
+
+export interface QueueReview {
+  id: number
+  star: number
+  content: string
+  source: ReviewSource
+  created_at: string | null
+  product: Pick<ProductSummary, 'id' | 'name'>
+  has_order: boolean
+  moderation_status: ModerationStatus
+  feedback_target: FeedbackTarget
+}
+
+export interface QueueResolution {
+  action: QueueAction
+  target: FeedbackTarget | null
+  reason: string | null
+  /** Số nhãn đã hiệu chỉnh, vào kho dữ liệu phản hồi cho QT-04. */
+  changed_labels: number
+  resolver: QueuePerson
+  resolved_at: string
+}
+
+export interface QueueItem {
+  id: number
+  kind: QueueKind
+  status: QueueStatus
+  risk: QueueRisk
+  reasons: QueueReason[]
+  review: QueueReview
+  labels: QueueLabel[]
+  /** Người đang giữ mục; null khi chưa ai nhận. */
+  assignee: QueuePerson | null
+  claimed_at: string | null
+  /** Người gọi đang giữ mục này. Máy chủ tính để giao diện không lặp lại quy tắc. */
+  is_mine: boolean
+  /** Người gọi nhận được mục: chưa ai nhận, hoặc người giữ để quá thời hạn. */
+  can_claim: boolean
+  resolution: QueueResolution | null
+  created_at: string
+  updated_at: string
+}
+
+/** Dòng lịch sử; actor null là hệ thống. */
+export interface QueueEvent {
+  type: 'created' | 'claimed' | 'released' | 'resolved'
+  actor: string | null
+  note: string | null
+  created_at: string
+}
+
+export interface QueueItemDetail extends QueueItem {
+  history: QueueEvent[]
+}
+
+export interface QueuePage extends Page<QueueItem> {
+  /** Số mục theo trạng thái với cùng kind và q (không tính bộ lọc status, mine). */
+  counts: Record<QueueStatus, number>
+  /** Số mục người gọi đã xử lý trong ngày. */
+  my_resolved_today: number
+}
+
+/** POST /review-queue: chuyển một đánh giá vào hàng đợi từ MH-18 (UC16 bước 4). */
+export interface EnqueueReviewRequest {
+  review_id: number
+  kind: QueueKind
+  note?: string
+}
+
+/** POST /review-queue/{id}/resolve (Bảng C.1). */
+export interface ResolveQueueRequest {
+  action: QueueAction
+  /** Toàn bộ nhãn sau khi sửa; bắt buộc với correct, có thể kèm retarget. */
+  labels?: AspectFeedbackItem[]
+  /** Bắt buộc với retarget. */
+  target?: FeedbackTarget
+  /** Bắt buộc với reject; với retarget là ghi chú cho bộ phận nhận. */
+  reason?: string
 }
 
 /** UC19 — tài khoản và phân quyền. */

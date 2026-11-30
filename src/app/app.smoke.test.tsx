@@ -87,13 +87,14 @@ describe('App smoke test', () => {
     await waitFor(() => router.state.location.pathname === '/403')
   })
 
-  it('sidebar chỉ hiện mục của vai trò đang đăng nhập; mục GĐ2 bị ẩn', async () => {
+  it('sidebar chỉ hiện mục của vai trò đang đăng nhập; mục GĐ2 chưa bật thì ẩn', async () => {
     await loginAs(ACCOUNTS.cs)
     await renderAt('/cs/reviews')
     await waitFor(() => hasScreen('MH-18'))
     const nav = view().querySelector('nav[aria-label="Chăm sóc khách hàng"]')!
     expect(nav.textContent).toContain('Tra cứu đánh giá')
-    expect(nav.textContent).not.toContain('Hàng đợi sàng lọc')
+    expect(nav.textContent).toContain('Hàng đợi sàng lọc')
+    expect(nav.textContent).not.toContain('Yêu cầu hỗ trợ')
     expect(text()).not.toContain('Khu bán hàng')
   })
 
