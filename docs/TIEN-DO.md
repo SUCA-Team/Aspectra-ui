@@ -2,14 +2,14 @@
 
 Nhật ký công việc theo ngày, mới nhất ở trên. Mỗi phần việc xong thì commit và ghi vào đây ngay.
 
-**Hiện tại (30/11/2026):** 21/23 màn có giao diện thật. Còn MH-14 và MH-20 (yêu cầu hỗ trợ, Giai đoạn 2) là màn chờ. Mọi thứ chạy trên mock, chưa nối backend. 221 test tự động đều đạt. Nhánh làm việc: `theme-sao-vang`, chưa đẩy lên GitHub (chờ nối xong backend).
+**Hiện tại (30/11/2026):** 21/23 màn có giao diện thật. Còn MH-14 và MH-20 (yêu cầu hỗ trợ, Giai đoạn 2) là màn chờ. Mọi thứ chạy trên mock, chưa nối backend. 227 test tự động đều đạt. Nhánh làm việc: `theme-sao-vang`, chưa đẩy lên GitHub (chờ nối xong backend).
 
 ## Việc đang chờ
 
 | Việc | Chờ ai | Xem ở |
 |---|---|---|
-| Sửa báo cáo theo BS-28 → BS-44 | Người viết báo cáo | [`report/can-bo-sung-bao-cao.md`](report/can-bo-sung-bao-cao.md) |
-| API mới cho MH-19 (BS-43), `target` cho đánh giá (BS-44), `sort_by` và `order` (BS-42), `top_praise` và `top_complaint` (BS-38) | Backend | Như trên |
+| Sửa báo cáo theo BS-28 → BS-45 | Người viết báo cáo | [`report/can-bo-sung-bao-cao.md`](report/can-bo-sung-bao-cao.md) |
+| `items` cho `POST /orders` (BS-45), API mới cho MH-19 (BS-43), `target` cho đánh giá (BS-44), `sort_by` và `order` (BS-42), `top_praise` và `top_complaint` (BS-38) | Backend | Như trên |
 | Công thức mức rủi ro của MH-19 | Chốt lại sau khi nối backend và tinh chỉnh mô hình | BS-43 |
 | Thay ảnh lấy từ CellphoneS trước khi công bố rộng rãi | Cả nhóm | [`ANH-SAN-PHAM.md`](ANH-SAN-PHAM.md) |
 | Chụp lại ảnh màn hình cho Phụ lục D | Sau khi giao diện chốt | [`DESIGN-SYNC.md`](DESIGN-SYNC.md) |
@@ -27,6 +27,7 @@ Nhật ký công việc theo ngày, mới nhất ở trên. Mỗi phần việc 
 | `fe42584` | MH-19: giữ bình luận tối đa 1 tiếng | BS-43 |
 | `2ceb22d` | Tài liệu: thêm nhật ký tiến độ, sửa README và bảng tổng hợp BS | TIEN-DO, README |
 | `7305b68` | Trang `/dev/screens`: nạp dữ liệu demo và đăng nhập nhanh theo vai trò; bỏ `docs/demo/` khỏi kho mã | README |
+| `12251ad` | Mua ngay chỉ đặt sản phẩm được chọn, không kèm hàng trong giỏ; "Đặt lại đơn hàng" cũng vậy | BS-45 |
 
 **Quyết định trong ngày**
 
@@ -42,6 +43,7 @@ Nhật ký công việc theo ngày, mới nhất ở trên. Mỗi phần việc 
 - Bảng ở MH-12, 16, 21, 22 kéo rộng trang trên điện thoại.
 - Ô tìm kiếm bị ép, không gõ được ở màn hình 768–1023 px.
 - Mở thẳng một trang nhận nhầm vị trí cuộn của trang khác.
+- Mua ngay và "Đặt lại đơn hàng" kèm luôn hàng đang có trong giỏ.
 - Thẻ ở trang đăng nhập ghi số minh họa lệch với trang chủ; giờ lấy số liệu thật từ API.
 
 ## 24–25/11/2026

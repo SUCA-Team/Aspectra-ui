@@ -70,6 +70,7 @@ Giữ nguyên theo D.1: phông Be Vietnam Pro, bo góc, cỡ nút và vùng ch�
 | MH-04 | τ = 0,80; Phụ lục D dùng đúng giá trị này. | Dữ liệu mẫu dùng τ = 70%. |
 | MH-06 | Đánh dấu dòng *hết hàng hoặc ngừng bán*. | Chỉ vẽ dòng hết hàng. |
 | MH-07 | `POST /orders` nhận họ tên, số điện thoại, địa chỉ (một chuỗi), ghi chú, phương thức thanh toán. | Có thêm danh xưng Anh/Chị, email, chọn phường/xã từ danh sách, "Lưu địa chỉ cho lần sau". Code bỏ các ô không có trong API; phường/xã nhập dạng chữ rồi ghép thành địa chỉ. |
+| MH-07 | UC25 đặt cả giỏ; chưa có Mua ngay. | Mua ngay dẫn tới trang đặt hàng chung. Code (30/11): `/checkout?buy=…` chỉ đặt sản phẩm được chọn, bước đầu ghi "Chọn sản phẩm", có dòng nhắc giỏ hàng giữ nguyên (BS-45). |
 | MH-07 | Chỉ chân trang và MH-08 được ghi giả lập (mục 5.3.8). | Phương thức thanh toán trực tuyến gắn nhãn "Giả lập" và câu "Ở đồ án đây là cổng giả lập, không trừ tiền thật". |
 | MH-08 | Rời trang thì đơn giữ trạng thái chờ thanh toán, không có thời hạn (UC26 luồng 7b). | "Giữ hàng đến 22:56 (15 phút)". |
 | MH-09 | GĐ1 chưa có chức năng gửi email (UC19, Bảng 8.2). | "Chúng tôi sẽ xác nhận đơn … và gửi thông báo qua email." Code ghi "theo dõi trạng thái ở Đơn hàng của tôi". |

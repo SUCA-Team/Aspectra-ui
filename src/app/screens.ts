@@ -216,6 +216,7 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     states: ['Lỗi theo trường', 'Hết hàng lúc đặt'],
     designNotes: [
       'Board có ô danh xưng (Anh/Chị), email, chọn phường/xã từ danh sách và "Lưu địa chỉ" — POST /orders chỉ nhận recipient_name, phone, address, note, payment_method; code nhập phường/xã dạng chữ và ghép thành address',
+      'Mua ngay và đặt lại đơn chỉ đặt đúng các sản phẩm đó (/checkout?buy=…), giỏ hàng giữ nguyên; cần POST /orders nhận items (BS-45)',
       'Board gắn nhãn "Giả lập" và câu "Ở đồ án đây là cổng giả lập" ở phương thức thanh toán — mục 5.3.8 chỉ cho phép dòng nhắc ở chân trang và nhãn trên MH-08',
     ],
     designFile: 'MH-07-dat-hang.html',

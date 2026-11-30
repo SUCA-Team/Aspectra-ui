@@ -157,7 +157,7 @@ Muốn thử viết đánh giá thì đơn phải ở trạng thái "đã giao":
 Kiểu dữ liệu ở `src/api/types.ts`, viết tay theo báo cáo Bảng 5.51 (mua sắm, mua bán, đánh giá), Phụ lục C (Bảng C.1 khu quản trị, Bảng C.2 mã lỗi). Khi backend chạy được thì chạy `npm run gen:api` rồi thay dần.
 
 - Mọi đường dẫn có tiền tố `/api/v1`. Token JWT gửi trong `Authorization: Bearer …`.
-- `POST /orders` mang tiêu đề `Idempotency-Key`. Tạo khóa một lần khi vào trang đặt hàng bằng `createIdempotencyKey()`, giữ nguyên khi người dùng bấm lại.
+- `POST /orders` đặt cả giỏ; kèm `items` (mua ngay, đặt lại đơn) thì chỉ đặt các dòng đó và giữ nguyên giỏ (BS-45, `src/lib/checkout.ts`). Yêu cầu mang tiêu đề `Idempotency-Key`. Tạo khóa một lần khi vào trang đặt hàng bằng `createIdempotencyKey()`, giữ nguyên khi người dùng bấm lại.
 - Tham số mảng gửi dạng lặp khóa: `?aspects=BATTERY&aspects=CAMERA`, đúng cách FastAPI đọc `list[str]`.
 - Lỗi theo cấu trúc `{ code, message, details }` (mục 5.3.7), mã lỗi theo Bảng C.2. Đơn của người khác trả 404, không phải 403.
 - Phân trang: `page` từ 1, `size` mặc định 20 (đánh giá: 10), tối đa 50; phản hồi gồm `items, page, size, total`.
@@ -184,7 +184,7 @@ Test giao diện của từng màn nằm cạnh trang (ví dụ `src/pages/shop/
 - **Đã chốt: báo cáo là nguồn chuẩn**; board lệch thì board sửa. Từ bản 22:30 ngày 24/11, Bảng D.1 đã theo ngôn ngữ thiết kế của board. Phần board còn lệch, chủ yếu là nội dung vài màn và cỡ chữ khu quản trị, nằm ở [`docs/DESIGN-SYNC.md`](docs/DESIGN-SYNC.md).
 - **Chỗ báo cáo còn thiếu** nằm ở [`docs/report/can-bo-sung-bao-cao.md`](docs/report/can-bo-sung-bao-cao.md):
   - BS-01 → BS-27 đã được bổ sung trong bản 22:30.
-  - Còn BS-28 → BS-44. Phần backend cần làm trước khi nối: BS-38, BS-42, BS-43, BS-44.
+  - Còn BS-28 → BS-45. Phần backend cần làm trước khi nối: BS-38, BS-42, BS-43, BS-44, BS-45.
 - Chỗ báo cáo chưa nói rõ cấu trúc được đánh dấu `[GIẢ ĐỊNH]` trong `src/api/types.ts`. Khi báo cáo chốt khác đi, sửa `types.ts`, `mocks/routes/*` và test.
 
 ## Docker

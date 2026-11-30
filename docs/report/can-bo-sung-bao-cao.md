@@ -67,6 +67,7 @@ Phần board còn lệch báo cáo, như tên người viết ở MH-02, τ = 0,
 | BS-42 | Bảng 5.51, C.1 | Sắp xếp theo cột ở khu nhân viên | Nên có |
 | BS-43 | UC17, Bảng B.7, C.1, 5.52, 5.45 | Ba trạng thái xử lý của hàng đợi sàng lọc | Chặn |
 | BS-44 | Bảng 5.8, 5.51, 5.52, 5.3.6 | Mục phản hồi dịch vụ trên trang sản phẩm | Chặn |
+| BS-45 | UC24, UC25, Bảng 5.51 | Mua ngay không qua giỏ hàng | Chặn |
 
 ### BS-28: Lưu lần đánh dấu đã hoàn tiền ở đâu [Nên có]
 - **Mâu thuẫn:**
@@ -224,6 +225,15 @@ Thứ tự mặc định: cần xử lý theo rủi ro cao trước, cùng mức
 - **Đề xuất:** thêm tham số `target` cho `GET /products/{id}/reviews`: `product` (mặc định), `service` (gộp ba loại), `seller`, `shipping`, `platform`; giá trị khác trả 422. Mỗi đánh giá kèm `feedback_target`. Thêm mục "Phản hồi về dịch vụ" vào thành phần của MH-02.
 - **Cần nói rõ ở 5.3.6:** số sao và số đánh giá của sản phẩm (`avg_star`, `review_count`) chỉ tính bình luận có đối tượng là sản phẩm, để khớp "chỉ loại thứ nhất nên tính vào điểm của sản phẩm" (QT-02).
 - **Frontend đang làm:** mục riêng dưới danh sách đánh giá, lọc theo ba loại, phân trang; không có phản hồi thì ẩn. Cùng cờ `PHASE2.moderation`: backend chưa hỗ trợ `target` thì phải tắt cờ, nếu không mục này sẽ lặp lại đánh giá sản phẩm.
+
+### BS-45: Mua ngay không qua giỏ hàng [Chặn]
+- Báo cáo chưa nói tới nút **Mua ngay** (MH-02), còn UC25 và `POST /orders` luôn đặt cả giỏ rồi xóa giỏ. Mua ngay qua giỏ thì kèm luôn các sản phẩm khác đang có trong giỏ.
+- **Đề xuất:**
+  - `POST /orders` nhận thêm `items` (tùy chọn): danh sách `{product_id, quantity}`. Có `items` thì đơn chỉ gồm các dòng đó, **không đọc và không xóa giỏ hàng**; không có thì đặt cả giỏ như hiện nay.
+  - `items` rỗng, trùng sản phẩm, sản phẩm không tồn tại hoặc số lượng dưới 1: 422 `VALIDATION_ERROR`. Hết hàng hoặc ngừng bán: 409 `OUT_OF_STOCK` kèm `product_id` như hiện nay. `Idempotency-Key`, trừ tồn kho, đơn giá lúc đặt giữ nguyên quy tắc.
+  - UC25: thêm luồng thay thế "1a. Người mua bấm Mua ngay: hệ thống mở trang đặt hàng với đúng sản phẩm đó, giỏ hàng giữ nguyên"; tiền điều kiện đổi thành "giỏ có sản phẩm còn hàng, hoặc mua ngay một sản phẩm còn hàng"; luồng 3b với Mua ngay thì đưa về trang sản phẩm.
+  - Thêm test case: giỏ có sản phẩm khác, mua ngay một máy thì đơn chỉ có máy đó và giỏ không đổi.
+- **Frontend đang làm:** Mua ngay mở `/checkout?buy=12:2`. Nút "Đặt lại đơn hàng" (MH-09) cũng đi đường này nên chỉ đặt lại đúng đơn cũ. Backend chưa nhận `items` mà đã nối thì đơn sẽ thành cả giỏ, nên phải có trước khi nối MH-07.
 
 ## Chỗ báo cáo tự đánh dấu chưa xong
 
