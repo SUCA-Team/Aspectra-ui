@@ -298,12 +298,24 @@ export interface AddCartItemRequest {
 
 // ───────────────────────── Đặt hàng, thanh toán (UC25, UC26) ─────────────────────────
 
+/** Một dòng đặt thẳng, không qua giỏ. */
+export interface DirectOrderItem {
+  product_id: number
+  /** ≥ 1; vượt tồn kho → 409 OUT_OF_STOCK. */
+  quantity: number
+}
+
 export interface CreateOrderRequest {
   recipient_name: string
   phone: string
   address: string
   note?: string
   payment_method: PaymentMethod
+  /**
+   * Mua ngay, đặt lại đơn (đề xuất BS-45): có trường này thì đơn chỉ gồm các dòng đó và giỏ hàng giữ
+   * nguyên; không có thì đặt cả giỏ như Bảng 5.51.
+   */
+  items?: DirectOrderItem[]
 }
 
 export interface CreateOrderResponse {

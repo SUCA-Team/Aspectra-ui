@@ -1,6 +1,7 @@
 /** MH-02 · Chi tiết sản phẩm (UC02, UC03, UC24; TC-05 → TC-09, TC-29 ở mức giao diện). */
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
+import { cartApi } from '@/api'
 import { ACCOUNTS, loginAs } from '@/test/helpers'
 import { clickByText, renderAt, text, view, waitFor } from '@/test/render-app'
 
@@ -77,15 +78,34 @@ describe('MH-02 Chi tiết sản phẩm', () => {
     await waitFor(() => !!view().querySelector('[aria-label="Giỏ hàng, 2 sản phẩm"]'))
   })
 
-  it('Mua ngay → thêm vào giỏ rồi sang trang đặt hàng', async () => {
+  it('Mua ngay → đặt hàng chỉ với sản phẩm này, đúng số lượng; hàng trong giỏ không bị kèm theo và giữ nguyên', async () => {
     await loginAs(ACCOUNTS.buyer)
+    await cartApi.add({ product_id: 7, quantity: 2 })
+    const router = await renderAt(A51)
+    await waitFor(() => text().includes('MUA NGAY'))
+    const buyNow = [...view().querySelectorAll('button')].find((b) =>
+      b.textContent!.startsWith('MUA NGAY'),
+    )!
+    await act(async () => view().querySelector<HTMLButtonElement>('[aria-label="Tăng"]')!.click())
+    await act(async () => buyNow.click())
+    await waitFor(() => router.state.location.pathname === '/checkout')
+    expect(router.state.location.search).toBe('?buy=12:2')
+    await waitFor(() => text().includes('Đơn hàng (2 sản phẩm)'))
+    expect(text()).toContain('Samsung Galaxy A51')
+    expect(text()).not.toContain('Xiaomi Redmi Note 9S')
+    expect(text()).toContain('2 sản phẩm trong giỏ hàng vẫn giữ nguyên')
+    expect((await cartApi.get()).lines.map((l) => [l.product.id, l.quantity])).toEqual([[7, 2]])
+  })
+
+  it('chưa đăng nhập bấm Mua ngay → đăng nhập rồi tới thẳng bước đặt hàng của sản phẩm đó', async () => {
     const router = await renderAt(A51)
     await waitFor(() => text().includes('MUA NGAY'))
     const buyNow = [...view().querySelectorAll('button')].find((b) =>
       b.textContent!.startsWith('MUA NGAY'),
     )!
     await act(async () => buyNow.click())
-    await waitFor(() => router.state.location.pathname === '/checkout')
+    await waitFor(() => router.state.location.pathname === '/login')
+    expect(new URLSearchParams(router.state.location.search).get('next')).toBe('/checkout?buy=12:1')
   })
 
   it('hết hàng: giá mờ, nút "Hết hàng" bị khóa, gợi ý xem máy tương tự', async () => {

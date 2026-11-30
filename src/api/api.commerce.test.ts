@@ -75,6 +75,36 @@ describe('Giỏ hàng và đặt hàng (C8, C9)', () => {
     await expectApiError(ordersApi.create(cod, createIdempotencyKey()), 409, 'CART_EMPTY')
   })
 
+  it('BS-45: có items thì chỉ đặt các dòng đó, giỏ giữ nguyên (kể cả khi trùng sản phẩm), không cần có giỏ', async () => {
+    await loginAs(ACCOUNTS.buyer)
+    const direct = (items: { product_id: number; quantity: number }[]) =>
+      ordersApi.create({ ...SHIPPING, payment_method: 'cod', items }, createIdempotencyKey())
+    const empty = await direct([{ product_id: 12, quantity: 1 }])
+    expect(empty.total).toBe(6_290_000 + 30_000)
+
+    await cartApi.add({ product_id: 12, quantity: 2 })
+    await cartApi.add({ product_id: 7, quantity: 1 })
+    const order = await direct([{ product_id: 12, quantity: 1 }])
+    const detail = await ordersApi.getMine(order.id)
+    expect(detail.items.map((i) => [i.product_id, i.quantity])).toEqual([[12, 1]])
+    expect((await cartApi.get()).lines.map((l) => [l.product.id, l.quantity])).toEqual([
+      [12, 2],
+      [7, 1],
+    ])
+    await expectApiError(direct([{ product_id: 12, quantity: 999 }]), 409, 'OUT_OF_STOCK')
+    for (const bad of [
+      [],
+      [{ product_id: 9999, quantity: 1 }],
+      [{ product_id: 12, quantity: 0 }],
+      [
+        { product_id: 12, quantity: 1 },
+        { product_id: 12, quantity: 1 },
+      ],
+    ]) {
+      await expectApiError(direct(bad), 422, 'VALIDATION_ERROR')
+    }
+  })
+
   it('TC-33: còn 1 chiếc trong giỏ của hai người, đặt đồng thời → đúng một đơn thành công', async () => {
     await loginAs(ACCOUNTS.buyer)
     await cartApi.add({ product_id: LIVE_4, quantity: 1 })

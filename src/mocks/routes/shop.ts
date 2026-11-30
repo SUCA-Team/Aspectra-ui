@@ -158,12 +158,29 @@ export const shopHandlers = [
       return fail(422, 'VALIDATION_ERROR', 'Thông tin nhận hàng chưa hợp lệ.', details)
     }
 
+    // Có items thì đặt thẳng các dòng đó và giữ nguyên giỏ (mua ngay, BS-45); không thì đặt cả giỏ.
+    const direct = body.items
+    if (
+      direct &&
+      (direct.length === 0 ||
+        new Set(direct.map((i) => i.product_id)).size !== direct.length ||
+        direct.some(
+          (i) => !findProduct(i.product_id) || !Number.isInteger(i.quantity) || i.quantity < 1,
+        ))
+    ) {
+      return fail(422, 'VALIDATION_ERROR', 'Sản phẩm cần đặt chưa hợp lệ.', {
+        items: 'Không hợp lệ',
+      })
+    }
     const cart = cartOf(user.id)
-    if (cart.size === 0) return fail(409, 'CART_EMPTY', 'Giỏ hàng đang trống.')
+    const wanted = direct
+      ? direct.map((i): [number, number] => [i.product_id, i.quantity])
+      : [...cart]
+    if (wanted.length === 0) return fail(409, 'CART_EMPTY', 'Giỏ hàng đang trống.')
 
     // Kiểm tra lại tồn kho của mọi dòng; thiếu một dòng là hủy cả giao dịch (luồng 3b, TC-33).
     const shortages: Record<string, string> = {}
-    for (const [productId, qty] of cart) {
+    for (const [productId, qty] of wanted) {
       const p = findProduct(productId)!
       if (p.status !== 'active') shortages[String(productId)] = `${p.name} đã ngừng kinh doanh`
       else if (p.stock < qty) shortages[String(productId)] = `${p.name} chỉ còn ${p.stock} sản phẩm`
@@ -174,7 +191,7 @@ export const shopHandlers = [
 
     const id = nextId('order')
     const code = orderCode(id)
-    const items = [...cart].map(([productId, quantity]) => {
+    const items = wanted.map(([productId, quantity]) => {
       const p = findProduct(productId)!
       return {
         id: nextId('item'),
@@ -227,7 +244,7 @@ export const shopHandlers = [
     for (const item of items) {
       moveStock(item.product_id, -item.quantity, 'order', actorName(user), { order_code: code })
     }
-    cart.clear()
+    if (!direct) cart.clear()
     if (key) db.idempotency.set(`${user.id}:${key}`, id)
     return HttpResponse.json(createdBody(order), { status: 201 })
   }),

@@ -16,15 +16,18 @@ import { routes } from '@/app/router'
 let root: Root | null = null
 let container: HTMLDivElement | null = null
 
-afterEach(() => {
+function cleanup() {
   act(() => root?.unmount())
   container?.remove()
   root = null
   container = null
   queryClient.clear()
-})
+}
+afterEach(cleanup)
 
+/** Mở app tại một đường dẫn; gọi lần nữa trong cùng test thì gỡ bản trước, như tải lại trang. */
 export async function renderAt(path: string) {
+  cleanup()
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   container = document.createElement('div')
   document.body.append(container)

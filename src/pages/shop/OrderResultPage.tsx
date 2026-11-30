@@ -1,9 +1,9 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
-import { ApiError, cartApi, cartKeys, useMyOrder, type OrderDetail } from '@/api'
+import type { ReactNode } from 'react'
+import { Link, useParams } from 'react-router'
+import { ApiError, useMyOrder, type OrderDetail } from '@/api'
 import { OrderStatusBadge, PaymentStatusBadge } from '@/components/orders/StatusBadge'
 import { ErrorNote } from '@/components/ui/ErrorNote'
+import { directCheckoutPath } from '@/lib/checkout'
 import { formatVnd } from '@/lib/format'
 import { NotFoundPage } from '@/pages/StatusPages'
 
@@ -128,34 +128,11 @@ function Row(props: { label: string; children: ReactNode; last?: boolean }) {
   )
 }
 
-/** Thêm lại các sản phẩm của đơn đã hủy vào giỏ rồi sang đặt hàng; thiếu hàng thì về giỏ. */
+/** Đặt lại đúng các sản phẩm của đơn đã hủy, không kèm hàng đang có trong giỏ. */
 function ReorderButton({ order }: { order: OrderDetail }) {
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
-  const [busy, setBusy] = useState(false)
-
-  const reorder = async () => {
-    setBusy(true)
-    let ok = true
-    for (const item of order.items) {
-      try {
-        await cartApi.add({ product_id: item.product_id, quantity: item.quantity })
-      } catch {
-        ok = false
-      }
-    }
-    await queryClient.invalidateQueries({ queryKey: cartKeys.cart })
-    void navigate(ok ? '/checkout' : '/cart')
-  }
-
   return (
-    <button
-      type="button"
-      className="btn btn-pri btn-lg"
-      disabled={busy}
-      onClick={() => void reorder()}
-    >
-      {busy ? 'Đang thêm lại vào giỏ…' : 'Đặt lại đơn hàng'}
-    </button>
+    <Link to={directCheckoutPath(order.items)} className="btn btn-pri btn-lg">
+      Đặt lại đơn hàng
+    </Link>
   )
 }

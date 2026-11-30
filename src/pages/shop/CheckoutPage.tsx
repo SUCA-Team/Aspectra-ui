@@ -1,19 +1,22 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { z } from 'zod'
-import { ApiError, createIdempotencyKey, useCart, useCreateOrder, useCurrentUser } from '@/api'
+import { ApiError, createIdempotencyKey, useCartCount, useCreateOrder, useCurrentUser } from '@/api'
 import { CheckoutSteps } from '@/components/shop/CheckoutSteps'
 import { OrderTotals } from '@/components/shop/OrderTotals'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { Field } from '@/components/ui/Field'
 import { PROVINCES } from '@/constants/address'
 import { SHIPPING_FEE, type PaymentMethod } from '@/constants/orders'
+import { parseDirectItems, useCheckoutLines } from '@/lib/checkout'
 
 /**
  * MH-07 · Đặt hàng — UC25 (Bảng 5.52).
  * Thông tin người nhận, chọn COD hoặc thanh toán trực tuyến, tóm tắt đơn và phí giao.
+ * - /checkout đặt cả giỏ; /checkout?buy=12:2 (mua ngay, đặt lại đơn) chỉ đặt các dòng đó và giữ nguyên
+ *   giỏ hàng (BS-45).
  * - Khóa chống trùng (Idempotency-Key) tạo một lần khi vào trang, giữ nguyên khi bấm lại (NF-07).
  * - 409 OUT_OF_STOCK: đơn chưa được tạo; đưa về giỏ, đánh dấu dòng thiếu hàng (luồng 3b).
  * - 422: báo lỗi dưới từng trường, giữ nguyên dữ liệu đã nhập (luồng 3a).
@@ -49,7 +52,11 @@ const METHODS: { value: PaymentMethod; title: string; desc: string }[] = [
 
 export default function CheckoutPage() {
   const navigate = useNavigate()
-  const cart = useCart()
+  const [params] = useSearchParams()
+  const buy = params.get('buy')
+  const direct = useMemo(() => (buy === null ? null : parseDirectItems(buy)), [buy])
+  const checkout = useCheckoutLines(direct)
+  const cartCount = useCartCount()
   const { data: user } = useCurrentUser()
   const createOrder = useCreateOrder()
   const [idempotencyKey] = useState(createIdempotencyKey)
@@ -86,12 +93,14 @@ export default function CheckoutPage() {
           address: `${v.street}, ${v.ward}, ${v.province}`,
           note: v.note?.trim() || undefined,
           payment_method: v.payment_method,
+          items: direct ?? undefined,
         },
       },
       {
         onSuccess: (order) => {
           // Thanh toán trực tuyến → trang thanh toán giả lập; COD → kết quả đặt hàng.
-          if (order.redirect_url) void navigate(order.redirect_url, { replace: true })
+          if (order.redirect_url)
+            void navigate(order.redirect_url, { replace: true, state: { direct: direct !== null } })
           else void navigate(`/checkout/result/${order.id}`, { replace: true })
         },
         onError: (error) => {
@@ -110,35 +119,54 @@ export default function CheckoutPage() {
     )
   })
 
-  if (cart.isError) {
+  if (checkout.error) {
     return (
       <div data-screen="MH-07" className="mt-4">
-        <ErrorNote error={cart.error} onRetry={() => void cart.refetch()} />
+        <ErrorNote error={checkout.error} onRetry={checkout.refetch} />
       </div>
     )
   }
-  if (!cart.data) {
+  if (!checkout.lines) {
     return <div data-screen="MH-07" className="blk mt-4 h-96 animate-pulse" aria-busy="true" />
   }
 
-  const lines = cart.data.lines
-  const blockedInCart = lines.some((l) => !l.available)
+  const { lines } = checkout
+  const blocked = lines.filter((l) => !l.available)
+  // Đặt thẳng một máy thì quay về trang máy đó để chọn lại; còn lại về giỏ hàng.
+  const only = direct?.length === 1 ? lines[0] : undefined
+  const back = !direct
+    ? { to: '/cart', text: 'Về giỏ hàng' }
+    : only
+      ? { to: `/products/${only.product.id}`, text: 'Về trang sản phẩm' }
+      : { to: '/', text: 'Tiếp tục mua sắm' }
+
   // Vừa nhận 409 OUT_OF_STOCK thì giữ form và thông báo (trạng thái "hết hàng lúc đặt").
-  if (lines.length === 0 || (blockedInCart && !shortage)) {
+  if (lines.length === 0 || (blocked.length > 0 && !shortage)) {
+    const empty = lines.length === 0
     return (
       <div data-screen="MH-07" className="flex flex-col gap-4">
-        <CheckoutSteps current={2} />
+        <CheckoutSteps current={2} direct={direct !== null} />
         <div className="blk flex flex-col items-center gap-3 px-6 py-12 text-center">
           <h1 className="h1">
-            {lines.length === 0 ? 'Giỏ hàng đang trống' : 'Giỏ hàng có sản phẩm không đặt được'}
+            {empty
+              ? direct
+                ? 'Chưa chọn sản phẩm để đặt'
+                : 'Giỏ hàng đang trống'
+              : direct
+                ? 'Không đặt được sản phẩm này'
+                : 'Giỏ hàng có sản phẩm không đặt được'}
           </h1>
           <p className="m-0 text-ink-2">
-            {lines.length === 0
-              ? 'Thêm sản phẩm vào giỏ trước khi đặt hàng.'
-              : 'Xóa hoặc giảm số lượng các dòng được đánh dấu trong giỏ rồi quay lại.'}
+            {empty
+              ? direct
+                ? 'Chọn lại sản phẩm rồi bấm Mua ngay.'
+                : 'Thêm sản phẩm vào giỏ trước khi đặt hàng.'
+              : direct
+                ? `${blocked.map((l) => l.problem).join('; ')}.`
+                : 'Xóa hoặc giảm số lượng các dòng được đánh dấu trong giỏ rồi quay lại.'}
           </p>
-          <Link to={lines.length === 0 ? '/' : '/cart'} className="btn btn-pri">
-            {lines.length === 0 ? 'Tiếp tục mua sắm' : 'Về giỏ hàng'}
+          <Link to={empty ? '/' : back.to} className="btn btn-pri">
+            {empty ? 'Tiếp tục mua sắm' : back.text}
           </Link>
         </div>
       </div>
@@ -155,7 +183,7 @@ export default function CheckoutPage() {
 
   return (
     <div data-screen="MH-07" className="flex flex-col pb-4">
-      <CheckoutSteps current={2} />
+      <CheckoutSteps current={2} direct={direct !== null} />
       <h1 className="h1 my-3">Thông tin đặt hàng</h1>
 
       {shortage && (
@@ -167,9 +195,11 @@ export default function CheckoutPage() {
           <button
             type="button"
             className="btn btn-danger btn-sm"
-            onClick={() => void navigate('/cart', { state: { outOfStock: true } })}
+            onClick={() =>
+              void navigate(back.to, direct ? undefined : { state: { outOfStock: true } })
+            }
           >
-            Về giỏ hàng để chỉnh sửa
+            {direct ? back.text : 'Về giỏ hàng để chỉnh sửa'}
           </button>
         </div>
       )}
@@ -323,9 +353,11 @@ export default function CheckoutPage() {
         <OrderTotals
           title={`Đơn hàng (${count} sản phẩm)`}
           action={
-            <Link to="/cart" className="link text-[13px]">
-              Sửa giỏ hàng
-            </Link>
+            (!direct || only) && (
+              <Link to={back.to} className="link text-[13px]">
+                {direct ? 'Đổi số lượng' : 'Sửa giỏ hàng'}
+              </Link>
+            )
           }
           lines={lines.map((l) => ({
             key: l.product.id,
@@ -339,9 +371,14 @@ export default function CheckoutPage() {
                 ? 'Vừa hết hàng'
                 : undefined,
           }))}
-          subtotal={cart.data.subtotal}
+          subtotal={checkout.subtotal}
           shippingFee={SHIPPING_FEE}
         >
+          {direct && cartCount > 0 && (
+            <p className="note info m-0">
+              Đơn chỉ gồm sản phẩm ở trên. {cartCount} sản phẩm trong giỏ hàng vẫn giữ nguyên.
+            </p>
+          )}
           {shortage ? (
             <button type="button" className="btn btn-lg w-full" disabled>
               Không thể đặt hàng

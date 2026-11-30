@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { ApiError, useMockPayment, useMyOrder, useSubmitMockPayment } from '@/api'
 import { CheckoutSteps } from '@/components/shop/CheckoutSteps'
 import { MockQr } from '@/components/shop/MockQr'
@@ -16,6 +16,8 @@ import { NotFoundPage } from '@/pages/StatusPages'
  */
 export default function PaymentSimPage() {
   const paymentId = Number(useParams().paymentId)
+  // Trang đặt hàng báo đơn không đi qua giỏ; tải lại trang vẫn còn trong lịch sử trình duyệt.
+  const direct = Boolean((useLocation().state as { direct?: boolean } | null)?.direct)
   const navigate = useNavigate()
   const payment = useMockPayment(paymentId)
   const order = useMyOrder(payment.data?.order_id ?? 0, Boolean(payment.data))
@@ -47,7 +49,7 @@ export default function PaymentSimPage() {
 
   return (
     <div data-screen="MH-08" className="flex flex-col pb-4">
-      <CheckoutSteps current={3} />
+      <CheckoutSteps current={3} direct={direct} />
       <div className="mt-3 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <section className="blk flex flex-col gap-4 p-5">
           <div className="note warn items-center">

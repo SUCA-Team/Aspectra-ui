@@ -127,7 +127,7 @@ describe('MH-06 → MH-09 Luồng đặt hàng', () => {
     expect(text()).toContain('✓ Đã thanh toán')
   })
 
-  it('trực tuyến thất bại → đơn hủy, hoàn kho; "Đặt lại đơn hàng" thêm lại vào giỏ rồi sang đặt hàng', async () => {
+  it('trực tuyến thất bại → đơn hủy, hoàn kho; "Đặt lại đơn hàng" chỉ đặt lại đúng đơn đó, không kèm hàng trong giỏ', async () => {
     await buyerWithCart([[A51, 1]])
     const { data: order } = await http.post(
       '/orders',
@@ -140,9 +140,35 @@ describe('MH-06 → MH-09 Luồng đặt hàng', () => {
     await waitFor(() => text().includes('Thanh toán không thành công'))
     expect(text()).toContain('Đã hủy')
 
-    await submit('Đặt lại đơn hàng')
+    await cartApi.add({ product_id: 7, quantity: 1 })
+    await clickByText('Đặt lại đơn hàng', 'a')
     await waitFor(() => router.state.location.pathname === '/checkout')
+    expect(router.state.location.search).toBe(`?buy=${A51}:1`)
     await waitFor(() => text().includes('Đơn hàng (1 sản phẩm)'))
+  })
+
+  it('mua ngay: đặt xong chỉ có sản phẩm đó trong đơn, giỏ hàng còn nguyên', async () => {
+    await buyerWithCart([[7, 2]])
+    const router = await renderAt(`/checkout?buy=${A51}:1`)
+    await waitFor(() => text().includes('Thông tin đặt hàng'))
+    expect(text()).toContain('Chọn sản phẩm')
+    await fillCheckout()
+    await submit('Xác nhận đặt hàng')
+    await waitFor(() => router.state.location.pathname.startsWith('/checkout/result/'))
+    await waitFor(() => text().includes('6.320.000 ₫')) // 6.290.000 + 30.000
+    expect((await cartApi.get()).lines.map((l) => [l.product.id, l.quantity])).toEqual([[7, 2]])
+  })
+
+  it('mua ngay quá tồn kho → báo còn bao nhiêu, quay về trang sản phẩm; liên kết hỏng không đặt nhầm cả giỏ', async () => {
+    await buyerWithCart([[A51, 1]])
+    const router = await renderAt(`/checkout?buy=${LIVE_4}:99`)
+    await waitFor(() => text().includes('Không đặt được sản phẩm này'))
+    expect(text()).toMatch(/Vsmart Live 4 chỉ còn \d+ sản phẩm/)
+    await clickByText('Về trang sản phẩm', 'a')
+    await waitFor(() => router.state.location.pathname === `/products/${LIVE_4}`)
+
+    await renderAt('/checkout?buy=abc')
+    await waitFor(() => text().includes('Chưa chọn sản phẩm để đặt'))
   })
 
   it('mở lại trang thanh toán của đơn đã thanh toán → báo đã thanh toán, không cho thanh toán lại', async () => {

@@ -35,6 +35,7 @@ import { isStaffRole } from '@/constants/roles'
 import { formatPercent, formatStar, formatVnd } from '@/lib/format'
 import { PHONES } from '@/config/categories'
 import { starPoints } from '@/lib/star'
+import { directCheckoutPath } from '@/lib/checkout'
 import { useListParams } from '@/lib/use-list'
 import { NotFoundPage } from '@/pages/StatusPages'
 import { isSessionValid, useAuthStore } from '@/stores/auth-store'
@@ -223,7 +224,11 @@ function BuyBox({ product }: { product: ProductDetail }) {
     soldOut ||
     (addToCart.error instanceof ApiError && addToCart.error.code === 'PRODUCT_UNAVAILABLE')
 
-  const submit = (thenCheckout: boolean) => {
+  // Mua ngay: sang đặt hàng với đúng sản phẩm này, không qua giỏ và không kèm hàng trong giỏ. Chưa
+  // đăng nhập thì guard của /checkout đưa qua đăng nhập rồi trở lại bước đặt hàng.
+  const buyNow = () => navigate(directCheckoutPath([{ product_id: product.id, quantity }]))
+
+  const submit = () => {
     // Chưa đăng nhập: đăng nhập rồi quay lại đúng trang sản phẩm (UC24 luồng 1a).
     if (!hasSession) {
       void navigate(`/login?next=${encodeURIComponent(location.pathname + location.search)}`)
@@ -233,10 +238,7 @@ function BuyBox({ product }: { product: ProductDetail }) {
     addToCart.mutate(
       { product_id: product.id, quantity },
       {
-        onSuccess: () => {
-          if (thenCheckout) void navigate('/checkout')
-          else setAdded(true)
-        },
+        onSuccess: () => setAdded(true),
       },
     )
   }
@@ -318,8 +320,7 @@ function BuyBox({ product }: { product: ProductDetail }) {
             <button
               type="button"
               className="btn btn-sun btn-lg h-14 flex-col gap-0 leading-tight"
-              disabled={addToCart.isPending}
-              onClick={() => submit(true)}
+              onClick={() => void buyNow()}
             >
               MUA NGAY
               <span className="text-xs font-medium">Giao tận nơi hoặc COD</span>
@@ -328,7 +329,7 @@ function BuyBox({ product }: { product: ProductDetail }) {
               type="button"
               className="btn btn-out btn-lg h-14"
               disabled={addToCart.isPending}
-              onClick={() => submit(false)}
+              onClick={submit}
             >
               Thêm vào giỏ
             </button>
