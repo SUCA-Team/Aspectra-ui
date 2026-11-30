@@ -77,7 +77,7 @@ describe('Vòng đời: cần xử lý → đang xử lý → đã xử lý', ()
     await expectApiError(moderationApi.release(BELOW_TAU), 409, 'INVALID_TRANSITION')
   })
 
-  it('hai chuyên viên: người sau không nhận, trả lại hay xử lý được mục người khác đang giữ; quá hạn thì nhận thay', async () => {
+  it('hai chuyên viên: người sau không nhận, trả lại hay xử lý được mục người khác đang giữ; quá 1 tiếng thì nhận thay', async () => {
     await cs()
     for (const call of [
       () => moderationApi.claim(OTHERS),
@@ -86,9 +86,14 @@ describe('Vòng đời: cần xử lý → đang xử lý → đã xử lý', ()
     ]) {
       await expectApiError(call(), 409, 'INVALID_TRANSITION')
     }
-    db.queue.find((i) => i.id === OTHERS)!.claimed_at = new Date(
-      Date.now() - 31 * 60_000,
-    ).toISOString()
+    const heldFor = (minutes: number) => {
+      db.queue.find((i) => i.id === OTHERS)!.claimed_at = new Date(
+        Date.now() - minutes * 60_000,
+      ).toISOString()
+    }
+    heldFor(59)
+    expect((await moderationApi.get(OTHERS)).can_claim).toBe(false)
+    heldFor(61)
     expect((await moderationApi.get(OTHERS)).can_claim).toBe(true)
     expect((await moderationApi.claim(OTHERS)).is_mine).toBe(true)
     // Người cũ không còn quyền trên mục này.

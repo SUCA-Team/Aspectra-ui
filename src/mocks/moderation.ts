@@ -14,8 +14,8 @@ import { EXTRA_REVIEWS, type MockQueueItem } from './data/queue'
 import type { MockUser } from './data/users'
 import { db, nextId, nowIso } from './db'
 
-/** Người giữ để quá thời hạn này thì chuyên viên khác nhận thay được (giả định của mock, BS-43). */
-export const CLAIM_TTL_MINUTES = 30
+/** Người giữ để quá thời hạn này thì chuyên viên khác nhận thay được (nhóm chốt 1 tiếng, BS-43). */
+export const CLAIM_TTL_MINUTES = 60
 
 export type SourceReview = Review & { product_id: number | null; order_item_id: number | null }
 

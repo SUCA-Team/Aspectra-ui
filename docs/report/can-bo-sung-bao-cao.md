@@ -168,12 +168,12 @@ Phần board còn lệch báo cáo, như tên người viết ở MH-02, τ = 0,
 |---|---|---|---|---|
 | (chưa có) | Hệ thống đưa vào, hoặc CSKH chuyển từ MH-18 | `pending` | Đánh giá chưa có mục chưa xong | Trả về mục đang có (200) |
 | `pending` | Nhận | `in_progress` | Chưa ai giữ | 409 `INVALID_TRANSITION` |
-| `in_progress` | Nhận lại | `in_progress` | Chính người đang giữ: không đổi gì. Người khác: chỉ khi người giữ để quá 30 phút | 409 `INVALID_TRANSITION` |
+| `in_progress` | Nhận lại | `in_progress` | Chính người đang giữ: không đổi gì. Người khác: chỉ khi người giữ để quá 1 tiếng | 409 `INVALID_TRANSITION` |
 | `in_progress` | Trả lại | `pending` | Người đang giữ | 409 `INVALID_TRANSITION` |
 | `in_progress` | Duyệt, sửa rồi duyệt, chuyển bộ phận, từ chối | `resolved` | Người đang giữ | 409 `INVALID_TRANSITION` |
 | `resolved` | Mọi thao tác | | Trạng thái cuối (mỗi nhãn chỉ rà soát một lần) | 409 `ALREADY_REVIEWED` |
 
-Nhận mục phải là một lệnh cập nhật có điều kiện, để hai người bấm cùng lúc chỉ một người được: `UPDATE … SET status = 'in_progress', assignee_id = :me, claimed_at = now() WHERE id = :id AND (status = 'pending' OR (status = 'in_progress' AND claimed_at < now() - interval '30 minutes'))`. Không có dòng nào đổi thì trả 409.
+Nhận mục phải là một lệnh cập nhật có điều kiện, để hai người bấm cùng lúc chỉ một người được: `UPDATE … SET status = 'in_progress', assignee_id = :me, claimed_at = now() WHERE id = :id AND (status = 'pending' OR (status = 'in_progress' AND claimed_at < now() - interval '1 hour'))`. Không có dòng nào đổi thì trả 409.
 
 **Điểm cuối** (quyền: CSKH)
 
@@ -186,7 +186,7 @@ Nhận mục phải là một lệnh cập nhật có điều kiện, để hai 
 | `POST /review-queue/{id}/release` (mới) | | 200 mục đã trả lại |
 | `POST /review-queue/{id}/resolve` (đã có) | `action`, `labels`, `target`, `reason` | 200 mục đã xử lý |
 
-Thứ tự mặc định: cần xử lý theo rủi ro cao trước, cùng mức thì chờ lâu trước; đang xử lý thì mục của người gọi trước; đã xử lý thì mới nhất trước. Mỗi mục kèm `is_mine` và `can_claim` do máy chủ tính, giao diện không lặp lại quy tắc 30 phút.
+Thứ tự mặc định: cần xử lý theo rủi ro cao trước, cùng mức thì chờ lâu trước; đang xử lý thì mục của người gọi trước; đã xử lý thì mới nhất trước. Mỗi mục kèm `is_mine` và `can_claim` do máy chủ tính, giao diện không lặp lại quy tắc 1 tiếng.
 
 **Kiểm tra của `resolve`** (sai trả 422 `VALIDATION_ERROR`)
 - `approve`: không được có nhãn đã sửa. `correct`: phải có ít nhất một nhãn khác mô hình.
@@ -201,9 +201,11 @@ Thứ tự mặc định: cần xử lý theo rủi ro cao trước, cùng mức
 
 **Bảng đề xuất** `review_queue_items`: `id`, `review_id`, `kind`, `status`, `risk`, `reasons` (jsonb), `assignee_id` null, `claimed_at` null, `action` null, `target` null, `reason` null, `resolver_id` null, `resolved_at` null, `created_at`. Ràng buộc: chỉ mục duy nhất một phần trên `review_id` với `status <> 'resolved'`; CHECK `in_progress` phải có `assignee_id` và `claimed_at`; CHECK `resolved` phải có `action`, `resolver_id`, `resolved_at`. Bảng `review_queue_events` (`item_id`, `type`, `actor_id` null, `note`, `created_at`) cho phần lịch sử.
 
-**Cần nhóm chốt**
-- Công thức mức rủi ro (nhóm giữ tạm tới khi nối backend và tinh chỉnh xong mô hình, 30/11). Mock dùng: gắn cờ spam hoặc ngôn từ, người viết sửa nhãn, hoặc nhãn dưới 60% là cao; không liên quan là thấp; còn lại là vừa.
-- Thời hạn giữ mục (mock: 30 phút).
+**Nhóm đã chốt (30/11)**
+- Thời hạn giữ mục: 1 tiếng. Quá hạn thì người khác nhận thay được; chưa ai nhận thay thì người giữ vẫn xử lý được.
+- Mức rủi ro: giữ công thức tạm tới khi nối backend và tinh chỉnh xong mô hình. Gắn cờ spam hoặc ngôn từ, người viết sửa nhãn, hoặc nhãn dưới 60% là cao; không liên quan là thấp; còn lại là vừa.
+
+**Cần ghi thêm vào báo cáo**
 - Bình luận CSKH chuyển tay từ MH-18 vẫn hiển thị cho tới khi xử lý; chỉ cổng kiểm duyệt tự động mới giữ lại.
 - `GET /reviews/search` thêm trường `queue` (`id`, `status`) để MH-18 biết đánh giá đã ở hàng đợi.
 
