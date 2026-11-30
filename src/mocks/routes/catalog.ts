@@ -8,6 +8,7 @@ import {
   isAspectCode,
   type Polarity,
 } from '@/constants/aspects'
+import { isServiceTarget, SERVICE_TARGETS } from '@/constants/moderation'
 import { fakeAnalyze } from '../analyzer'
 import { BRANDS } from '../data/catalog'
 import { db } from '../db'
@@ -29,13 +30,17 @@ const notFound = () => fail(404, 'NOT_FOUND', 'Không tìm thấy sản phẩm.'
 
 /**
  * Đánh giá của sản phẩm, mới nhất trước (Bảng 5.51). Đánh giá người mua vừa viết hiện ngay trên
- * trang sản phẩm (UC10 bước 6) với nhãn "Đã mua hàng" (source = user).
+ * trang sản phẩm (UC10 bước 6) với nhãn "Đã mua hàng" (source = user). Phản hồi dịch vụ tách khỏi
+ * đánh giá về sản phẩm (Bảng 5.8).
  */
-function reviewsOf(productId: number): Review[] {
+function reviewsOf(productId: number, target: string): Review[] {
   const product = findProduct(productId)!
   return visibleReviews()
     .filter(
       (r) => r.product_id === productId || (r.product_id === null && product.review_count > 0),
+    )
+    .filter((r) =>
+      target === 'service' ? isServiceTarget(r.feedback_target) : r.feedback_target === target,
     )
     .map(({ product_id: _p, order_item_id: _o, ...review }): Review => review)
     .sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''))
@@ -136,7 +141,13 @@ export const catalogHandlers = [
     if (aspect && !isAspectCode(aspect)) {
       return fail(422, 'VALIDATION_ERROR', 'Khía cạnh không hợp lệ.', { aspect: 'Không hợp lệ' })
     }
-    const pool = reviewsOf(product.id)
+    const target = url.searchParams.get('target') ?? 'product'
+    if (!['product', 'service', ...SERVICE_TARGETS].includes(target)) {
+      return fail(422, 'VALIDATION_ERROR', 'Đối tượng phản hồi không hợp lệ.', {
+        target: 'Không hợp lệ',
+      })
+    }
+    const pool = reviewsOf(product.id, target)
     const filtered =
       aspect || polarity
         ? pool.filter((r) =>

@@ -16,6 +16,7 @@ import { SearchEmptyIcon } from '@/components/icons'
 import { Commitments } from '@/components/product/Commitments'
 import { PhoneArt } from '@/components/product/PhoneArt'
 import { ProductCard } from '@/components/product/ProductCard'
+import { ServiceFeedback } from '@/components/product/ServiceFeedback'
 import { ReviewItem } from '@/components/review/ReviewItem'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { ListFooter } from '@/components/ui/ListFooter'
@@ -155,6 +156,7 @@ function ProductView({ product }: { product: ProductDetail }) {
         </section>
       )}
 
+      <ServiceFeedback productId={product.id} />
       <SimilarProducts product={product} />
     </div>
   )

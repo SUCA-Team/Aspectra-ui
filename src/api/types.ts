@@ -20,6 +20,7 @@ import type {
   QueueReasonCode,
   QueueRisk,
   QueueStatus,
+  ServiceTarget,
 } from '@/constants/moderation'
 import type {
   ManualStockReason,
@@ -161,12 +162,19 @@ export interface Review {
   source: ReviewSource
   created_at: string | null
   aspects: ReviewAspectLabel[]
+  /** Đối tượng phản hồi (Bảng 5.7); không có trường này coi là về sản phẩm. */
+  feedback_target?: FeedbackTarget
 }
 
 /** Sắp xếp mới nhất trước; size mặc định 10, tối đa 50. */
 export interface ReviewListParams extends PageParams {
   aspect?: AspectCode
   polarity?: Polarity
+  /**
+   * Đề xuất BS-44: mặc định product; service là gộp người bán, vận chuyển, nền tảng (mục phản hồi
+   * dịch vụ riêng, Bảng 5.8).
+   */
+  target?: 'product' | 'service' | ServiceTarget
 }
 
 export interface AspectInfo {

@@ -202,11 +202,16 @@ Thứ tự mặc định: cần xử lý theo rủi ro cao trước, cùng mức
 **Bảng đề xuất** `review_queue_items`: `id`, `review_id`, `kind`, `status`, `risk`, `reasons` (jsonb), `assignee_id` null, `claimed_at` null, `action` null, `target` null, `reason` null, `resolver_id` null, `resolved_at` null, `created_at`. Ràng buộc: chỉ mục duy nhất một phần trên `review_id` với `status <> 'resolved'`; CHECK `in_progress` phải có `assignee_id` và `claimed_at`; CHECK `resolved` phải có `action`, `resolver_id`, `resolved_at`. Bảng `review_queue_events` (`item_id`, `type`, `actor_id` null, `note`, `created_at`) cho phần lịch sử.
 
 **Cần nhóm chốt**
-- Công thức mức rủi ro. Mock tạm dùng: gắn cờ spam hoặc ngôn từ, người viết sửa nhãn, hoặc nhãn dưới 60% là cao; không liên quan là thấp; còn lại là vừa.
+- Công thức mức rủi ro (nhóm giữ tạm tới khi nối backend và tinh chỉnh xong mô hình, 30/11). Mock dùng: gắn cờ spam hoặc ngôn từ, người viết sửa nhãn, hoặc nhãn dưới 60% là cao; không liên quan là thấp; còn lại là vừa.
 - Thời hạn giữ mục (mock: 30 phút).
 - Bình luận CSKH chuyển tay từ MH-18 vẫn hiển thị cho tới khi xử lý; chỉ cổng kiểm duyệt tự động mới giữ lại.
-- MH-02 chưa có "mục phản hồi dịch vụ riêng" (Bảng 5.8, hành động B); tạm thời bình luận loại này vẫn nằm trong danh sách đánh giá.
 - `GET /reviews/search` thêm trường `queue` (`id`, `status`) để MH-18 biết đánh giá đã ở hàng đợi.
+
+### BS-44: Mục phản hồi dịch vụ trên trang sản phẩm [Vừa]
+- Bảng 5.8 (hành động B) ghi bình luận về người bán, vận chuyển, nền tảng hiển thị "ở mục phản hồi dịch vụ riêng" và không tính vào thống kê, nhưng Bảng 5.52 (MH-02) chưa có mục này và `GET /products/{id}/reviews` chưa phân biệt đối tượng.
+- **Đề xuất:** thêm tham số `target` cho `GET /products/{id}/reviews`: `product` (mặc định), `service` (gộp ba loại), `seller`, `shipping`, `platform`; giá trị khác trả 422. Mỗi đánh giá kèm `feedback_target`. Thêm mục "Phản hồi về dịch vụ" vào thành phần của MH-02.
+- **Cần nói rõ ở 5.3.6:** số sao và số đánh giá của sản phẩm (`avg_star`, `review_count`) chỉ tính bình luận có đối tượng là sản phẩm, để khớp "chỉ loại thứ nhất nên tính vào điểm của sản phẩm" (QT-02).
+- **Frontend đang làm:** mục riêng dưới danh sách đánh giá, lọc theo ba loại, phân trang; không có phản hồi thì ẩn. Cùng cờ `PHASE2.moderation`: backend chưa hỗ trợ `target` thì phải tắt cờ, nếu không mục này sẽ lặp lại đánh giá sản phẩm.
 
 ## Chỗ báo cáo tự đánh dấu chưa xong
 

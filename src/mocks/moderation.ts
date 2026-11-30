@@ -10,7 +10,7 @@ import type {
 import { ASPECT_CODES, type AspectCode, type Polarity } from '@/constants/aspects'
 import type { FeedbackTarget, ModerationStatus, QueueKind, QueueRisk } from '@/constants/moderation'
 import { REVIEWS } from './data/catalog'
-import { HELD_REVIEWS, type MockQueueItem } from './data/queue'
+import { EXTRA_REVIEWS, type MockQueueItem } from './data/queue'
 import type { MockUser } from './data/users'
 import { db, nextId, nowIso } from './db'
 
@@ -32,7 +32,7 @@ export function allReviews(): SourceReview[] {
       product_id: r.product_id,
       order_item_id: r.order_item_id,
     })),
-    ...HELD_REVIEWS.map((r) => ({ ...r, order_item_id: null })),
+    ...EXTRA_REVIEWS.map((r) => ({ ...r, order_item_id: null })),
     ...REVIEWS.map((r) => ({ ...r, product_id: null, order_item_id: null })),
   ]
 }
@@ -47,7 +47,11 @@ export const moderationOf = (reviewId: number) =>
 export const visibleReviews = () =>
   allReviews()
     .filter((r) => moderationOf(r.id).status === 'visible')
-    .map((r) => ({ ...r, aspects: db.settledLabels.get(r.id) ?? r.aspects }))
+    .map((r) => ({
+      ...r,
+      aspects: db.settledLabels.get(r.id) ?? r.aspects,
+      feedback_target: moderationOf(r.id).target,
+    }))
 
 /** Phần người viết sửa: của đánh giá thật, hoặc của dữ liệu mẫu. */
 function authorEdits(item: MockQueueItem): Map<AspectCode, Polarity | null> {

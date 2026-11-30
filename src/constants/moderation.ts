@@ -101,6 +101,18 @@ export const FEEDBACK_TARGET_LABELS: Record<FeedbackTarget, string> = {
   platform: 'Nền tảng',
   irrelevant: 'Không liên quan',
 }
+/** Phản hồi dịch vụ (Bảng 5.8, hành động B): mục riêng trên MH-02, không tính vào điểm sản phẩm. */
+export const SERVICE_TARGETS = ['seller', 'shipping', 'platform'] as const
+export type ServiceTarget = (typeof SERVICE_TARGETS)[number]
+/** Tên gọi với người mua, dễ hiểu hơn nhãn nội bộ của Bảng 5.7. */
+export const SERVICE_TARGET_NAMES: Record<ServiceTarget, string> = {
+  seller: 'Nhân viên tư vấn',
+  shipping: 'Giao hàng, đóng gói',
+  platform: 'Website, thanh toán',
+}
+export const isServiceTarget = (t: FeedbackTarget | undefined): t is ServiceTarget =>
+  (SERVICE_TARGETS as readonly (FeedbackTarget | undefined)[]).includes(t)
+
 const SERVICE_EFFECT =
   'Hiện ở phản hồi dịch vụ, không tính vào điểm sản phẩm, chuyển bộ phận phụ trách.'
 export const FEEDBACK_TARGET_EFFECTS: Record<FeedbackTarget, string> = {

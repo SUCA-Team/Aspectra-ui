@@ -38,14 +38,14 @@ export interface MockQueueItem {
   created_at: string
 }
 
-type HeldReview = Review & { product_id: number }
-const held = (
+type ExtraReview = Review & { product_id: number }
+const extra = (
   id: number,
   product_id: number,
   star: number,
   created_at: string | null,
   content: string,
-): HeldReview => ({
+): ExtraReview => ({
   id,
   product_id,
   star,
@@ -55,21 +55,25 @@ const held = (
   aspects: [],
 })
 
-/** Đánh giá bị cổng kiểm duyệt giữ lại hoặc được xếp là không liên quan. */
-export const HELD_REVIEWS: HeldReview[] = [
-  held(501, 14, 5, '2026-11-27', 'Mua máy giá rẻ hơn liên hệ zalo 09xx xxx xxx, có trả góp 0%.'),
-  held(502, 9, 1, '2026-11-26', 'Nhân viên ăn nói xấc xược, gọi xác nhận đơn mà như quát khách.'),
-  held(503, 2, 5, null, 'abc test 123'),
-  held(504, 10, 5, '2026-11-25', 'Tốt tốt tốt tốt tốt tốt tốt tốt tốt.'),
-  held(
+/** Đánh giá ngoài kho REVIEWS: bị giữ, không liên quan, hoặc về dịch vụ. */
+export const EXTRA_REVIEWS: ExtraReview[] = [
+  extra(501, 14, 5, '2026-11-27', 'Mua máy giá rẻ hơn liên hệ zalo 09xx xxx xxx, có trả góp 0%.'),
+  extra(502, 9, 1, '2026-11-26', 'Nhân viên ăn nói xấc xược, gọi xác nhận đơn mà như quát khách.'),
+  extra(503, 2, 5, null, 'abc test 123'),
+  extra(504, 10, 5, '2026-11-25', 'Tốt tốt tốt tốt tốt tốt tốt tốt tốt.'),
+  extra(
     505,
     11,
     4,
     '2026-11-28',
     'Săn mã giảm giá sốc tại shop khác, vào link trong trang cá nhân.',
   ),
-  held(506, 7, 1, '2026-11-24', 'Hộp móp hết, shipper quăng hàng trước cửa rồi đi.'),
-  held(507, 14, 5, '2026-11-23', 'Bấm vào đây nhận quà miễn phí, số lượng có hạn.'),
+  extra(506, 7, 1, '2026-11-24', 'Hộp móp hết, shipper quăng hàng trước cửa rồi đi.'),
+  extra(507, 14, 5, '2026-11-23', 'Bấm vào đây nhận quà miễn phí, số lượng có hạn.'),
+  // Về dịch vụ: hệ thống tự phân loại, hiển thị ngay ở mục riêng, không qua hàng đợi (Bảng 5.8).
+  extra(508, 12, 2, '2026-11-18', 'Giao trễ hai ngày so với hẹn, gọi hỏi thì báo kẹt hàng.'),
+  extra(509, 12, 5, '2026-11-12', 'Nhân viên tư vấn kỹ, trả lời tin nhắn nhanh, rất nhiệt tình.'),
+  extra(510, 12, 3, '2026-11-05', 'Web hay lỗi lúc thanh toán, thử lại ba lần mới đặt được.'),
 ]
 
 export const seedModeration = () =>
@@ -81,6 +85,9 @@ export const seedModeration = () =>
     [505, { status: 'held', target: 'irrelevant' }],
     [506, { status: 'visible', target: 'shipping' }],
     [507, { status: 'rejected', target: 'irrelevant' }],
+    [508, { status: 'visible', target: 'shipping' }],
+    [509, { status: 'visible', target: 'seller' }],
+    [510, { status: 'visible', target: 'platform' }],
   ])
 
 const TRANG = { id: 3, name: 'Phạm Thu Trang' }

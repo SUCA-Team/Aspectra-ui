@@ -6,7 +6,10 @@
 export const PHASE2 = {
   /** C7, B5 — MH-14 gửi yêu cầu hỗ trợ, MH-20 xử lý yêu cầu. */
   support: false,
-  /** B3 — MH-19 hàng đợi sàng lọc và nút chuyển vào hàng đợi trên MH-18. Đã hiện thực 30/11. */
+  /**
+   * B3, A3 — MH-19 hàng đợi sàng lọc, nút chuyển vào hàng đợi trên MH-18 và mục phản hồi dịch vụ
+   * trên MH-02 (BS-43, BS-44). Đã hiện thực 30/11; backend chưa có thì tắt.
+   */
   moderation: true,
   /** B4, S3 — cảnh báo bất thường và kết xuất trên MH-15. */
   dashboardAlerts: false,

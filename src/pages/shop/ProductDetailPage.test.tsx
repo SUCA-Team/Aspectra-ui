@@ -41,6 +41,24 @@ describe('MH-02 Chi tiết sản phẩm', () => {
     )
   })
 
+  it('phản hồi dịch vụ nằm ở mục riêng, không lẫn vào đánh giá sản phẩm; lọc theo loại giữ trên URL; không có thì ẩn mục', async () => {
+    const router = await renderAt(A51)
+    const service = () => [...view().querySelectorAll('#phan-hoi-dich-vu article')]
+    await waitFor(() => service().length === 3 && reviewArticles().length > 0)
+    expect(reviewArticles().some((a) => a.textContent!.includes('Giao trễ hai ngày'))).toBe(false)
+    expect(text()).toContain('Không tính vào điểm của máy')
+    await clickByText('Giao hàng, đóng gói', '#phan-hoi-dich-vu button')
+    await waitFor(() => router.state.location.search === '?service=shipping')
+    await waitFor(() => service().length === 1)
+    expect(service()[0]!.textContent).toContain('Giao trễ hai ngày')
+  })
+
+  it('máy không có phản hồi dịch vụ thì không hiện mục này', async () => {
+    await renderAt('/products/1')
+    await waitFor(() => reviewArticles().length > 0)
+    expect(view().querySelector('#phan-hoi-dich-vu')).toBeNull()
+  })
+
   it('chưa đăng nhập bấm Thêm vào giỏ → sang đăng nhập rồi quay lại trang sản phẩm (UC24 luồng 1a)', async () => {
     const router = await renderAt(A51)
     await waitFor(() => text().includes('Thêm vào giỏ'))

@@ -13,8 +13,8 @@ import {
   FEEDBACK_TARGET_LABELS,
   FEEDBACK_TARGETS,
   LABEL_CHOICES,
+  isServiceTarget,
   REJECT_REASONS,
-  type FeedbackTarget,
 } from '@/constants/moderation'
 import { formatPercent } from '@/lib/format'
 import { isConflict, polarityName, queueErrorText } from '@/lib/moderation'
@@ -25,8 +25,6 @@ const CHOICE_TONE: Record<string, string> = {
   negative: 'bg-neg-fg text-white',
   none: 'bg-ink-2 text-white',
 }
-/** Bộ phận nhận phản hồi dịch vụ (Bảng 5.8, hành động B). */
-const SERVICE: FeedbackTarget[] = ['seller', 'shipping', 'platform']
 
 /**
  * Bốn thao tác của UC17 bước 3 gói trong một nút chính: nút đổi theo việc chuyên viên đã sửa (giữ
@@ -76,7 +74,7 @@ export function ResolveForm(props: {
           : { action: 'approve' },
     )
   const submitText = retarget
-    ? SERVICE.includes(target)
+    ? isServiceTarget(target)
       ? `Chuyển bộ phận ${FEEDBACK_TARGET_LABELS[target].toLowerCase()}`
       : target === 'product'
         ? 'Đổi về sản phẩm và đăng'
@@ -143,7 +141,7 @@ export function ResolveForm(props: {
           ))}
         </div>
         <p className="m-0 text-[13px] text-ink-2">{FEEDBACK_TARGET_EFFECTS[target]}</p>
-        {retarget && SERVICE.includes(target) && (
+        {retarget && isServiceTarget(target) && (
           <label className="field">
             <span className="text-[13px] font-semibold text-ink-2">
               Ghi chú cho bộ phận nhận (không bắt buộc)

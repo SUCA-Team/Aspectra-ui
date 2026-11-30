@@ -204,6 +204,17 @@ describe('Bốn thao tác (UC17 bước 3, 4)', () => {
     })
     expect(done.review).toMatchObject({ moderation_status: 'visible', feedback_target: 'shipping' })
     expect(done.resolution).toMatchObject({ target: 'shipping', reason: 'Nhờ xem lại' })
+    const ids = async (target?: 'service' | 'shipping' | 'seller') =>
+      (await catalogApi.listProductReviews(9, { target, size: 50 })).items.map((r) => r.id)
+    expect(await ids()).not.toContain(502)
+    expect(await ids('service')).toEqual([502])
+    expect(await ids('shipping')).toEqual([502])
+    expect(await ids('seller')).toEqual([])
+    await expectApiError(
+      catalogApi.listProductReviews(9, { target: 'x' as 'service' }),
+      422,
+      'VALIDATION_ERROR',
+    )
   })
 })
 

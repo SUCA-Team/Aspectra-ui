@@ -61,6 +61,7 @@ Giữ nguyên theo D.1: phông Be Vietnam Pro, bo góc, cỡ nút và vùng ch�
 | MH-12, MH-15 → MH-18, MH-21 → MH-23 | Chỉ MH-12 có sắp xếp theo thời gian chờ. | Tiêu đề cột không bấm được. Code (30/11): bấm tiêu đề cột hoặc dùng ô "Sắp xếp" để xếp hai chiều theo mọi cột (BS-42). |
 | Chân trang | Một dòng nhắc thanh toán trực tuyến là giả lập (mục 5.3.8). | "Sản phẩm học thuật, thanh toán trực tuyến là giả lập." Phần "Sản phẩm học thuật" là ghi chú trình diễn, nằm ngoài ngoại lệ duy nhất. |
 | MH-02 | Không hiện tên người viết; đánh giá của người mua trên hệ thống có nhãn **Đã mua hàng** (Bảng 5.52). | Hiện tên viết tắt, ví dụ "Trần Minh K."; nhãn ghi "✓ Đã mua tại Aspectra". |
+| MH-02 | Bảng 5.8: phản hồi về người bán, vận chuyển, nền tảng hiển thị ở mục riêng. | Chưa vẽ. Code (30/11): mục "Phản hồi về dịch vụ" dưới danh sách đánh giá (BS-44). |
 | MH-03 | Câu giải thích "được xếp cao vì …" (UC04 bước 6); khía cạnh dưới 8 lượt nhắc nêu chưa đủ dữ liệu (luồng 6a). | Mọi hạng ghi "Xếp hạng như vậy vì …". Code (chốt 29/11): ba hạng đầu ghi "Được xếp cao vì …", hạng sau giữ câu của board, thêm câu chưa đủ dữ liệu. |
 | MH-03 | Không quy định mức giá. | Ba mức chồng nhau (dưới 4, 4–7, dưới 9 triệu). Code dùng bốn mức của MH-01, có nút **Áp dụng khoảng giá** và báo lỗi tại ô. |
 | Thanh đầu trang | "nút Danh mục" (mục 5.3.8), chưa tả nội dung. | Board: nút dẫn về trang chủ. Code: menu theo ngành hàng gồm hãng, mức giá, nhu cầu, khám phá, máy mới về; thêm ngành hàng bằng cấu hình (BS-41). |
