@@ -317,6 +317,27 @@ describe('Bổ sung của Bảng C.1: CSKH xem đơn, mật khẩu ban đầu, n
     )
   })
 
+  it('BS-42: sort_by, order sắp trước khi chia trang; cột hoặc chiều sai → 422', async () => {
+    await loginAs(ACCOUNTS.category)
+    const [a, b] = await Promise.all(
+      [1, 2].map((page) =>
+        adminApi.listProducts({ sort_by: 'price', order: 'desc', page, size: 10 }),
+      ),
+    )
+    const prices = [...a!.items, ...b!.items].map((p) => p.price)
+    expect(prices).toEqual([...prices].sort((x, y) => y - x))
+    await expectApiError(
+      adminApi.listProducts({ sort_by: 'sku' as 'name' }),
+      422,
+      'VALIDATION_ERROR',
+    )
+    await expectApiError(
+      adminApi.listProducts({ sort_by: 'name', order: 'up' as 'asc' }),
+      422,
+      'VALIDATION_ERROR',
+    )
+  })
+
   it('UC15: lọc sắp hết (tồn 1–5) và hết hàng (tồn 0)', async () => {
     await loginAs(ACCOUNTS.category)
     const low = await adminApi.listProducts({ stock_state: 'low', size: 50 })

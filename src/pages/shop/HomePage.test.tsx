@@ -1,4 +1,5 @@
 /** MH-01 · Trang chủ và danh mục (UC01; TC-01 → TC-04 ở mức giao diện). */
+import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { clickByText, renderAt, text, view, waitFor } from '@/test/render-app'
 
@@ -6,6 +7,18 @@ import { clickByText, renderAt, text, view, waitFor } from '@/test/render-app'
 const cards = () => [
   ...view().querySelectorAll<HTMLElement>('section[aria-labelledby="h-catalog"] article.card'),
 ]
+
+const footerSelectId = () =>
+  CSS.escape(
+    [...view().querySelectorAll('label')].find((l) => l.textContent!.startsWith('Mỗi trang'))!
+      .htmlFor,
+  )
+async function choose(select: HTMLSelectElement, value: string) {
+  await act(async () => {
+    select.value = value
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+}
 
 describe('MH-01 Trang chủ và danh mục', () => {
   it('lưới 20 sản phẩm mỗi trang, phân trang theo số; thẻ có giá, số sao, nhãn Mới về / Tạm hết hàng', async () => {
@@ -57,7 +70,7 @@ describe('MH-01 Trang chủ và danh mục', () => {
     expect(ranks()[0]!.children[0]!.textContent).toMatch(/Galaxy M31.*87.*26 lượt/)
 
     const budget = () => view().querySelector('section[aria-labelledby="h-budget"]')!
-    await waitFor(() => budget().querySelectorAll('article.card').length === 5)
+    await waitFor(() => budget().querySelectorAll('article.card').length === 11)
     await clickByText('Trên 13 triệu')
     await waitFor(() => budget().textContent!.includes('iPhone 11'))
     expect(router.state.location.search).toBe('')
@@ -74,9 +87,25 @@ describe('MH-01 Trang chủ và danh mục', () => {
     const m31 = cards().find((c) => c.textContent!.includes('Galaxy M31'))!
     expect(m31.querySelector('.corner')!.textContent).toBe('96% khen pin 26 lượt')
     expect(m31.textContent).toMatch(/Hay bị chê: tính năng \d+%, \d+ lượt/)
-    expect(m31.querySelector('button')!.getAttribute('aria-label')).toBe(
-      'Thêm vào giỏ: Samsung Galaxy M31',
-    )
+    expect(m31.querySelector('[aria-label="Thêm vào giỏ: Samsung Galaxy M31"]')).not.toBeNull()
+  })
+
+  it('chọn số sản phẩm mỗi trang: giữ trên URL, về trang 1, không quay lại phần giới thiệu', async () => {
+    const router = await renderAt('/?page=2')
+    await waitFor(() => cards().length === 3)
+    const size = view().querySelector<HTMLSelectElement>('#' + footerSelectId())!
+    expect([...size.options].map((o) => o.value)).toEqual(['10', '20', '50'])
+    await choose(size, '10')
+    await waitFor(() => router.state.location.search === '?size=10')
+    await waitFor(() => cards().length === 10)
+    expect(text()).toContain('Hiển thị 1–10 trong 23 sản phẩm')
+    expect(view().querySelector('section[aria-label="Cam kết của cửa hàng"]')).toBeNull()
+  })
+
+  it('trang vượt danh sách → về trang cuối', async () => {
+    const router = await renderAt('/?page=9&size=10')
+    await waitFor(() => router.state.location.search === '?page=3&size=10')
+    await waitFor(() => cards().length === 3)
   })
 
   it('sắp xếp giá thấp → cao', async () => {

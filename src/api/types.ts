@@ -45,6 +45,15 @@ export interface PageParams {
 }
 
 /**
+ * Sắp xếp theo cột ở khu nhân viên. Chưa có trong Bảng 5.51 và Phụ lục C (đề xuất BS-42); cột không
+ * hợp lệ → 422 VALIDATION_ERROR.
+ */
+export interface SortParams<K extends string> {
+  sort_by?: K
+  order?: 'asc' | 'desc'
+}
+
+/**
  * Cấu trúc lỗi thống nhất (mục 5.3.7): mã lỗi dạng chữ (Bảng C.2), thông điệp cho người dùng,
  * chi tiết theo từng trường nếu có.
  */
@@ -396,7 +405,10 @@ export interface CancelOrderRequest {
   reason: string
 }
 
-export interface StaffOrderListParams extends PageParams {
+export type StaffOrderColumn =
+  'code' | 'created_at' | 'customer_name' | 'total' | 'status' | 'payment'
+
+export interface StaffOrderListParams extends PageParams, SortParams<StaffOrderColumn> {
   status?: OrderStatus
   /** Tìm theo mã đơn. */
   q?: string
@@ -504,7 +516,9 @@ export interface AdminProduct extends ProductDetail {
 
 export type StockState = 'low' | 'out'
 
-export interface AdminProductListParams extends PageParams {
+export type AdminProductColumn = 'name' | 'price' | 'stock' | 'avg_star' | 'status'
+
+export interface AdminProductListParams extends PageParams, SortParams<AdminProductColumn> {
   q?: string
   brand_id?: number
   /** low: tồn kho từ 1 đến 5; out: bằng 0. */
@@ -550,7 +564,9 @@ export interface CreateStockMovementResponse {
 }
 
 /** UC16 — tra cứu đánh giá. */
-export interface ReviewSearchParams extends PageParams {
+export type ReviewSearchColumn = 'created_at' | 'star' | 'product' | 'confidence' | 'source'
+
+export interface ReviewSearchParams extends PageParams, SortParams<ReviewSearchColumn> {
   product_id?: number
   aspect?: AspectCode
   polarity?: Polarity
@@ -587,7 +603,9 @@ export interface AdminUser {
   last_login_at?: string | null
 }
 
-export interface AdminUserListParams extends PageParams {
+export type AdminUserColumn = 'full_name' | 'role' | 'is_locked' | 'last_login_at'
+
+export interface AdminUserListParams extends PageParams, SortParams<AdminUserColumn> {
   role?: UserRole
 }
 
@@ -606,6 +624,10 @@ export interface UpdateUserRequest {
   role?: UserRole
   is_locked?: boolean
 }
+
+export type AuditLogColumn = 'created_at' | 'actor' | 'action' | 'target'
+
+export interface AuditLogListParams extends PageParams, SortParams<AuditLogColumn> {}
 
 /** GET /admin/audit-logs: người thực hiện, thao tác, đối tượng, thời điểm; mới nhất trước. */
 export interface AuditLog {

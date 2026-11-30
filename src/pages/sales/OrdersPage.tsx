@@ -1,27 +1,25 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { useStaffOrders, type StaffOrderSummary } from '@/api'
+import { useStaffOrders, type StaffOrderColumn, type StaffOrderSummary } from '@/api'
 import { OrderStatusBadge } from '@/components/orders/StatusBadge'
 import { ErrorNote } from '@/components/ui/ErrorNote'
-import { Pagination } from '@/components/ui/Pagination'
-import {
-  ORDER_STATUS_LABELS,
-  STAFF_ORDER_SORTS,
-  type OrderStatus,
-  type StaffOrderSort,
-} from '@/constants/orders'
+import { ListFooter } from '@/components/ui/ListFooter'
+import { SortableTh } from '@/components/ui/SortableTh'
+import { SortBar } from '@/components/ui/SortBar'
+import { ORDER_STATUS_LABELS, type OrderStatus } from '@/constants/orders'
 import { formatDayTime, formatVnd } from '@/lib/format'
-import { rangeText } from '@/lib/pagination'
 import { paymentText, WAITING_ALERT_MINUTES, waitingMinutes, waitingText } from '@/lib/orders'
+import type { SortColumn } from '@/lib/sort'
+import { useListParams } from '@/lib/use-list'
 
 /**
  * MH-12 · Bán hàng: danh sách đơn — UC28 (Bảng 5.52).
  * Thẻ đếm theo trạng thái và số đơn cần hoàn tiền (counts); bảng đơn lọc theo trạng thái, tìm theo
- * mã, sắp theo thời gian chờ (waiting_longest | newest); nhãn cần hoàn tiền; phân trang.
+ * mã, sắp theo thời gian chờ (waiting_longest | newest) hoặc theo từng cột (BS-42); nhãn cần hoàn
+ * tiền; phân trang, chọn số đơn mỗi trang.
  * Đơn chờ thanh toán không có trong danh sách. Trạng thái riêng: không có đơn chờ xử lý.
  */
 
-const PAGE_SIZE = 20
 const TABS: (OrderStatus | 'all')[] = [
   'all',
   'pending_confirmation',
@@ -35,10 +33,24 @@ const NEXT_ACTION: Partial<Record<OrderStatus, string>> = {
   confirmed: 'Bàn giao vận chuyển →',
   shipping: 'Cập nhật đã giao →',
 }
-const SORT_LABELS: Record<StaffOrderSort, string> = {
-  waiting_longest: 'Chờ lâu nhất trước',
-  newest: 'Mới nhất trước',
-}
+const COLUMNS: SortColumn<StaffOrderColumn>[] = [
+  { key: 'code', label: 'Mã đơn', kind: 'text' },
+  { key: 'created_at', label: 'Đặt lúc', kind: 'date' },
+  { key: 'customer_name', label: 'Người nhận', kind: 'text' },
+  { key: 'total', label: 'Tổng tiền', kind: 'number', align: 'right' },
+  {
+    key: 'status',
+    label: 'Trạng thái',
+    kind: 'number',
+    ends: ['chờ xác nhận', 'đã hủy'],
+  },
+  {
+    key: 'payment',
+    label: 'Thanh toán',
+    kind: 'number',
+    ends: ['chưa thanh toán', 'đã hoàn tiền'],
+  },
+]
 
 export default function OrdersPage() {
   const [params, setParams] = useSearchParams()
@@ -47,17 +59,19 @@ export default function OrdersPage() {
   const tab = (TABS as string[]).includes(statusParam)
     ? (statusParam as OrderStatus | 'all')
     : 'all'
-  const sortParam = params.get('sort')
-  const sort: StaffOrderSort = STAFF_ORDER_SORTS.find((s) => s === sortParam) ?? 'waiting_longest'
   const q = params.get('q') ?? ''
-  const page = Math.max(1, Number(params.get('page')) || 1)
+  const paging = useListParams({ defaultSize: 20, columns: COLUMNS })
+  const { sort } = paging
 
   const list = useStaffOrders({
     status: tab === 'all' ? undefined : tab,
     q: q || undefined,
-    sort,
-    page,
-    size: PAGE_SIZE,
+    // Theo thời điểm đặt thì dùng tham số sort của Bảng 5.51; cột khác dùng sort_by, order.
+    ...(sort && sort.key !== 'created_at'
+      ? { sort_by: sort.key, order: sort.order }
+      : { sort: sort?.order === 'desc' ? ('newest' as const) : ('waiting_longest' as const) }),
+    page: paging.page,
+    size: paging.size,
   })
   const oldestPending = useStaffOrders({
     status: 'pending_confirmation',
@@ -72,7 +86,7 @@ export default function OrdersPage() {
         if (v === undefined) next.delete(k)
         else next.set(k, v)
       }
-      if (!('page' in patch)) next.delete('page')
+      next.delete('page')
       return next
     })
 
@@ -136,22 +150,7 @@ export default function OrdersPage() {
             )
           })}
         </div>
-        <label className="flex items-center gap-2 text-sm text-ink-2">
-          Sắp xếp
-          <select
-            className="inp w-auto font-semibold"
-            value={sort}
-            onChange={(e) =>
-              update({ sort: e.target.value === 'waiting_longest' ? undefined : e.target.value })
-            }
-          >
-            {STAFF_ORDER_SORTS.map((s) => (
-              <option key={s} value={s}>
-                {SORT_LABELS[s]}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SortBar list={paging} columns={COLUMNS} initial="Chờ lâu nhất trước" />
       </div>
 
       <div className="table-scroll">
@@ -161,7 +160,7 @@ export default function OrdersPage() {
           </div>
         ) : !list.data ? (
           <div className="h-60 animate-pulse" aria-busy="true" />
-        ) : list.data.items.length === 0 ? (
+        ) : list.data.total === 0 ? (
           tab === 'pending_confirmation' && !q ? (
             <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
               <span
@@ -182,21 +181,13 @@ export default function OrdersPage() {
           )
         ) : (
           <>
-            <table className="w-full min-w-[960px] border-collapse">
+            <table className="w-full min-w-[900px] border-collapse">
               <thead>
                 <tr className="bg-page text-left text-ink-2">
-                  {['Mã đơn', 'Đặt lúc', 'Người nhận', 'Tổng tiền', 'Trạng thái', 'Thanh toán'].map(
-                    (h) => (
-                      <th
-                        key={h}
-                        scope="col"
-                        className={`px-4.5 py-3 font-bold ${h === 'Tổng tiền' ? 'text-right' : ''}`}
-                      >
-                        {h}
-                      </th>
-                    ),
-                  )}
-                  <th scope="col" className="px-4.5 py-3">
+                  {COLUMNS.map((c) => (
+                    <SortableTh key={c.key} list={paging} column={c} />
+                  ))}
+                  <th scope="col" className="px-3 py-3">
                     <span className="sr-only">Thao tác</span>
                   </th>
                 </tr>
@@ -207,15 +198,13 @@ export default function OrdersPage() {
                 ))}
               </tbody>
             </table>
-            <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-line px-4.5 py-3.5 text-sm text-ink-2">
-              <span>{rangeText(list.data.page, list.data.size, list.data.total, 'đơn')}</span>
-              <Pagination
-                page={list.data.page}
-                size={list.data.size}
-                total={list.data.total}
-                onPage={(n) => update({ page: String(n) })}
-              />
-            </div>
+            <ListFooter
+              inTable
+              list={paging}
+              total={list.data.total}
+              noun="đơn"
+              stale={list.isPlaceholderData}
+            />
           </>
         )}
       </div>
@@ -241,8 +230,8 @@ function OrderRow({ order }: { order: StaffOrderSummary }) {
   const late = waiting && waitingMinutes(order.created_at) >= WAITING_ALERT_MINUTES
   return (
     <tr className="border-t border-line">
-      <td className="px-4.5 py-3.5 font-bold whitespace-nowrap">{order.code}</td>
-      <td className="px-4.5 py-3.5">
+      <td className="px-3 py-3.5 font-bold whitespace-nowrap">{order.code}</td>
+      <td className="px-3 py-3.5">
         <span className="block whitespace-nowrap text-ink-2">
           {formatDayTime(order.created_at)}
         </span>
@@ -254,15 +243,15 @@ function OrderRow({ order }: { order: StaffOrderSummary }) {
           </span>
         )}
       </td>
-      <td className="px-4.5 py-3.5">{order.customer_name}</td>
-      <td className="px-4.5 py-3.5 text-right font-bold whitespace-nowrap">
+      <td className="px-3 py-3.5">{order.customer_name}</td>
+      <td className="px-3 py-3.5 text-right font-bold whitespace-nowrap">
         {formatVnd(order.total)}
       </td>
-      <td className="px-4.5 py-3.5">
+      <td className="px-3 py-3.5">
         <OrderStatusBadge status={order.status} />
       </td>
-      <td className="px-4.5 py-3.5">
-        <span className="block text-ink-2">
+      <td className="px-3 py-3.5">
+        <span className="block text-sm text-ink-2">
           {paymentText(order.payment_method, order.payment_status)}
         </span>
         {order.refund_pending && (
@@ -271,10 +260,10 @@ function OrderRow({ order }: { order: StaffOrderSummary }) {
           </span>
         )}
       </td>
-      <td className="px-4.5 py-2.5 text-right">
+      <td className="py-2.5 pr-3 text-right">
         <Link
           to={`/sales/orders/${order.id}`}
-          className={`btn whitespace-nowrap ${action || order.refund_pending ? 'btn-pri' : 'btn-ghost'}`}
+          className={`btn px-3 whitespace-nowrap ${action || order.refund_pending ? 'btn-pri' : 'btn-ghost'}`}
         >
           {action ?? (order.refund_pending ? 'Xử lý hoàn tiền →' : 'Xem')}
         </Link>

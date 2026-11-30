@@ -8,6 +8,7 @@ import type {
 } from '@/api/types'
 import {
   ORDER_STATUSES,
+  PAYMENT_STATUSES,
   STAFF_CANCELLABLE,
   STAFF_NEXT_STATUS,
   STAFF_ORDER_SORTS,
@@ -15,7 +16,7 @@ import {
   type StaffOrderSort,
 } from '@/constants/orders'
 import { db } from '../db'
-import { api, authorize, fail, pageError, paginate, readJson } from '../http'
+import { api, authorize, fail, pageError, paginate, readJson, sortByQuery } from '../http'
 import {
   actorName,
   changeStatus,
@@ -61,7 +62,17 @@ export const salesHandlers = [
     for (const s of ORDER_STATUSES) {
       if (s !== 'pending_payment') counts[s] = visible.filter((o) => o.status === s).length
     }
-    return HttpResponse.json({ ...paginate(list, url), counts })
+    const [sorted, invalidSort] = sortByQuery(list, url, {
+      code: (o) => o.code,
+      created_at: (o) => `${o.created_at}#${String(o.id).padStart(6, '0')}`,
+      customer_name: (o) => o.customer_name,
+      total: (o) => o.total,
+      // Theo tiến trình xử lý đơn, không theo chữ cái.
+      status: (o) => ORDER_STATUSES.indexOf(o.status),
+      payment: (o) => PAYMENT_STATUSES.indexOf(o.payment_status),
+    })
+    if (invalidSort) return invalidSort
+    return HttpResponse.json({ ...paginate(sorted, url), counts })
   }),
 
   http.get(api('/admin/orders/:id'), ({ request, params }) => {

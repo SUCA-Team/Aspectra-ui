@@ -10,9 +10,11 @@ export function Pagination(props: {
   total: number
   onPage: (page: number) => void
   label?: string
+  /** Hiện cả khi chỉ có một trang (chân danh sách dùng chung). */
+  always?: boolean
 }) {
   const pages = Math.max(1, Math.ceil(props.total / props.size))
-  if (pages <= 1) return null
+  if (pages <= 1 && !props.always) return null
   const page = Math.min(props.page, pages)
   return (
     <nav className="pg" aria-label={props.label ?? 'Phân trang'}>

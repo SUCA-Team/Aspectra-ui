@@ -9,6 +9,7 @@ import type {
 } from '@/api/types'
 import { env } from '@/config/env'
 import type { UserRole } from '@/constants/roles'
+import { sortRows, type SortValue } from '@/lib/sort'
 import { aspectStatsFor, smoothed } from './data/catalog'
 import type { MockUser } from './data/users'
 import { BASE_RUN_ID, db } from './db'
@@ -43,6 +44,27 @@ export function pageError(url: URL): Response | null {
 }
 
 /** Phân trang: size mặc định 20, riêng danh sách đánh giá 10. */
+/** Sắp xếp theo `sort_by`, `order` (BS-42); không có sort_by thì giữ nguyên, sai cột → 422. */
+export function sortByQuery<T>(
+  rows: T[],
+  url: URL,
+  columns: Record<string, (row: T) => SortValue>,
+): [T[], null] | [null, Response] {
+  const key = url.searchParams.get('sort_by')
+  if (key === null) return [rows, null]
+  const order = url.searchParams.get('order') ?? 'asc'
+  const get = Object.hasOwn(columns, key) ? columns[key] : undefined
+  if (!get || (order !== 'asc' && order !== 'desc')) {
+    return [
+      null,
+      fail(422, 'VALIDATION_ERROR', 'Cách sắp xếp không hợp lệ.', {
+        sort_by: Object.keys(columns).join(', '),
+      }),
+    ]
+  }
+  return [sortRows(rows, get, order), null]
+}
+
 export function paginate<T>(items: T[], url: URL, defaultSize = 20) {
   const page = Math.max(1, num(url.searchParams.get('page')) ?? 1)
   const size = Math.min(MAX_PAGE_SIZE, num(url.searchParams.get('size')) ?? defaultSize)

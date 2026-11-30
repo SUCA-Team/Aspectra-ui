@@ -1,22 +1,43 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { useAdminProducts, useBrands, type AdminProduct, type AdminProductListParams } from '@/api'
+import {
+  useAdminProducts,
+  useBrands,
+  type AdminProduct,
+  type AdminProductColumn,
+  type AdminProductListParams,
+} from '@/api'
 import { SearchIcon } from '@/components/icons'
 import { PhoneArt } from '@/components/product/PhoneArt'
 import { ErrorNote } from '@/components/ui/ErrorNote'
-import { Pagination } from '@/components/ui/Pagination'
+import { ListFooter } from '@/components/ui/ListFooter'
+import { SortableTh } from '@/components/ui/SortableTh'
+import { SortBar } from '@/components/ui/SortBar'
 import { LOW_STOCK_MAX } from '@/constants/orders'
 import { formatStar, formatVnd } from '@/lib/format'
-import { rangeText } from '@/lib/pagination'
+import type { SortColumn } from '@/lib/sort'
+import { useListParams } from '@/lib/use-list'
 
 /**
  * MH-16 · Ngành hàng: sản phẩm và tồn kho — UC15 (Bảng 5.52).
  * Bảng sản phẩm với giá, tồn kho, số sao, trạng thái; lọc theo hãng, sắp hết (tồn 1–5), hết hàng
- * (tồn 0), ngừng kinh doanh; tìm theo tên hoặc mã; nút sửa và điều chỉnh tồn.
+ * (tồn 0), ngừng kinh doanh; tìm theo tên hoặc mã; sắp xếp theo từng cột (BS-42); phân trang, chọn
+ * số sản phẩm mỗi trang; nút sửa và điều chỉnh tồn.
  * Trạng thái riêng: không có sản phẩm khớp bộ lọc.
  */
 
-const PAGE_SIZE = 20
+const COLUMNS: SortColumn<AdminProductColumn>[] = [
+  { key: 'name', label: 'Sản phẩm', kind: 'text' },
+  { key: 'price', label: 'Giá bán', kind: 'number', align: 'right' },
+  { key: 'stock', label: 'Tồn kho', kind: 'number', align: 'right' },
+  { key: 'avg_star', label: 'Đánh giá', kind: 'number' },
+  {
+    key: 'status',
+    label: 'Trạng thái',
+    kind: 'number',
+    ends: ['đang bán', 'ngừng kinh doanh'],
+  },
+]
 const TABS = {
   all: { label: 'Tất cả', params: {} },
   low: { label: 'Sắp hết', params: { stock_state: 'low', status: 'active' } },
@@ -35,11 +56,18 @@ export default function ProductsPage() {
   const tab: TabKey = tabParam && tabParam in TABS ? (tabParam as TabKey) : 'all'
   const q = params.get('q') ?? ''
   const brandId = Number(params.get('brand_id')) || undefined
-  const page = Math.max(1, Number(params.get('page')) || 1)
+  const paging = useListParams({ defaultSize: 20, columns: COLUMNS })
   const { data: brands } = useBrands()
 
   const base: AdminProductListParams = { q: q || undefined, brand_id: brandId }
-  const list = useAdminProducts({ ...base, ...TABS[tab].params, page, size: PAGE_SIZE })
+  const list = useAdminProducts({
+    ...base,
+    ...TABS[tab].params,
+    sort_by: paging.sort?.key,
+    order: paging.sort?.order,
+    page: paging.page,
+    size: paging.size,
+  })
   const counts: Record<TabKey, number | undefined> = {
     all: useTabCount('all', base),
     low: useTabCount('low', base),
@@ -54,7 +82,7 @@ export default function ProductsPage() {
         if (v) next.set(k, v)
         else next.delete(k)
       }
-      if (!('page' in patch)) next.delete('page')
+      next.delete('page')
       return next
     })
 
@@ -106,6 +134,9 @@ export default function ProductsPage() {
             )
           })}
         </div>
+        <div className="ml-auto">
+          <SortBar list={paging} columns={COLUMNS} initial="Mặc định" />
+        </div>
       </div>
 
       <div className="table-scroll">
@@ -115,7 +146,7 @@ export default function ProductsPage() {
           </div>
         ) : !list.data ? (
           <div className="h-60 animate-pulse" aria-busy="true" />
-        ) : list.data.items.length === 0 ? (
+        ) : list.data.total === 0 ? (
           <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
             <strong className="text-lg">Không có sản phẩm khớp bộ lọc</strong>
             <p className="m-0 text-ink-2">Thử đổi từ khóa, chọn hãng khác hoặc xem tất cả.</p>
@@ -129,25 +160,13 @@ export default function ProductsPage() {
           </div>
         ) : (
           <>
-            <table className="w-full min-w-[980px] border-collapse">
+            <table className="w-full min-w-[900px] border-collapse">
               <thead>
                 <tr className="bg-page text-left text-ink-2">
-                  <th scope="col" className="px-4.5 py-3 font-bold">
-                    Sản phẩm
-                  </th>
-                  <th scope="col" className="px-4.5 py-3 text-right font-bold">
-                    Giá bán
-                  </th>
-                  <th scope="col" className="px-4.5 py-3 text-right font-bold">
-                    Tồn kho
-                  </th>
-                  <th scope="col" className="px-4.5 py-3 font-bold">
-                    Đánh giá
-                  </th>
-                  <th scope="col" className="px-4.5 py-3 font-bold">
-                    Trạng thái
-                  </th>
-                  <th scope="col" className="px-4.5 py-3">
+                  {COLUMNS.map((c) => (
+                    <SortableTh key={c.key} list={paging} column={c} />
+                  ))}
+                  <th scope="col" className="px-3 py-3">
                     <span className="sr-only">Thao tác</span>
                   </th>
                 </tr>
@@ -158,15 +177,13 @@ export default function ProductsPage() {
                 ))}
               </tbody>
             </table>
-            <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-line px-4.5 py-3.5 text-sm text-ink-2">
-              <span>{rangeText(list.data.page, list.data.size, list.data.total)}</span>
-              <Pagination
-                page={list.data.page}
-                size={list.data.size}
-                total={list.data.total}
-                onPage={(n) => update({ page: String(n) })}
-              />
-            </div>
+            <ListFooter
+              inTable
+              list={paging}
+              total={list.data.total}
+              noun="sản phẩm"
+              stale={list.isPlaceholderData}
+            />
           </>
         )}
       </div>
@@ -179,7 +196,7 @@ function ProductRow({ product }: { product: AdminProduct }) {
   const low = product.stock > 0 && product.stock <= LOW_STOCK_MAX
   return (
     <tr className="border-t border-line">
-      <td className="px-4.5 py-3">
+      <td className="px-3 py-3">
         <div className="flex items-center gap-3">
           <span className="flex h-[50px] w-11 flex-none items-center justify-center rounded-ctl bg-page">
             <PhoneArt
@@ -197,27 +214,31 @@ function ProductRow({ product }: { product: AdminProduct }) {
           </span>
         </div>
       </td>
-      <td className="px-4.5 py-3 text-right font-bold whitespace-nowrap">
+      <td className="px-3 py-3 text-right font-bold whitespace-nowrap">
         {formatVnd(product.price)}
       </td>
-      <td className="px-4.5 py-3 text-right">
+      <td className="px-3 py-3 text-right">
         <span
-          className={`font-bold ${product.stock === 0 ? 'text-neg-fg' : low ? 'text-warn-fg' : 'text-ink'}`}
+          className={`font-bold whitespace-nowrap ${product.stock === 0 ? 'text-neg-fg' : low ? 'text-warn-fg' : 'text-ink'}`}
         >
           {product.stock === 0 ? 'Hết hàng' : low ? `${product.stock} · sắp hết` : product.stock}
         </span>
       </td>
-      <td className="px-4.5 py-3 text-ink-2">
+      <td className="px-3 py-3 text-ink-2">
         {product.is_new ? (
           'Mới · chưa đủ dữ liệu'
         ) : (
           <>
-            <span className="stars">★</span> {formatStar(product.avg_star)} · {product.review_count}{' '}
-            đánh giá
+            <span className="block whitespace-nowrap">
+              <span className="stars">★</span> {formatStar(product.avg_star)}
+            </span>
+            <span className="text-[13px] whitespace-nowrap text-muted">
+              {product.review_count} đánh giá
+            </span>
           </>
         )}
       </td>
-      <td className="px-4.5 py-3">
+      <td className="px-3 py-3">
         <span
           className={`rounded-md px-2.5 py-0.5 text-[13px] font-bold whitespace-nowrap ${
             discontinued ? 'bg-neu-bg text-neu-fg' : 'bg-pos-bg text-pos-fg'
@@ -226,7 +247,7 @@ function ProductRow({ product }: { product: AdminProduct }) {
           {discontinued ? 'Ngừng kinh doanh' : 'Đang bán'}
         </span>
       </td>
-      <td className="px-4.5 py-2.5 text-right whitespace-nowrap">
+      <td className="px-3 py-2.5 text-right whitespace-nowrap">
         <Link to={`/category/products/${product.id}/edit`} className="btn btn-ghost">
           Sửa
         </Link>

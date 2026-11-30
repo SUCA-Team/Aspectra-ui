@@ -40,6 +40,34 @@ describe('MH-21 Tài khoản và phân quyền', () => {
     )
   })
 
+  it('tài khoản và nhật ký phân trang, sắp xếp riêng, không ảnh hưởng nhau', async () => {
+    await loginAs(ACCOUNTS.admin)
+    const router = await renderAt('/admin/accounts')
+    await waitFor(() => !!rowOf('admin@aspectra.test'))
+    await clickByText('Tài khoản', 'thead button')
+    await waitFor(() => router.state.location.search === '?sort=full_name&order=asc')
+    const names = () =>
+      [...view().querySelectorAll('tbody tr strong')].map((e) => e.textContent!.trim())
+    await waitFor(() => {
+      const list = names()
+      return list.join() === [...list].sort((a, b) => a.localeCompare(b, 'vi')).join()
+    })
+    await waitFor(() => !!view().querySelector('nav[aria-label="Phân trang nhật ký"]'))
+    const audit = view().querySelector('[aria-labelledby="h-audit"]')!
+    const [sortBar, size] = [...audit.querySelectorAll('select')]
+    await act(async () => {
+      sortBar!.value = 'created_at:asc'
+      sortBar!.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    await waitFor(() => router.state.location.search.includes('log_sort=created_at&log_order=asc'))
+    await act(async () => {
+      size!.value = '20'
+      size!.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    await waitFor(() => router.state.location.search.includes('log_size=20'))
+    expect(router.state.location.search).toContain('sort=full_name')
+  })
+
   it('khóa tài khoản có bước xác nhận; mở khóa; đổi vai trò', async () => {
     await loginAs(ACCOUNTS.admin)
     await renderAt('/admin/accounts')

@@ -1,7 +1,17 @@
 import { useEffect, useState } from 'react'
 import { ApiError, describeError, useAnalyze, type AnalyzeResponse } from '@/api'
-import { ANALYZE_MAX_LENGTH, ASPECT_CODES, ASPECT_LABELS, POLARITY_META } from '@/constants/aspects'
+import { AspectIcon } from '@/components/aspects/AspectIcon'
+import {
+  ANALYZE_MAX_LENGTH,
+  ASPECT_CODES,
+  ASPECT_LABELS,
+  POLARITY_META,
+  type AspectCode,
+  type Polarity,
+} from '@/constants/aspects'
 import { formatPercent } from '@/lib/format'
+import { trackGlare } from '@/lib/glare'
+import { starPoints } from '@/lib/star'
 
 /**
  * MH-04 · Phân tích tức thời một đoạn văn bản — UC06, UC-A1 (Bảng 5.52).
@@ -20,6 +30,12 @@ const SAMPLES: [string, string][] = [
   ['Chê giao hàng', 'Máy thì ổn nhưng giao hàng chậm cả tuần, hộp bị móp, thiếu cả tai nghe.'],
   ['Không có khía cạnh', 'xin chào shop'],
 ]
+
+const EXAMPLE: [AspectCode, Polarity][] = [
+  ['CAMERA', 'positive'],
+  ['BATTERY', 'negative'],
+]
+const STAR = starPoints(200, 210, 200, 0.5)
 
 export default function AnalyzePage() {
   const analyze = useAnalyze()
@@ -72,12 +88,52 @@ export default function AnalyzePage() {
 
   return (
     <div data-screen="MH-04" className="flex flex-col gap-6 pt-4 pb-10">
-      <section className="flex flex-col items-center gap-2.5 rounded-blk bg-sun px-5 py-8 text-center text-on-sun">
-        <h1 className="title-hero text-ink">Phân tích tức thời</h1>
-        <p className="m-0 max-w-[720px] text-[15px]">
-          Dán một đánh giá bất kỳ về điện thoại. Mô hình cho biết đánh giá nhắc tới khía cạnh nào,
-          khen hay chê, và chắc chắn đến đâu.
-        </p>
+      <section
+        onPointerMove={trackGlare}
+        className="sunlit grid items-center gap-x-10 gap-y-6 rounded-blk px-6 py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:px-11 md:py-9"
+      >
+        <svg
+          viewBox="0 0 400 400"
+          aria-hidden="true"
+          className="absolute -top-24 right-[6%] -z-1 h-[440px] text-white"
+        >
+          <polygon points={STAR} fill="currentColor" opacity=".55" />
+        </svg>
+        <div className="flex flex-col gap-2.5">
+          <h1 className="title-hero text-ink">Phân tích tức thời</h1>
+          <p className="m-0 max-w-[46ch] text-[15px] text-pretty">
+            Dán một đánh giá bất kỳ về điện thoại. Mô hình cho biết đánh giá nhắc tới khía cạnh nào,
+            khen hay chê, và chắc chắn đến đâu.
+          </p>
+        </div>
+        {/* Tấm kính soi một câu trong văn bản mẫu "Khen camera, chê pin". */}
+        <div aria-hidden="true" className="glass hidden flex-col gap-3.5 px-6 py-5 md:flex">
+          <p className="m-0 text-base leading-relaxed">
+            “
+            <span className="rounded-md bg-pos-bg box-decoration-clone px-1.5 py-0.5 font-semibold text-pos-fg">
+              Camera chụp rất nét
+            </span>
+            , xóa phông đẹp nhưng{' '}
+            <span className="rounded-md bg-neg-bg box-decoration-clone px-1.5 py-0.5 font-semibold text-neg-fg">
+              pin tụt nhanh quá
+            </span>
+            …”
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {EXAMPLE.map(([aspect, polarity]) => {
+              const meta = POLARITY_META[polarity]
+              return (
+                <span
+                  key={aspect}
+                  className={`pill gap-1.5 px-3 py-1 text-[13px] ${meta.pillClass}`}
+                >
+                  <AspectIcon aspect={aspect} size={15} />
+                  {meta.symbol} {ASPECT_LABELS[aspect]}: {meta.verb}
+                </span>
+              )
+            })}
+          </div>
+        </div>
       </section>
 
       <div className="flex flex-wrap items-start gap-8">

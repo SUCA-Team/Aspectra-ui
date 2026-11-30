@@ -143,6 +143,21 @@ Phần board còn lệch báo cáo, như tên người viết ở MH-02, τ = 0,
 - **Đề xuất ghi vào mục 8.2 (hướng phát triển):** bảng `categories`; `products.category_id`; `GET /categories`; tham số `category` cho `GET /products`, `GET /brands`.
 - **Cần nói rõ giới hạn:** mười khía cạnh và mô hình ACSA học từ UIT-ViSFD chỉ áp dụng cho điện thoại. Ngành khác cần bộ khía cạnh và dữ liệu riêng; trước khi có thì chỉ bán hàng thường, không có khen chê, gợi ý và bảng xếp hạng theo khía cạnh.
 
+### BS-42: Sắp xếp theo cột ở khu nhân viên [Vừa]
+- Nhóm muốn mọi danh sách của nhân viên sắp xếp được hai chiều theo từng cột. Danh sách chia trang ở máy chủ nên frontend không tự sắp xếp được; Bảng 5.51 và Phụ lục C hiện chỉ có `sort` (`waiting_longest`, `newest`) của `GET /admin/orders`.
+- **Đề xuất:** thêm hai tham số tùy chọn `sort_by` và `order` (`asc`, `desc`; mặc định `asc`), sắp xếp trước khi chia trang, giá trị trống luôn ở cuối, cột hoặc chiều sai trả 422 `VALIDATION_ERROR`:
+
+| Điểm cuối | `sort_by` nhận |
+|---|---|
+| `GET /admin/orders` | `code`, `created_at`, `customer_name`, `total`, `status` (theo tiến trình đơn), `payment` (theo trạng thái thanh toán) |
+| `GET /admin/products` | `name`, `price`, `stock`, `avg_star` (chưa có đánh giá coi là trống), `status` |
+| `GET /reviews/search` | `created_at`, `star`, `product`, `confidence` (độ tin cậy thấp nhất trong các nhãn), `source` |
+| `GET /admin/users` | `full_name`, `role`, `is_locked`, `last_login_at` |
+| `GET /admin/audit-logs` | `created_at`, `actor`, `action`, `target` |
+
+- **Không cần đổi API:** ma trận MH-15, lịch sử tồn kho MH-17, bảng phiên bản MH-22, lịch sử lượt chạy MH-23. Các điểm cuối này trả trọn danh sách nên frontend tự sắp xếp và chia trang.
+- **Frontend đang làm:** gửi `sort_by`, `order` như trên, mock đã hỗ trợ. MH-12 sắp theo thời điểm đặt vẫn dùng `sort` của Bảng 5.51. Số dòng mỗi trang cho chọn 10, 20, 50 (trong giới hạn `size` tối đa 50).
+
 ## Chỗ báo cáo tự đánh dấu chưa xong
 
 Liệt kê để tiện theo dõi; các mục này không ảnh hưởng tới việc dựng frontend.

@@ -56,11 +56,16 @@ Giữ nguyên theo D.1: phông Be Vietnam Pro, bo góc, cỡ nút và vùng ch�
 
 | Màn | Báo cáo yêu cầu | Board hiện tại |
 |---|---|---|
+| Thẻ sản phẩm | Ảnh, tên, giá, số sao, số đánh giá (Bảng 5.52). | Không có phần xem nhanh. Code (30/11): dừng chuột 1 giây thì kéo ra ngăn rộng bằng thẻ, tỉ lệ khen từng khía cạnh xếp cao xuống thấp kèm số lượt nhắc; màn cảm ứng có nút "Điểm khía cạnh". |
+| Mọi danh sách | Phân trang 20 sản phẩm ở MH-01; `size` tối đa 50. | Phân trang không cho đổi số dòng. Code (30/11): chọn số dòng mỗi trang (10, 20, 50; MH-03 là 5, 10, 20). |
+| MH-12, MH-15 → MH-18, MH-21 → MH-23 | Chỉ MH-12 có sắp xếp theo thời gian chờ. | Tiêu đề cột không bấm được. Code (30/11): bấm tiêu đề cột hoặc dùng ô "Sắp xếp" để xếp hai chiều theo mọi cột (BS-42). |
 | Chân trang | Một dòng nhắc thanh toán trực tuyến là giả lập (mục 5.3.8). | "Sản phẩm học thuật, thanh toán trực tuyến là giả lập." Phần "Sản phẩm học thuật" là ghi chú trình diễn, nằm ngoài ngoại lệ duy nhất. |
 | MH-02 | Không hiện tên người viết; đánh giá của người mua trên hệ thống có nhãn **Đã mua hàng** (Bảng 5.52). | Hiện tên viết tắt, ví dụ "Trần Minh K."; nhãn ghi "✓ Đã mua tại Aspectra". |
 | MH-03 | Câu giải thích "được xếp cao vì …" (UC04 bước 6); khía cạnh dưới 8 lượt nhắc nêu chưa đủ dữ liệu (luồng 6a). | Mọi hạng ghi "Xếp hạng như vậy vì …". Code (chốt 29/11): ba hạng đầu ghi "Được xếp cao vì …", hạng sau giữ câu của board, thêm câu chưa đủ dữ liệu. |
 | MH-03 | Không quy định mức giá. | Ba mức chồng nhau (dưới 4, 4–7, dưới 9 triệu). Code dùng bốn mức của MH-01, có nút **Áp dụng khoảng giá** và báo lỗi tại ô. |
 | Thanh đầu trang | "nút Danh mục" (mục 5.3.8), chưa tả nội dung. | Board: nút dẫn về trang chủ. Code: menu theo ngành hàng gồm hãng, mức giá, nhu cầu, khám phá, máy mới về; thêm ngành hàng bằng cấu hình (BS-41). |
+| MH-01 | Không quy định kệ gợi ý. | Chưa vẽ. Code (30/11): "Gợi ý theo túi tiền" lăn chuột để lướt ngang, có nút hai bên. |
+| MH-04, MH-05 | Không quy định hình minh họa. | Banner và khối giới thiệu nền một màu; thẻ "Galaxy A70" dùng số minh họa. Code (30/11): tấm kính trên nền vàng có chiều sâu; MH-05 lấy máy và số liệu thật từ `GET /recommendations`. |
 | MH-04 | τ = 0,80; Phụ lục D dùng đúng giá trị này. | Dữ liệu mẫu dùng τ = 70%. |
 | MH-06 | Đánh dấu dòng *hết hàng hoặc ngừng bán*. | Chỉ vẽ dòng hết hàng. |
 | MH-07 | `POST /orders` nhận họ tên, số điện thoại, địa chỉ (một chuỗi), ghi chú, phương thức thanh toán. | Có thêm danh xưng Anh/Chị, email, chọn phường/xã từ danh sách, "Lưu địa chỉ cho lần sau". Code bỏ các ô không có trong API; phường/xã nhập dạng chữ rồi ghép thành địa chỉ. |
@@ -74,7 +79,7 @@ Giữ nguyên theo D.1: phông Be Vietnam Pro, bo góc, cỡ nút và vùng ch�
 | MH-16 | Trạng thái "Không có sản phẩm khớp bộ lọc". | Chưa vẽ. |
 | MH-17 | `images` là danh sách đường dẫn (Bảng C.1). | Nút "Tải ảnh" — chưa có điểm cuối tải tệp. Code nhập đường dẫn ảnh. |
 | MH-18 | Mở **tóm tắt đơn** ngay trên trang (mã đơn, trạng thái, ngày giao, thanh toán), không gồm thông tin nhận hàng; đánh giá UIT-ViSFD không có liên kết (UC16). | Liên kết dẫn sang MH-13 thuộc khu bán hàng. |
-| MH-18 | `GET /reviews/search` không có tham số sắp xếp. | Ô "Sắp xếp" (mới nhất, độ tin cậy thấp trước, số sao thấp trước). |
+| MH-18 | `GET /reviews/search` không có tham số sắp xếp. | Ô "Sắp xếp" (mới nhất, độ tin cậy thấp trước, số sao thấp trước). Code (30/11): có ô sắp xếp hai chiều theo ngày viết, số sao, độ tin cậy, sản phẩm, nguồn; cần API thêm tham số (BS-42). |
 | MH-21 | Tạo tài khoản nhân viên **với mật khẩu ban đầu**; lời mời qua email là GĐ2 (UC19). | Nút "Tạo và gửi lời mời". |
 | MH-21 | `GET /admin/users` lọc theo một vai trò, chưa có tìm kiếm. | Ô tìm theo tên hoặc email, tab "Nhân viên" gộp bốn vai trò. Code bỏ hai phần này. |
 | MH-22 | τ = 0,80; chỉ số ngoài ngưỡng được đánh dấu; số nhãn đã hiệu chỉnh so với **mốc 400** (QT-04). | Ghi τ = 0,70; chưa vẽ trạng thái đánh dấu; chưa có mốc 400. |

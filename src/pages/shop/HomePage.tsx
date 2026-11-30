@@ -8,20 +8,18 @@ import { SearchEmptyIcon } from '@/components/icons'
 import { Commitments } from '@/components/product/Commitments'
 import { ProductCard, ProductCardSkeleton } from '@/components/product/ProductCard'
 import { ErrorNote } from '@/components/ui/ErrorNote'
-import { Pagination } from '@/components/ui/Pagination'
+import { ListFooter } from '@/components/ui/ListFooter'
 import { PHONES } from '@/config/categories'
 import { PRICE_RANGES, type PriceKey } from '@/constants/price-ranges'
-import { rangeText } from '@/lib/pagination'
+import { useListParams } from '@/lib/use-list'
 
 /**
  * MH-01 · Trang chủ và danh mục — UC01 (Bảng 5.52).
  * Ô tìm kiếm (trên thanh đầu trang), lọc theo hãng và khoảng giá, sắp xếp, lưới 5 cột, phân trang
- * 20 sản phẩm mỗi trang. Bộ lọc giữ trên URL (q, brand_id, price, sort, page) để chia sẻ hoặc
- * quay lại được. Banner, bảng xếp hạng và gợi ý theo túi tiền chỉ hiện khi chưa tìm hay lọc gì, để
+ * 20 sản phẩm mỗi trang (chọn lại được 10, 20, 50). Bộ lọc giữ trên URL (q, brand_id, price, sort,
+ * page, size) để chia sẻ hoặc quay lại được. Banner, bảng xếp hạng và gợi ý theo túi tiền chỉ hiện khi chưa tìm hay lọc gì, để
  * kết quả luôn nằm ngay đầu trang.
  */
-
-const PAGE_SIZE = 20
 
 const SORTS: [ProductSort, string][] = [
   ['rating', 'Đánh giá cao'],
@@ -47,7 +45,6 @@ function useCatalogFilters() {
   const price = isPriceKey(priceParam) ? priceParam : undefined
   const sortParam = params.get('sort')
   const sort: ProductSort = isSort(sortParam) ? sortParam : 'rating'
-  const page = Math.max(1, Number(params.get('page')) || 1)
 
   const update = (patch: Record<string, string | number | undefined>) => {
     setParams((prev) => {
@@ -56,16 +53,20 @@ function useCatalogFilters() {
         if (value === undefined || value === '') next.delete(key)
         else next.set(key, String(value))
       }
-      if (!('page' in patch)) next.delete('page')
+      next.delete('page')
       return next
     })
   }
 
-  return { q, brandId, price, sort, hasSort: sortParam !== null, page, update }
+  // Đã chọn cách xếp hay số sản phẩm mỗi trang là đang duyệt danh mục, không phải mới vào trang chủ.
+  const browsing = sortParam !== null || params.has('size')
+  return { q, brandId, price, sort, browsing, update }
 }
 
 export default function HomePage() {
-  const { q, brandId, price, sort, hasSort, page, update } = useCatalogFilters()
+  const { q, brandId, price, sort, browsing, update } = useCatalogFilters()
+  // Vị trí cuộn do ScrollRestoration ở ShopLayout lo: đổi bộ lọc hay trang thì về đầu trang.
+  const paging = useListParams({ defaultSize: 20 })
   const { data: brands } = useBrands()
   const range = price ? PRICE_RANGES[price] : undefined
   const params: ProductListParams = {
@@ -74,8 +75,8 @@ export default function HomePage() {
     price_min: range?.min,
     price_max: range?.max,
     sort,
-    page,
-    size: PAGE_SIZE,
+    page: paging.page,
+    size: paging.size,
   }
   const products = useProducts(params)
   const brandName = brands?.find((b) => b.id === brandId)?.name
@@ -87,11 +88,9 @@ export default function HomePage() {
   if (range)
     active.push({ key: 'price', label: range.label, drop: () => update({ price: undefined }) })
   const clearAll = () => update({ q: undefined, brand_id: undefined, price: undefined })
-  const isStorefront = !q && !brandId && !price && !hasSort && page === 1
+  const isStorefront = !q && !brandId && !price && !browsing && paging.page === 1
 
   const total = products.data?.total ?? 0
-  // Vị trí cuộn do ScrollRestoration ở ShopLayout lo: đổi bộ lọc hay trang thì về đầu trang.
-  const goToPage = (n: number) => update({ page: n })
 
   return (
     <div data-screen="MH-01" className="flex flex-col">
@@ -216,17 +215,12 @@ export default function HomePage() {
                 <ProductCard key={p.id} product={p} />
               ))}
             </ProductGrid>
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1.5">
-              <span className="text-[13px] text-muted">
-                {rangeText(products.data.page, products.data.size, total)}
-              </span>
-              <Pagination
-                page={products.data.page}
-                size={products.data.size}
-                total={total}
-                onPage={goToPage}
-              />
-            </div>
+            <ListFooter
+              list={paging}
+              total={total}
+              noun="sản phẩm"
+              stale={products.isPlaceholderData}
+            />
           </>
         )}
       </section>

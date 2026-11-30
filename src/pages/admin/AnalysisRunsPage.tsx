@@ -12,12 +12,18 @@ import {
   useUpdateRunSchedule,
   type AnalysisRun,
   type ModelVersion,
+  type RunDiffReport,
   type RunSchedule,
 } from '@/api'
 import { ErrorNote } from '@/components/ui/ErrorNote'
+import { ListFooter } from '@/components/ui/ListFooter'
+import { SortableTh } from '@/components/ui/SortableTh'
+import { SortBar } from '@/components/ui/SortBar'
 import { ASPECT_CODES, ASPECT_LABELS, POLARITY_META } from '@/constants/aspects'
 import { RUN_STATUS_LABELS, type RunStatus } from '@/constants/orders'
 import { formatDateTime, formatPercent } from '@/lib/format'
+import type { SortColumn } from '@/lib/sort'
+import { pageRows, useListParams, useListState } from '@/lib/use-list'
 
 /**
  * MH-23 · Hệ thống: phân tích lại và phê duyệt — UC21, UC22, UC23 (Bảng 5.52).
@@ -429,6 +435,8 @@ function Gate2({ run }: { run: AnalysisRun }) {
   const decide = useRunDecision()
   const [checked, setChecked] = useState(false)
   const [confirm, setConfirm] = useState<'publish' | 'reject' | null>(null)
+  // Mỗi khía cạnh một dòng (tối đa mười) nên không cần chia trang.
+  const changes = useListState<ChangeColumn>({ defaultSize: 50 })
   if (diff.isError) return <ErrorNote error={diff.error} onRetry={() => void diff.refetch()} />
   if (!diff.data) return <div className="h-48 animate-pulse rounded-ctl bg-page" />
   const d = diff.data
@@ -465,19 +473,17 @@ function Gate2({ run }: { run: AnalysisRun }) {
             </caption>
             <thead>
               <tr className="bg-page text-left text-ink-2">
-                <th scope="col" className="px-3.5 py-2.5 font-bold">
-                  Khía cạnh
-                </th>
-                <th scope="col" className="px-3.5 py-2.5 font-bold">
-                  Đang công bố
-                </th>
-                <th scope="col" className="px-3.5 py-2.5 font-bold">
-                  Sau khi chạy lại
-                </th>
+                {CHANGE_COLUMNS.map((c) => (
+                  <SortableTh key={c.key} list={changes} column={c} />
+                ))}
               </tr>
             </thead>
             <tbody>
-              {d.top_changes.map((t) => (
+              {pageRows(d.top_changes, changes, {
+                aspect: (t) => ASPECT_LABELS[t.aspect],
+                before: (t) => t.before,
+                after: (t) => t.after,
+              }).map((t) => (
                 <tr key={t.aspect} className="border-t border-line">
                   <td className="px-3.5 py-2.5">{ASPECT_LABELS[t.aspect]}</td>
                   <td className="px-3.5 py-2.5">{t.before}</td>
@@ -495,20 +501,7 @@ function Gate2({ run }: { run: AnalysisRun }) {
       )}
       {d.flip_samples.length > 0 && (
         <div className="flex flex-col gap-2 rounded-ctl bg-page-staff p-4">
-          <strong>Mẫu bình luận đảo cực để kiểm tay</strong>
-          {d.flip_samples.map((f) => (
-            <div
-              key={`${f.review_id}-${f.aspect}`}
-              className="flex flex-wrap justify-between gap-2 text-sm"
-            >
-              <span>“{f.content}”</span>
-              <span className="whitespace-nowrap">
-                {ASPECT_LABELS[f.aspect]}:{' '}
-                <span className="text-muted">{POLARITY_META[f.before].label}</span> →{' '}
-                <b>{POLARITY_META[f.after].label}</b>
-              </span>
-            </div>
-          ))}
+          <FlipSamples samples={d.flip_samples} />
           {mustCheck && (
             <label className="mt-1 flex items-center gap-2 font-semibold">
               <input
@@ -585,6 +578,56 @@ function Gate2({ run }: { run: AnalysisRun }) {
   )
 }
 
+type ChangeColumn = 'aspect' | 'before' | 'after'
+const CHANGE_COLUMNS: SortColumn<ChangeColumn>[] = [
+  { key: 'aspect', label: 'Khía cạnh', kind: 'text' },
+  { key: 'before', label: 'Đang công bố', kind: 'text' },
+  { key: 'after', label: 'Sau khi chạy lại', kind: 'text' },
+]
+type FlipColumn = 'content' | 'aspect' | 'before' | 'after'
+const FLIP_COLUMNS: SortColumn<FlipColumn>[] = [
+  { key: 'aspect', label: 'Khía cạnh', kind: 'text' },
+  { key: 'before', label: 'Cực trước', kind: 'text' },
+  { key: 'after', label: 'Cực sau', kind: 'text' },
+  { key: 'content', label: 'Nội dung', kind: 'text' },
+]
+
+function FlipSamples({ samples }: { samples: RunDiffReport['flip_samples'] }) {
+  const paging = useListState<FlipColumn>({ defaultSize: 10 })
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <strong>Mẫu bình luận đảo cực để kiểm tay</strong>
+        <SortBar list={paging} columns={FLIP_COLUMNS} initial="Mặc định" />
+      </div>
+      {pageRows(samples, paging, {
+        content: (f) => f.content,
+        aspect: (f) => ASPECT_LABELS[f.aspect],
+        before: (f) => POLARITY_META[f.before].label,
+        after: (f) => POLARITY_META[f.after].label,
+      }).map((f) => (
+        <div
+          key={`${f.review_id}-${f.aspect}`}
+          className="flex flex-wrap justify-between gap-2 text-sm"
+        >
+          <span>“{f.content}”</span>
+          <span className="whitespace-nowrap">
+            {ASPECT_LABELS[f.aspect]}:{' '}
+            <span className="text-muted">{POLARITY_META[f.before].label}</span> →{' '}
+            <b>{POLARITY_META[f.after].label}</b>
+          </span>
+        </div>
+      ))}
+      <ListFooter
+        list={paging}
+        total={samples.length}
+        noun="bình luận"
+        label="Phân trang mẫu đảo cực"
+      />
+    </>
+  )
+}
+
 function DiffCard(props: { label: string; value: string; note: string; warn?: boolean }) {
   return (
     <div
@@ -608,6 +651,16 @@ const RUN_TONE: Record<RunStatus, string> = {
   failed: 'bg-neg-bg text-neg-fg',
 }
 
+type RunColumn = 'id' | 'model' | 'started_at' | 'scope' | 'status'
+const RUN_COLUMNS: SortColumn<RunColumn>[] = [
+  { key: 'id', label: 'Lượt', kind: 'number' },
+  { key: 'model', label: 'Mô hình', kind: 'text' },
+  { key: 'started_at', label: 'Khởi tạo', kind: 'date' },
+  { key: 'scope', label: 'Phạm vi', kind: 'number', ends: ['đánh giá mới', 'toàn bộ'] },
+  { key: 'status', label: 'Trạng thái', kind: 'number', ends: ['đang chạy', 'thất bại'] },
+]
+const RUN_STATUSES = Object.keys(RUN_STATUS_LABELS)
+
 function RunHistory({
   runs,
   modelName,
@@ -615,33 +668,41 @@ function RunHistory({
   runs: AnalysisRun[]
   modelName: (id: number) => string
 }) {
+  const paging = useListParams({ defaultSize: 10, columns: RUN_COLUMNS })
   return (
     <section aria-labelledby="h-runs" className="flex flex-col gap-3">
-      <h2 id="h-runs" className="h2">
-        Lịch sử lượt phân tích
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <h2 id="h-runs" className="h2">
+          Lịch sử lượt phân tích
+        </h2>
+        <SortBar list={paging} columns={RUN_COLUMNS} initial="Mới nhất trước" />
+      </div>
       <div className="table-scroll">
         <table className="w-full min-w-[760px] border-collapse">
           <thead>
             <tr className="bg-page text-left text-ink-2">
-              {['Lượt', 'Mô hình', 'Khởi tạo', 'Phạm vi', 'Trạng thái'].map((h) => (
-                <th key={h} scope="col" className="px-4.5 py-3 font-bold">
-                  {h}
-                </th>
+              {RUN_COLUMNS.map((c) => (
+                <SortableTh key={c.key} list={paging} column={c} />
               ))}
             </tr>
           </thead>
           <tbody>
-            {runs.map((r) => (
+            {pageRows(runs, paging, {
+              id: (r) => r.id,
+              model: (r) => modelName(r.model_id),
+              started_at: (r) => r.started_at,
+              scope: (r) => r.full_rerun,
+              status: (r) => RUN_STATUSES.indexOf(r.status),
+            }).map((r) => (
               <tr key={r.id} className="border-t border-line">
-                <td className="px-4.5 py-3 font-bold">#{r.id}</td>
-                <td className="px-4.5 py-3">{modelName(r.model_id)}</td>
-                <td className="px-4.5 py-3 text-ink-2">{formatDateTime(r.started_at)}</td>
-                <td className="px-4.5 py-3">
+                <td className="px-3 py-3 font-bold">#{r.id}</td>
+                <td className="px-3 py-3">{modelName(r.model_id)}</td>
+                <td className="px-3 py-3 text-ink-2">{formatDateTime(r.started_at)}</td>
+                <td className="px-3 py-3">
                   {r.full_rerun ? 'Toàn bộ dữ liệu' : 'Đánh giá mới'}
                   {r.scheduled && <span className="text-muted"> · tự động theo lịch</span>}
                 </td>
-                <td className="px-4.5 py-3">
+                <td className="px-3 py-3">
                   <span
                     className={`rounded-md px-2.5 py-0.5 text-[13px] font-bold ${RUN_TONE[r.status]}`}
                   >
@@ -653,6 +714,13 @@ function RunHistory({
             ))}
           </tbody>
         </table>
+        <ListFooter
+          inTable
+          list={paging}
+          total={runs.length}
+          noun="lượt"
+          label="Phân trang lượt phân tích"
+        />
       </div>
     </section>
   )

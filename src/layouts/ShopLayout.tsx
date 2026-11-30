@@ -40,7 +40,9 @@ const FALLBACK_BRANDS = ['Samsung', 'Apple', 'Xiaomi', 'Oppo', 'Vsmart'].map((na
 export function ShopLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-page">
-      <ScrollRestoration />
+      {/* Mở thẳng một địa chỉ thì key luôn là "default": nhớ theo đường dẫn để trang này không nhận vị
+          trí cuộn của trang khác. */}
+      <ScrollRestoration getKey={(l) => (l.key === 'default' ? l.pathname + l.search : l.key)} />
       <ShopHeader />
       <CategoryNav />
       <main className="ctn flex-1 pb-8">
@@ -81,7 +83,7 @@ function ShopHeader() {
         <form
           role="search"
           onSubmit={onSearch}
-          className="order-last flex h-ctl w-full min-w-0 items-center gap-2 rounded-ctl bg-white py-0 pr-1 pl-3 md:order-none md:w-auto md:flex-1"
+          className="order-last flex h-ctl w-full min-w-0 items-center gap-2 rounded-ctl bg-white py-0 pr-1 pl-3 lg:order-none lg:w-auto lg:flex-1"
         >
           <SearchIcon size={18} className="text-muted" />
           <input
@@ -99,7 +101,7 @@ function ShopHeader() {
             Tìm
           </button>
         </form>
-        <span className="flex-1 md:hidden" />
+        <span className="flex-1 lg:hidden" />
         <HeaderLink
           to="/recommend"
           icon={<RecommendIcon />}

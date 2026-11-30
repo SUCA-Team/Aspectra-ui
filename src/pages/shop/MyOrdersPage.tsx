@@ -13,7 +13,7 @@ import { OrderTimeline } from '@/components/orders/OrderTimeline'
 import { OrderStatusBadge, PaymentStatusBadge } from '@/components/orders/StatusBadge'
 import { PhoneArt } from '@/components/product/PhoneArt'
 import { ErrorNote } from '@/components/ui/ErrorNote'
-import { Pagination } from '@/components/ui/Pagination'
+import { ListFooter } from '@/components/ui/ListFooter'
 import {
   BUYER_CANCELLABLE,
   ORDER_STATUSES,
@@ -22,6 +22,7 @@ import {
   type OrderStatus,
 } from '@/constants/orders'
 import { formatDate, formatDateTime, formatVnd } from '@/lib/format'
+import { useListParams } from '@/lib/use-list'
 
 /**
  * MH-10 · Đơn hàng của tôi — UC27 (Bảng 5.52).
@@ -32,7 +33,6 @@ import { formatDate, formatDateTime, formatVnd } from '@/lib/format'
  * đánh giá.
  */
 
-const PAGE_SIZE = 10
 const CANCEL_REASONS = [
   'Đổi ý, không muốn mua nữa',
   'Muốn đổi địa chỉ hoặc số điện thoại nhận hàng',
@@ -46,8 +46,8 @@ export default function MyOrdersPage() {
   const [search, setSearch] = useSearchParams()
   const statusParam = search.get('status')
   const status = ORDER_STATUSES.find((s) => s === statusParam)
-  const page = Math.max(1, Number(search.get('page')) || 1)
-  const list = useMyOrders({ status, page, size: PAGE_SIZE })
+  const paging = useListParams({ defaultSize: 10 })
+  const list = useMyOrders({ status, page: paging.page, size: paging.size })
   const pending = useMyOrders({ status: 'pending_confirmation', size: 1 })
 
   // Chưa chọn đơn: mở đơn đầu tiên của danh sách trên màn hình rộng.
@@ -59,9 +59,11 @@ export default function MyOrdersPage() {
   }, [orderId, firstId, navigate])
 
   const setFilter = (next: OrderStatus | undefined) =>
-    setSearch(() => {
-      const p = new URLSearchParams()
+    setSearch((prev) => {
+      const p = new URLSearchParams(prev)
       if (next) p.set('status', next)
+      else p.delete('status')
+      p.delete('page')
       return p
     })
 
@@ -116,7 +118,7 @@ export default function MyOrdersPage() {
             <ErrorNote error={list.error} onRetry={() => void list.refetch()} />
           ) : !list.data ? (
             <div className="h-40 animate-pulse rounded-blk bg-white" aria-busy="true" />
-          ) : list.data.items.length === 0 ? (
+          ) : list.data.total === 0 ? (
             <p className="m-0 rounded-blk border border-dashed border-line-strong p-7 text-center text-ink-2">
               {status ? 'Không có đơn nào ở trạng thái này.' : 'Bạn chưa có đơn hàng nào.'}
               {!status && (
@@ -133,21 +135,13 @@ export default function MyOrdersPage() {
               {list.data.items.map((o) => (
                 <OrderCard key={o.id} order={o} selected={o.id === orderId} />
               ))}
-              <div className="flex justify-center pt-1">
-                <Pagination
-                  label="Phân trang đơn hàng"
-                  page={list.data.page}
-                  size={list.data.size}
-                  total={list.data.total}
-                  onPage={(n) =>
-                    setSearch((prev) => {
-                      const p = new URLSearchParams(prev)
-                      p.set('page', String(n))
-                      return p
-                    })
-                  }
-                />
-              </div>
+              <ListFooter
+                list={paging}
+                total={list.data.total}
+                noun="đơn"
+                label="Phân trang đơn hàng"
+                stale={list.isPlaceholderData}
+              />
             </>
           )}
         </section>

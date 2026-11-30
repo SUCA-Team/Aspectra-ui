@@ -24,7 +24,7 @@ import type {
   ModelsOverview,
   ModelVersion,
   Page,
-  PageParams,
+  AuditLogListParams,
   ProductStatus,
   PublishRunRequest,
   RunDiffReport,
@@ -61,7 +61,7 @@ export const adminApi = {
     http.post<AdminUser>('/admin/users', body).then((r) => r.data),
   updateUser: (id: number, body: UpdateUserRequest) =>
     http.patch<AdminUser>(`/admin/users/${id}`, body).then((r) => r.data),
-  listAuditLogs: (params: PageParams) =>
+  listAuditLogs: (params: AuditLogListParams) =>
     http.get<Page<AuditLog>>('/admin/audit-logs', { params }).then((r) => r.data),
   // UC20, UC22
   listModels: () => http.get<ModelsOverview>('/admin/models').then((r) => r.data),
@@ -96,7 +96,7 @@ export const adminKeys = {
   stock: (id: number) => [...adminKeys.products, 'stock', id] as const,
   users: ['admin', 'users'] as const,
   userList: (params: AdminUserListParams) => [...adminKeys.users, params] as const,
-  auditLogs: (params: PageParams) => ['admin', 'audit-logs', params] as const,
+  auditLogs: (params: AuditLogListParams) => ['admin', 'audit-logs', params] as const,
   models: ['admin', 'models'] as const,
   runs: ['admin', 'runs'] as const,
   runDiff: (id: number) => [...adminKeys.runs, 'diff', id] as const,
@@ -202,7 +202,7 @@ export function useUpdateUser() {
 }
 
 /** Nhật ký thao tác trên MH-21, mới nhất trước. */
-export function useAuditLogs(params: PageParams) {
+export function useAuditLogs(params: AuditLogListParams) {
   return useQuery({
     queryKey: adminKeys.auditLogs(params),
     queryFn: () => adminApi.listAuditLogs(params),

@@ -2,11 +2,24 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { z } from 'zod'
-import { ApiError, describeError, useLogin, useRegister } from '@/api'
+import {
+  ApiError,
+  describeError,
+  useLogin,
+  useRecommendations,
+  useRegister,
+  type Recommendation,
+} from '@/api'
+import { AspectIcon } from '@/components/aspects/AspectIcon'
 import { Field } from '@/components/ui/Field'
 import { LogoMark } from '@/components/icons'
+import { PhoneArt } from '@/components/product/PhoneArt'
+import { ASPECT_LABELS, type AspectCode } from '@/constants/aspects'
 import { ROLE_HOME } from '@/constants/roles'
 import { applyFieldErrors, safeNext } from '@/lib/form'
+import { formatPercent } from '@/lib/format'
+import { trackGlare } from '@/lib/glare'
+import { starPoints } from '@/lib/star'
 
 /**
  * MH-05 · Đăng ký, đăng nhập — UC07, UC08 (Bảng 5.52).
@@ -69,44 +82,81 @@ export default function AuthPage() {
   )
 }
 
-/** Khối giới thiệu bên trái theo board; thẻ "Galaxy A70" là hình minh họa ý tưởng. */
+const INTRO_ASPECTS: AspectCode[] = ['BATTERY', 'CAMERA', 'PERFORMANCE']
+const STAR = starPoints(200, 210, 200, 0.5)
+
+/**
+ * Khối giới thiệu bên trái: tấm kính như ống kính của logo đặt lên máy được khen nhất, đọc ra điều
+ * người mua nói. Số liệu thật từ GET /recommendations, kèm số lượt nhắc.
+ */
 function AuthIntro() {
+  const recs = useRecommendations({ aspects: INTRO_ASPECTS, limit: 10 })
+  const statsOf = (r: Recommendation) =>
+    INTRO_ASPECTS.map((a) => r.aspect_scores.find((s) => s.aspect === a)).filter(
+      (s) => s?.enough_data,
+    ) as Recommendation['aspect_scores']
+  const lead = recs.data?.items.find(
+    (r) => !r.insufficient_data && statsOf(r).length === INTRO_ASPECTS.length,
+  )
+
   return (
     <section
       aria-label="Giới thiệu"
-      className="hidden flex-col justify-between gap-10 bg-sun px-12 py-12 text-on-sun md:flex"
+      onPointerMove={trackGlare}
+      className="sunlit m-2.5 hidden min-h-[580px] flex-col gap-7 rounded-[10px] p-8 md:flex lg:p-11"
     >
-      <span className="flex items-center gap-2.5 text-lg font-bold">
-        <LogoMark inverted={false} />
-        Aspectra
-      </span>
-      <div className="flex flex-col gap-5">
-        <h2 className="title-hero max-w-[16ch] text-ink">
-          Biết người dùng thật sự nói gì về chiếc máy bạn định mua.
-        </h2>
-        <div
-          aria-hidden="true"
-          className="flex max-w-[400px] flex-col gap-2.5 rounded-blk bg-white px-6 py-5 text-ink shadow-[0_12px_32px_rgb(61_47_8/0.14)]"
-        >
-          <strong>Samsung Galaxy A70</strong>
-          {(
-            [
-              ['Pin', 82],
-              ['Hiệu năng', 50],
-            ] as const
-          ).map(([label, pct]) => (
-            <div key={label} className="grid grid-cols-[90px_1fr_48px] items-center gap-2.5">
-              <span className="font-semibold">{label}</span>
-              <span className="sent h-2">
-                <span className="bg-pos" style={{ width: `${pct}%` }} />
-              </span>
-              <strong className="text-right text-pos-fg">{pct}%</strong>
-            </div>
-          ))}
-          <span className="text-[13px] text-muted">Tỉ lệ khen · dựa trên 35 và 32 lượt nhắc</span>
-        </div>
+      <svg
+        viewBox="0 0 400 400"
+        aria-hidden="true"
+        className="absolute -right-20 -bottom-24 -z-1 h-[560px] text-white"
+      >
+        <polygon points={STAR} fill="currentColor" opacity=".5" />
+      </svg>
+      <div className="flex items-center justify-between gap-4">
+        <span className="flex items-center gap-2.5 text-lg font-bold">
+          <LogoMark inverted={false} />
+          Aspectra
+        </span>
+        <span className="text-sm">© 2026 Aspectra</span>
       </div>
-      <p className="m-0 text-sm">© 2026 Aspectra</p>
+      <h2 className="title-hero max-w-[18ch] text-balance text-ink">
+        Biết người dùng thật sự nói gì về chiếc máy bạn định mua.
+      </h2>
+      {lead && (
+        <div aria-hidden="true" className="relative mt-auto h-[300px]">
+          <span className="absolute right-0 bottom-0 flex h-full max-w-[72%] items-end drop-shadow-[0_22px_22px_rgb(61_47_8/0.32)]">
+            <PhoneArt
+              productId={lead.product.id}
+              name={lead.product.name}
+              imageUrl={lead.product.image_url}
+              className="h-full w-auto"
+            />
+          </span>
+          <div className="glass absolute bottom-0 left-0 flex w-[min(100%,312px)] flex-col gap-3 px-5 py-4.5">
+            <strong className="text-base leading-snug">{lead.product.name}</strong>
+            {statsOf(lead).map((s) => (
+              <div
+                key={s.aspect}
+                className="grid grid-cols-[18px_78px_minmax(0,1fr)_auto] items-center gap-x-2"
+              >
+                <AspectIcon aspect={s.aspect} size={18} className="text-primary" />
+                <span className="font-semibold">{ASPECT_LABELS[s.aspect]}</span>
+                <span className="sent h-2 bg-white/80">
+                  <span className="bg-pos" style={{ width: `${(s.n_pos / s.n_total) * 100}%` }} />
+                </span>
+                <strong className="w-11 text-right">{formatPercent(s.n_pos / s.n_total)}</strong>
+              </div>
+            ))}
+            <span className="text-[13px]">
+              Tỉ lệ khen · dựa trên{' '}
+              {statsOf(lead)
+                .map((s) => s.n_total)
+                .join(', ')}{' '}
+              lượt nhắc
+            </span>
+          </div>
+        </div>
+      )}
     </section>
   )
 }

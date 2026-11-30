@@ -18,6 +18,8 @@ import {
 } from '@/api'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { Field } from '@/components/ui/Field'
+import { ListFooter } from '@/components/ui/ListFooter'
+import { SortBar } from '@/components/ui/SortBar'
 import { QuantityStepper } from '@/components/ui/QuantityStepper'
 import { ASPECT_LABELS } from '@/constants/aspects'
 import {
@@ -27,6 +29,8 @@ import {
   type ManualStockReason,
 } from '@/constants/orders'
 import { formatDayTime, formatPercent, formatStar } from '@/lib/format'
+import type { SortColumn } from '@/lib/sort'
+import { pageRows, useListState } from '@/lib/use-list'
 import { NotFoundPage } from '@/pages/StatusPages'
 
 /**
@@ -405,8 +409,17 @@ const KIND_LABELS: Record<ManualStockReason, string> = {
   damage: 'Hư hỏng, thất lạc',
 }
 
+type MovementColumn = 'created_at' | 'quantity' | 'reason' | 'actor'
+const MOVEMENT_COLUMNS: SortColumn<MovementColumn>[] = [
+  { key: 'created_at', label: 'Thời điểm', kind: 'date' },
+  { key: 'quantity', label: 'Số lượng', kind: 'number' },
+  { key: 'reason', label: 'Loại', kind: 'text' },
+  { key: 'actor', label: 'Người thực hiện', kind: 'text' },
+]
+
 function StockPanel({ product }: { product: AdminProduct }) {
   const movements = useStockMovements(product.id)
+  const paging = useListState<MovementColumn>({ defaultSize: 10 })
   const create = useCreateStockMovement(product.id)
   const [kind, setKind] = useState<ManualStockReason>('restock')
   const [qty, setQty] = useState(1)
@@ -514,12 +527,22 @@ function StockPanel({ product }: { product: AdminProduct }) {
       <p className="m-0 text-xs text-muted">
         Tồn kho tự trừ khi có đơn mới và tự hoàn khi đơn bị hủy.
       </p>
-      <h3 className="h3 mt-1">Lịch sử thay đổi</h3>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+        <h3 className="h3">Lịch sử thay đổi</h3>
+        {movements.data && movements.data.length > 0 && (
+          <SortBar list={paging} columns={MOVEMENT_COLUMNS} initial="Mới nhất trước" />
+        )}
+      </div>
       {movements.data && movements.data.length === 0 && (
         <p className="m-0 text-sm text-muted">Chưa có biến động nào.</p>
       )}
       <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
-        {movements.data?.slice(0, 12).map((m) => (
+        {pageRows(movements.data ?? [], paging, {
+          created_at: (m) => m.created_at,
+          quantity: (m) => m.quantity,
+          reason: (m) => STOCK_REASON_LABELS[m.reason],
+          actor: (m) => m.actor,
+        }).map((m) => (
           <li
             key={m.id}
             className="flex items-start justify-between gap-3 border-t border-line pt-2.5"
@@ -542,6 +565,14 @@ function StockPanel({ product }: { product: AdminProduct }) {
           </li>
         ))}
       </ol>
+      {movements.data && movements.data.length > 0 && (
+        <ListFooter
+          list={paging}
+          total={movements.data.length}
+          noun="thay đổi"
+          label="Phân trang lịch sử tồn kho"
+        />
+      )}
     </section>
   )
 }

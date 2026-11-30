@@ -52,6 +52,71 @@ describe('MH-15 Tổng quan phản hồi', () => {
   })
 })
 
+describe('Sắp xếp theo cột và số dòng mỗi trang', () => {
+  const sortBar = () =>
+    [...view().querySelectorAll<HTMLSelectElement>('select')].find((s) =>
+      s.closest('label')!.textContent!.startsWith('Sắp xếp'),
+    )!
+  const pageSize = () =>
+    [...view().querySelectorAll<HTMLSelectElement>('select')].find((s) =>
+      s.closest('label')?.textContent!.startsWith('Mỗi trang'),
+    )!
+  const column = (i: number) => rows().map((r) => r.querySelectorAll('td, th')[i]!.textContent!)
+  const numbers = (i: number) => column(i).map((t) => Number(t.replace(/\D/g, '')))
+  const ascending = (list: number[]) => list.every((n, i) => i === 0 || list[i - 1]! <= n)
+
+  it('MH-16: ô chọn và tiêu đề cột cùng đổi thứ tự; giữ khi đổi số dòng, về trang 1', async () => {
+    await loginAs(ACCOUNTS.category)
+    const router = await renderAt('/category/products?page=2')
+    await waitFor(() => rows().length === 3)
+    await choose(sortBar(), 'price:asc')
+    await waitFor(() => router.state.location.search === '?sort=price&order=asc')
+    await waitFor(() => rows().length === 20 && ascending(numbers(1)))
+    await choose(pageSize(), '50')
+    await waitFor(() => rows().length === 23 && ascending(numbers(1)))
+    expect(text()).toContain('Hiển thị 1–23 trong 23 sản phẩm')
+
+    await clickByText('Giá bán')
+    await waitFor(() => ascending(numbers(1).reverse()))
+    expect(sortBar().value).toBe('price:desc')
+    await clickByText('Sản phẩm', 'thead button')
+    await waitFor(() => column(0)[0]!.startsWith('iPhone 7') || column(0)[0]!.startsWith('iPhone'))
+  })
+
+  it('MH-15: sắp theo điểm chê của một khía cạnh; ô chưa đủ dữ liệu luôn ở cuối', async () => {
+    await loginAs(ACCOUNTS.category)
+    await renderAt('/category/overview?sort=BATTERY&order=desc&size=50')
+    await waitFor(() => !!view().querySelector('#h-detail'))
+    const cells = () => column(3) // Sản phẩm, Chung, Hiệu năng, Pin
+    const firstThin = cells().findIndex((t) => t.includes('lượt'))
+    const scores = cells().slice(0, firstThin === -1 ? undefined : firstThin)
+    expect(scores.length).toBeGreaterThan(3)
+    expect(ascending(scores.map((t) => parseInt(t)).reverse())).toBe(true)
+    if (firstThin >= 0)
+      expect(
+        cells()
+          .slice(firstThin)
+          .every((t) => t.includes('lượt')),
+      ).toBe(true)
+  })
+
+  it('MH-18: sắp theo số sao cao → thấp', async () => {
+    await loginAs(ACCOUNTS.cs)
+    const router = await renderAt('/cs/reviews')
+    await waitFor(() => view().querySelectorAll('article').length === 10)
+    await choose(sortBar(), 'star:desc')
+    await waitFor(() => router.state.location.search === '?sort=star&order=desc')
+    const stars = () =>
+      [...view().querySelectorAll('article [aria-label$="sao"], article .stars')].map((e) =>
+        parseInt(e.getAttribute('aria-label') ?? e.textContent!),
+      )
+    await waitFor(() => {
+      const s = stars().filter((n) => !Number.isNaN(n))
+      return s.length > 0 && ascending(s.reverse())
+    })
+  })
+})
+
 describe('MH-16 Sản phẩm và tồn kho', () => {
   it('lọc sắp hết / hết hàng, tìm theo tên; không khớp bộ lọc có trạng thái riêng', async () => {
     await loginAs(ACCOUNTS.category)

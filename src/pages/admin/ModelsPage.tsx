@@ -8,9 +8,14 @@ import {
   type ModelsOverview,
 } from '@/api'
 import { ErrorNote } from '@/components/ui/ErrorNote'
+import { ListFooter } from '@/components/ui/ListFooter'
+import { SortableTh } from '@/components/ui/SortableTh'
+import { SortBar } from '@/components/ui/SortBar'
 import { ASPECT_CODES, ASPECT_LABELS } from '@/constants/aspects'
 import { MODEL_STATUS_LABELS } from '@/constants/orders'
 import { formatDate, formatPercent } from '@/lib/format'
+import type { SortColumn, SortValue } from '@/lib/sort'
+import { pageRows, useListParams } from '@/lib/use-list'
 
 /**
  * MH-22 · Hệ thống: mô hình phân tích — UC20 (Bảng 5.52).
@@ -225,35 +230,61 @@ function AspectF1({ model }: { model: ModelVersion }) {
   )
 }
 
+type VersionColumn =
+  'name' | 'created_at' | 'status' | 'f1_aspect' | 'f1_sentiment' | 'ece' | 't' | 'tau'
+const VERSION_COLUMNS: SortColumn<VersionColumn>[] = [
+  { key: 'name', label: 'Phiên bản', kind: 'text' },
+  { key: 'created_at', label: 'Ngày tạo', kind: 'date' },
+  { key: 'status', label: 'Trạng thái', kind: 'number', ends: ['ứng viên', 'ngừng dùng'] },
+  { key: 'f1_aspect', label: 'F1 khía cạnh', kind: 'number' },
+  { key: 'f1_sentiment', label: 'F1 cảm xúc', kind: 'number' },
+  { key: 'ece', label: 'ECE', kind: 'number' },
+  { key: 't', label: 'T', kind: 'number' },
+  { key: 'tau', label: 'τ', kind: 'number' },
+]
+const VERSION_STATUSES = Object.keys(MODEL_STATUS_LABELS)
+const VERSION_VALUES: Record<VersionColumn, (m: ModelVersion) => SortValue> = {
+  name: (m) => m.name,
+  created_at: (m) => m.created_at,
+  status: (m) => VERSION_STATUSES.indexOf(m.status),
+  f1_aspect: (m) => m.metrics.aspect_macro_f1,
+  f1_sentiment: (m) => m.metrics.sentiment_macro_f1,
+  ece: (m) => m.metrics.ece,
+  t: (m) => m.params.temperature,
+  tau: (m) => m.params.tau,
+}
+
 function VersionsTable({ versions }: { versions: ModelVersion[] }) {
-  const sorted = [...versions].sort((a, b) => b.created_at.localeCompare(a.created_at))
+  const paging = useListParams({ defaultSize: 10, columns: VERSION_COLUMNS })
+  const newestFirst = [...versions].sort((a, b) => b.created_at.localeCompare(a.created_at))
   return (
     <section aria-labelledby="h-ver" className="flex flex-col gap-3">
-      <h2 id="h-ver" className="h2">
-        Các phiên bản
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <h2 id="h-ver" className="h2">
+          Các phiên bản
+        </h2>
+        <SortBar list={paging} columns={VERSION_COLUMNS} initial="Mới nhất trước" />
+      </div>
       <div className="table-scroll">
-        <table className="w-full min-w-[860px] border-collapse">
+        <table className="w-full min-w-[900px] border-collapse">
           <thead>
             <tr className="bg-page text-left text-ink-2">
-              {['Phiên bản', 'Trạng thái', 'F1 khía cạnh', 'F1 cảm xúc', 'ECE', 'T / τ'].map(
-                (h) => (
-                  <th key={h} scope="col" className="px-4.5 py-3 font-bold">
-                    {h}
-                  </th>
-                ),
-              )}
-              <th scope="col" className="px-4.5 py-3">
+              {/* Ngày tạo nằm chung ô với tên phiên bản, sắp xếp bằng ô chọn. */}
+              {VERSION_COLUMNS.filter((c) => c.key !== 'created_at').map((c) => (
+                <SortableTh key={c.key} list={paging} column={c} />
+              ))}
+              <th scope="col" className="px-3 py-3">
                 <span className="sr-only">Thao tác</span>
               </th>
             </tr>
           </thead>
           <tbody>
-            {sorted.map((m) => (
+            {pageRows(newestFirst, paging, VERSION_VALUES).map((m) => (
               <VersionRow key={m.id} model={m} />
             ))}
           </tbody>
         </table>
+        <ListFooter inTable list={paging} total={versions.length} noun="phiên bản" />
       </div>
     </section>
   )
@@ -271,24 +302,25 @@ function VersionRow({ model }: { model: ModelVersion }) {
   return (
     <>
       <tr className="border-t border-line">
-        <td className="px-4.5 py-3">
+        <td className="px-3 py-3">
           <strong className="block">{model.name}</strong>
           <span className="text-[13px] text-muted">Tạo ngày {formatDate(model.created_at)}</span>
         </td>
-        <td className="px-4.5 py-3">
-          <span className={`rounded-md px-2.5 py-0.5 text-[13px] font-bold ${tone}`}>
+        <td className="px-3 py-3">
+          <span
+            className={`rounded-md px-2.5 py-0.5 text-[13px] font-bold whitespace-nowrap ${tone}`}
+          >
             {MODEL_STATUS_LABELS[model.status]}
           </span>
         </td>
-        <td className="px-4.5 py-3">{num(model.metrics.aspect_macro_f1)}</td>
-        <td className="px-4.5 py-3">{num(model.metrics.sentiment_macro_f1)}</td>
-        <td className="px-4.5 py-3">
+        <td className="px-3 py-3">{num(model.metrics.aspect_macro_f1)}</td>
+        <td className="px-3 py-3">{num(model.metrics.sentiment_macro_f1)}</td>
+        <td className="px-3 py-3">
           {model.metrics.ece !== undefined ? num(model.metrics.ece, 3) : '—'}
         </td>
-        <td className="px-4.5 py-3">
-          {num(model.params.temperature)} / {num(model.params.tau)}
-        </td>
-        <td className="px-4.5 py-2.5 text-right whitespace-nowrap">
+        <td className="px-3 py-3">{num(model.params.temperature)}</td>
+        <td className="px-3 py-3">{num(model.params.tau)}</td>
+        <td className="px-3 py-2.5 text-right whitespace-nowrap">
           {model.status === 'candidate' && (
             <Link to="/admin/runs" className="btn btn-pri btn-sm">
               Duyệt ở trang phê duyệt
@@ -307,7 +339,7 @@ function VersionRow({ model }: { model: ModelVersion }) {
       </tr>
       {confirming && (
         <tr>
-          <td colSpan={7} className="px-4.5 pb-3">
+          <td colSpan={8} className="px-3 pb-3">
             <div
               role="alertdialog"
               aria-label={`Khôi phục ${model.name}`}

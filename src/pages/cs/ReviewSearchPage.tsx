@@ -5,12 +5,14 @@ import {
   useProducts,
   useReviewOrderSummary,
   useReviewSearch,
+  type ReviewSearchColumn,
   type ReviewSearchItem,
   type ReviewSearchParams,
 } from '@/api'
 import { OrderStatusBadge, PaymentStatusBadge } from '@/components/orders/StatusBadge'
 import { ErrorNote } from '@/components/ui/ErrorNote'
-import { Pagination } from '@/components/ui/Pagination'
+import { ListFooter } from '@/components/ui/ListFooter'
+import { SortBar } from '@/components/ui/SortBar'
 import { Stars } from '@/components/ui/Stars'
 import {
   ASPECT_CODES,
@@ -22,7 +24,8 @@ import {
   type Polarity,
 } from '@/constants/aspects'
 import { formatDate, formatPercent, formatVnd } from '@/lib/format'
-import { rangeText } from '@/lib/pagination'
+import type { SortColumn } from '@/lib/sort'
+import { useListParams } from '@/lib/use-list'
 
 /**
  * MH-18 · CSKH: tra cứu đánh giá — UC16 (Bảng 5.52). Dùng chung cho CSKH (/cs/reviews) và quản lý
@@ -33,7 +36,13 @@ import { rangeText } from '@/lib/pagination'
  * thông tin định danh người viết. Trạng thái riêng: không có kết quả.
  */
 
-const PAGE_SIZE = 10
+const COLUMNS: SortColumn<ReviewSearchColumn>[] = [
+  { key: 'created_at', label: 'Ngày viết', kind: 'date' },
+  { key: 'star', label: 'Số sao', kind: 'number' },
+  { key: 'confidence', label: 'Độ tin cậy thấp nhất', kind: 'number' },
+  { key: 'product', label: 'Sản phẩm', kind: 'text' },
+  { key: 'source', label: 'Nguồn', kind: 'text', ends: ['người mua', 'dữ liệu lịch sử'] },
+]
 
 export default function ReviewSearchPage() {
   const [params, setParams] = useSearchParams()
@@ -46,7 +55,7 @@ export default function ReviewSearchPage() {
   const sourceParam = params.get('source')
   const source = sourceParam === 'user' || sourceParam === 'visfd' ? sourceParam : undefined
   const q = params.get('q') ?? ''
-  const page = Math.max(1, Number(params.get('page')) || 1)
+  const paging = useListParams({ defaultSize: 10, columns: COLUMNS })
 
   const query: ReviewSearchParams = {
     q: q || undefined,
@@ -55,8 +64,10 @@ export default function ReviewSearchPage() {
     polarity,
     below_tau: belowTauParam === null ? undefined : belowTauParam === 'true',
     source,
-    page,
-    size: PAGE_SIZE,
+    sort_by: paging.sort?.key,
+    order: paging.sort?.order,
+    page: paging.page,
+    size: paging.size,
   }
   const results = useReviewSearch(query)
   const products = useProducts({ size: 50, sort: 'rating' })
@@ -69,7 +80,7 @@ export default function ReviewSearchPage() {
         if (v) next.set(k, v)
         else next.delete(k)
       }
-      if (!('page' in patch)) next.delete('page')
+      next.delete('page')
       return next
     })
 
@@ -154,10 +165,13 @@ export default function ReviewSearchPage() {
         <div className="blk h-60 animate-pulse" aria-busy="true" />
       ) : (
         <>
-          <p className="m-0">
-            <strong>{results.data.total} đánh giá</strong> · {summaryParts.join(' · ')}
-          </p>
-          {results.data.items.length === 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <p className="m-0">
+              <strong>{results.data.total} đánh giá</strong> · {summaryParts.join(' · ')}
+            </p>
+            <SortBar list={paging} columns={COLUMNS} initial="Mặc định" />
+          </div>
+          {results.data.total === 0 ? (
             <p className="blk m-0 px-4 py-10 text-center text-ink-2">
               Không có đánh giá nào khớp bộ lọc. Thử bỏ bớt khía cạnh hoặc chọn “Tất cả” ở cảm xúc.
             </p>
@@ -166,17 +180,12 @@ export default function ReviewSearchPage() {
               {results.data.items.map((r) => (
                 <ResultItem key={r.id} review={r} highlight={aspect} />
               ))}
-              <div className="flex flex-wrap items-center justify-between gap-2.5 text-sm text-ink-2">
-                <span>
-                  {rangeText(results.data.page, results.data.size, results.data.total, 'đánh giá')}
-                </span>
-                <Pagination
-                  page={results.data.page}
-                  size={results.data.size}
-                  total={results.data.total}
-                  onPage={(n) => update({ page: String(n) })}
-                />
-              </div>
+              <ListFooter
+                list={paging}
+                total={results.data.total}
+                noun="đánh giá"
+                stale={results.isPlaceholderData}
+              />
             </div>
           )}
         </>

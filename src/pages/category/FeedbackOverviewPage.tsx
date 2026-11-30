@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useBrands, useDashboard, type DashboardCell, type DashboardResponse } from '@/api'
 import { ErrorNote } from '@/components/ui/ErrorNote'
+import { ListFooter } from '@/components/ui/ListFooter'
+import { SortableTh } from '@/components/ui/SortableTh'
+import { SortBar } from '@/components/ui/SortBar'
 import {
   ASPECT_CODES,
   ASPECT_LABELS,
@@ -12,6 +15,8 @@ import {
   type DashboardPeriod,
 } from '@/constants/aspects'
 import { formatPercent } from '@/lib/format'
+import type { SortColumn, SortValue } from '@/lib/sort'
+import { pageRows, useListParams } from '@/lib/use-list'
 
 /**
  * MH-15 · Ngành hàng: tổng quan phản hồi — UC12 (Bảng 5.52), bản Giai đoạn 1.
@@ -20,6 +25,27 @@ import { formatPercent } from '@/lib/format'
  * với phân bố khen, chê, trung tính và trung vị điểm chê của khía cạnh. Bấm một ô dẫn tới các
  * đánh giá tạo nên con số (UC16). Cảnh báo bất thường, hàng rào IQR và kết xuất là Giai đoạn 2.
  */
+
+type Row = DashboardResponse['rows'][number]
+type MatrixColumn = 'product' | AspectCode
+const COLUMNS: SortColumn<MatrixColumn>[] = [
+  { key: 'product', label: 'Sản phẩm', kind: 'text' },
+  ...ASPECT_CODES.map((a): SortColumn<MatrixColumn> => ({
+    key: a,
+    label: ASPECT_SHORT_LABELS[a],
+    kind: 'number',
+    align: 'center',
+  })),
+]
+/** Ô chưa đủ dữ liệu không phải điểm thấp: để trống nên luôn xếp cuối. */
+const aspectValue = (a: AspectCode) => (row: Row) => {
+  const cell = row.cells.find((c) => c.aspect === a)
+  return cell?.enough_data ? cell.smoothed_negative : null
+}
+const VALUES = {
+  product: (row: Row) => row.product.name,
+  ...Object.fromEntries(ASPECT_CODES.map((a) => [a, aspectValue(a)])),
+} as Record<MatrixColumn, (row: Row) => SortValue>
 
 function heat(v: number) {
   if (v >= 0.55) return 'bg-heat-4'
@@ -38,12 +64,14 @@ export default function FeedbackOverviewPage() {
   const { data: brands } = useBrands()
   const dashboard = useDashboard({ period, brand_id: brandId })
   const [picked, setPicked] = useState<Selected | null>(null)
+  const paging = useListParams({ defaultSize: 20, columns: COLUMNS })
 
   const update = (key: string, value: string | undefined) =>
     setParams((prev) => {
       const next = new URLSearchParams(prev)
       if (value) next.set(key, value)
       else next.delete(key)
+      next.delete('page')
       return next
     })
 
@@ -104,11 +132,12 @@ export default function FeedbackOverviewPage() {
         <>
           <Kpis data={data} />
           <section aria-labelledby="h-map" className="blk flex flex-col gap-3.5 px-6 py-5.5">
-            <div className="flex flex-wrap items-baseline justify-between gap-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
               <h2 id="h-map" className="h2">
                 Điểm chê theo sản phẩm và khía cạnh
               </h2>
-              <div className="flex flex-wrap gap-3.5 text-[13px] text-ink-2">
+              <SortBar list={paging} columns={COLUMNS} initial="Mặc định" />
+              <div className="flex w-full flex-wrap gap-3.5 text-[13px] text-ink-2">
                 <span className="flex items-center gap-1.5">
                   <span aria-hidden="true" className="size-3.5 rounded-[3px] bg-heat-1" />
                   Thấp
@@ -130,22 +159,13 @@ export default function FeedbackOverviewPage() {
                 <table className="w-full min-w-[1060px] border-separate border-spacing-1 text-sm">
                   <thead>
                     <tr>
-                      <th scope="col" className="px-2 py-1.5 text-left font-bold text-ink-2">
-                        Sản phẩm
-                      </th>
-                      {ASPECT_CODES.map((a) => (
-                        <th
-                          key={a}
-                          scope="col"
-                          className="px-1 py-1.5 text-center font-bold text-ink-2"
-                        >
-                          {ASPECT_SHORT_LABELS[a]}
-                        </th>
+                      {COLUMNS.map((c) => (
+                        <SortableTh key={c.key} compact list={paging} column={c} />
                       ))}
                     </tr>
                   </thead>
                   <tbody>
-                    {data.rows.map((row) => (
+                    {pageRows(data.rows, paging, VALUES).map((row) => (
                       <tr key={row.product.id}>
                         <th
                           scope="row"
@@ -187,8 +207,15 @@ export default function FeedbackOverviewPage() {
                 </table>
               </div>
             )}
+            <ListFooter
+              list={paging}
+              total={data.rows.length}
+              noun="sản phẩm"
+              stale={dashboard.isPlaceholderData}
+            />
             <p className="m-0 text-[13px] text-muted">
-              Điểm chê đã làm mịn theo số lượt nhắc. Bấm vào một ô để xem chi tiết.
+              Điểm chê đã làm mịn theo số lượt nhắc. Bấm vào một ô để xem chi tiết, bấm tên cột để
+              sắp xếp.
             </p>
           </section>
           {selected && <CellDetail data={data} selected={selected} />}

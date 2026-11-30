@@ -30,11 +30,26 @@ describe('MH-12 Bán hàng: danh sách đơn', () => {
 
     const select = view().querySelector<HTMLSelectElement>('select')!
     await act(async () => {
-      select.value = 'newest'
+      select.value = 'created_at:desc'
       select.dispatchEvent(new Event('change', { bubbles: true }))
     })
-    await waitFor(() => router.state.location.search === '?sort=newest')
+    await waitFor(() => router.state.location.search === '?sort=created_at&order=desc')
     await waitFor(() => rows()[0]!.textContent!.includes(second.code))
+
+    // Bấm tiêu đề cột: thấp → cao, cao → thấp, rồi về mặc định.
+    const total = () =>
+      [...view().querySelectorAll('thead th')].find((th) => th.textContent === 'Tổng tiền')!
+    const amounts = () =>
+      rows().map((r) => Number(r.querySelectorAll('td')[3]!.textContent!.replace(/\D/g, '')))
+    expect(total().getAttribute('aria-sort')).toBe('none')
+    await clickByText('Tổng tiền')
+    await waitFor(() => total().getAttribute('aria-sort') === 'ascending')
+    await waitFor(() => amounts()[0]! < amounts()[1]!)
+    await clickByText('Tổng tiền')
+    await waitFor(() => amounts()[0]! > amounts()[1]!)
+    expect(total().getAttribute('aria-sort')).toBe('descending')
+    await clickByText('Tổng tiền')
+    await waitFor(() => router.state.location.search === '')
 
     await typeInto(view().querySelector<HTMLInputElement>('#order-code')!, second.code.slice(-4))
     await clickByText('Tìm')

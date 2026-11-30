@@ -77,6 +77,8 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
       'Theme Sao vàng (30/11) thay bộ màu của board trên mọi màn; màu đã đổi so với Bảng D.1 ghi ở mục A của DESIGN-SYNC',
       'Thêm banner theo nhu cầu, bảng xếp hạng người mua khen, gợi ý theo túi tiền; chỉ hiện khi chưa tìm hay lọc',
       'Thẻ có nhãn khía cạnh được khen nhất, dòng "Hay bị chê", nút Thêm vào giỏ; cần GET /products trả thêm dữ liệu (BS-38)',
+      'Dừng chuột 1 giây trên thẻ thì thả xuống tỉ lệ khen mười khía cạnh (GET /products/{id}/aspects); màn cảm ứng có nút mở',
+      'Mọi danh sách trong hệ thống cho chọn số dòng mỗi trang; khu nhân viên sắp xếp hai chiều theo mọi cột (BS-42)',
     ],
     designFile: 'MH-01-trang-chu-va-danh-muc.html',
     status: 'done',

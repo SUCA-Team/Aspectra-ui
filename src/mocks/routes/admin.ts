@@ -45,6 +45,7 @@ import {
   paginate,
   publishedStats,
   readJson,
+  sortByQuery,
 } from '../http'
 import { moveStock, paymentOf } from '../orders'
 import { revokeAllTokens } from './auth'
@@ -211,7 +212,15 @@ export const adminHandlers = [
         (stockState !== 'low' || (p.stock > 0 && p.stock <= LOW_STOCK_MAX)) &&
         (stockState !== 'out' || p.stock === 0),
     )
-    return HttpResponse.json(paginate(list.map(adminProductView), url))
+    const [sorted, invalidSort] = sortByQuery(list.map(adminProductView), url, {
+      name: (p) => p.name,
+      price: (p) => p.price,
+      stock: (p) => p.stock,
+      avg_star: (p) => (p.review_count > 0 ? p.avg_star : null),
+      status: (p) => (p.status === 'active' ? 0 : 1),
+    })
+    if (invalidSort) return invalidSort
+    return HttpResponse.json(paginate(sorted, url))
   }),
 
   http.get(api('/admin/products/:id'), ({ request, params }) => {
@@ -378,7 +387,17 @@ export const adminHandlers = [
                 (belowTau === null || Boolean(t.below_tau) === (belowTau === 'true')),
             )),
     )
-    return HttpResponse.json(paginate(list, url))
+    const [sorted, invalidSort] = sortByQuery(list, url, {
+      created_at: (r) => r.created_at,
+      star: (r) => r.star,
+      product: (r) => r.product.name,
+      // Độ tin cậy thấp nhất trong các nhãn của đánh giá.
+      confidence: (r) =>
+        r.aspects.length > 0 ? Math.min(...r.aspects.map((t) => t.confidence ?? 1)) : null,
+      source: (r) => r.source,
+    })
+    if (invalidSort) return invalidSort
+    return HttpResponse.json(paginate(sorted, url))
   }),
 
   // Tóm tắt đơn liên quan của một đánh giá, không gồm thông tin nhận hàng (UC16 bước 4).
@@ -415,7 +434,14 @@ export const adminHandlers = [
     if (invalidPage) return invalidPage
     const role = url.searchParams.get('role') as UserRole | null
     const list = db.users.filter((u) => !role || u.role === role).map(({ password: _p, ...u }) => u)
-    return HttpResponse.json(paginate(list, url))
+    const [sorted, invalidSort] = sortByQuery(list, url, {
+      full_name: (u) => u.full_name,
+      role: (u) => USER_ROLES.indexOf(u.role),
+      is_locked: (u) => (u.is_locked ? 1 : 0),
+      last_login_at: (u) => u.last_login_at,
+    })
+    if (invalidSort) return invalidSort
+    return HttpResponse.json(paginate(sorted, url))
   }),
 
   http.post(api('/admin/users'), async ({ request }) => {
@@ -488,7 +514,14 @@ export const adminHandlers = [
     const url = new URL(request.url)
     const invalidPage = pageError(url)
     if (invalidPage) return invalidPage
-    return HttpResponse.json(paginate(db.auditLogs, url))
+    const [sorted, invalidSort] = sortByQuery(db.auditLogs, url, {
+      created_at: (l) => l.created_at,
+      actor: (l) => l.actor,
+      action: (l) => l.action,
+      target: (l) => l.target,
+    })
+    if (invalidSort) return invalidSort
+    return HttpResponse.json(paginate(sorted, url))
   }),
 
   // ───────── UC20, UC22 ─────────

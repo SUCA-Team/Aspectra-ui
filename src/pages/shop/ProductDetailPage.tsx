@@ -18,7 +18,7 @@ import { PhoneArt } from '@/components/product/PhoneArt'
 import { ProductCard } from '@/components/product/ProductCard'
 import { ReviewItem } from '@/components/review/ReviewItem'
 import { ErrorNote } from '@/components/ui/ErrorNote'
-import { Pagination } from '@/components/ui/Pagination'
+import { ListFooter } from '@/components/ui/ListFooter'
 import { QuantityStepper } from '@/components/ui/QuantityStepper'
 import { Stars } from '@/components/ui/Stars'
 import {
@@ -34,6 +34,7 @@ import { isStaffRole } from '@/constants/roles'
 import { formatPercent, formatStar, formatVnd } from '@/lib/format'
 import { PHONES } from '@/config/categories'
 import { starPoints } from '@/lib/star'
+import { useListParams } from '@/lib/use-list'
 import { NotFoundPage } from '@/pages/StatusPages'
 import { isSessionValid, useAuthStore } from '@/stores/auth-store'
 
@@ -439,8 +440,6 @@ function SpecTable({
   )
 }
 
-const REVIEW_PAGE_SIZE = 10
-
 /** Khen chê theo khía cạnh + danh sách đánh giá lọc theo khía cạnh và cực (UC02, UC03). */
 function AspectAndReviews({
   product,
@@ -456,19 +455,15 @@ function AspectAndReviews({
   const aspect: AspectCode | null = aspectParam && isAspectCode(aspectParam) ? aspectParam : null
   const polarityParam = params.get('polarity')
   const polarity = POLARITIES.find((p) => p === polarityParam) ?? null
-  const page = Math.max(1, Number(params.get('page')) || 1)
+  const paging = useListParams({ defaultSize: 10, preventScrollReset: true })
   const reviews = useProductReviews(product.id, {
     aspect: aspect ?? undefined,
     polarity: aspect ? (polarity ?? undefined) : undefined,
-    page,
-    size: REVIEW_PAGE_SIZE,
+    page: paging.page,
+    size: paging.size,
   })
 
-  const setFilter = (next: {
-    aspect?: AspectCode | null
-    polarity?: Polarity | null
-    page?: number
-  }) =>
+  const setFilter = (next: { aspect?: AspectCode | null; polarity?: Polarity | null }) =>
     setParams(
       (prev) => {
         const p = new URLSearchParams(prev)
@@ -478,8 +473,7 @@ function AspectAndReviews({
         else p.delete('aspect')
         if (a && pol) p.set('polarity', pol)
         else p.delete('polarity')
-        if (next.page && next.page > 1) p.set('page', String(next.page))
-        else p.delete('page')
+        p.delete('page')
         return p
       },
       { preventScrollReset: true },
@@ -623,13 +617,13 @@ function AspectAndReviews({
               {reviews.data.items.map((r) => (
                 <ReviewItem key={r.id} review={r} />
               ))}
-              <div className="flex justify-center pt-1.5">
-                <Pagination
-                  label="Phân trang đánh giá"
-                  page={reviews.data.page}
-                  size={reviews.data.size}
+              <div className="border-t border-line pt-3">
+                <ListFooter
+                  list={paging}
                   total={reviews.data.total}
-                  onPage={(n) => setFilter({ page: n })}
+                  noun="đánh giá"
+                  label="Phân trang đánh giá"
+                  stale={reviews.isPlaceholderData}
                 />
               </div>
             </div>

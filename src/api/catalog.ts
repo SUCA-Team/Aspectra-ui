@@ -62,10 +62,11 @@ export function useProduct(id: number) {
   return useQuery(productQuery(id))
 }
 
-export function useProductAspects(id: number) {
+export function useProductAspects(id: number, enabled = true) {
   return useQuery({
     queryKey: catalogKeys.productAspects(id),
     queryFn: () => catalogApi.getProductAspects(id),
+    enabled,
   })
 }
 

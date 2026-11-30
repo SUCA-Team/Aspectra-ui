@@ -5,11 +5,12 @@ import { ChevronDownIcon, RecommendIcon } from '@/components/icons'
 import { AddToCartButton } from '@/components/product/AddToCartButton'
 import { PhoneArt } from '@/components/product/PhoneArt'
 import { ErrorNote } from '@/components/ui/ErrorNote'
-import { Pagination } from '@/components/ui/Pagination'
+import { ListFooter } from '@/components/ui/ListFooter'
 import { RankStar } from '@/components/ui/RankStar'
 import { ASPECT_CODES, ASPECT_LABELS, isAspectCode, type AspectCode } from '@/constants/aspects'
 import { PRICE_RANGES, type PriceKey } from '@/constants/price-ranges'
 import { formatPercent, formatVnd } from '@/lib/format'
+import { pageRows, useListParams } from '@/lib/use-list'
 
 /**
  * MH-03 · Gợi ý theo khía cạnh ưu tiên — UC04 (Bảng 5.52).
@@ -19,7 +20,8 @@ import { formatPercent, formatVnd } from '@/lib/format'
  * Trạng thái riêng: chưa chọn khía cạnh, sản phẩm chưa đủ dữ liệu, khoảng giá không có sản phẩm.
  */
 
-const PAGE_SIZE = 5
+/** Thẻ xếp hạng cao nên mặc định năm máy mỗi trang. */
+const PAGE_SIZES = [5, 10, 20]
 /** Thẻ hiện sẵn tối đa bốn khía cạnh, phần còn lại mở bằng nút. */
 const MAX_ROWS = 4
 /** Giá thấp hơn mức này gần như chắc chắn là gõ thiếu số 0, ví dụ "7" cho 7 triệu. */
@@ -47,6 +49,7 @@ export default function RecommendPage() {
     : [...ASPECT_CODES]
   const nameOf = (a: AspectCode) => aspectList?.find((x) => x.code === a)?.name ?? ASPECT_LABELS[a]
 
+  const paging = useListParams({ defaultSize: 5, sizes: PAGE_SIZES, preventScrollReset: true })
   const selected = (params.get('aspects') ?? '').split(',').filter(isAspectCode)
   const priceMin = toNumber(params.get('min'))
   const priceMax = toNumber(params.get('max'))
@@ -68,7 +71,7 @@ export default function RecommendPage() {
           if (v) next.set(k, v)
           else next.delete(k)
         }
-        if (!('page' in patch)) next.delete('page')
+        next.delete('page')
         return next
       },
       { preventScrollReset: true },
@@ -87,9 +90,7 @@ export default function RecommendPage() {
   const ranked = items.filter((r) => !r.insufficient_data)
   const fresh = items.filter((r) => r.insufficient_data)
   // Số trang trên URL có thể vượt danh sách (liên kết cũ, đổi bộ lọc) → về trang cuối.
-  const pages = Math.max(1, Math.ceil(ranked.length / PAGE_SIZE))
-  const page = Math.min(Math.max(1, Math.floor(Number(params.get('page'))) || 1), pages)
-  const shown = ranked.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  const shown = pageRows(ranked, paging)
 
   // Đang tải tiêu chí mới thì danh sách cũ còn trên màn hình (keepPreviousData).
   const updating = recs.isPlaceholderData
@@ -230,22 +231,24 @@ export default function RecommendPage() {
                 </span>
                 <ScoreHelp />
               </div>
-              {shown.map((r, i) => (
+              {shown.map((r) => (
                 <RecommendationCard
                   key={r.product.id}
                   rec={r}
-                  rank={(page - 1) * PAGE_SIZE + i + 1}
+                  rank={ranked.indexOf(r) + 1}
                   nameOf={nameOf}
                 />
               ))}
-              <div className="flex justify-center">
-                <Pagination
-                  page={page}
-                  size={PAGE_SIZE}
-                  total={ranked.length}
-                  onPage={(n) => update({ page: String(n) })}
-                />
-              </div>
+              {ranked.length > 0 && (
+                <div className="blk py-3">
+                  <ListFooter
+                    list={paging}
+                    total={ranked.length}
+                    noun="sản phẩm"
+                    stale={updating}
+                  />
+                </div>
+              )}
               {fresh.length > 0 && (
                 <div className="blk flex flex-col gap-2.5">
                   <h2 className="h3">Máy mới, chưa đủ dữ liệu để xếp hạng</h2>
