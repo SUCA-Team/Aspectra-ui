@@ -1,7 +1,23 @@
-import { Link } from 'react-router'
+import { useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { describeError, useLogin, useLogout } from '@/api'
 import { SCREENS } from '@/app/screens'
-import { AREA_ACCESS, ROLE_LABELS } from '@/constants/roles'
+import { AREA_ACCESS, ROLE_HOME, ROLE_LABELS } from '@/constants/roles'
 import { useAuthStore } from '@/stores/auth-store'
+
+type MockTools = { reset: () => void; seedDemo: () => Promise<void> }
+const mockTools = () => (globalThis as { __aspectraMock?: MockTools }).__aspectraMock
+
+const DEMO_ACCOUNTS: [string, string][] = [
+  ['buyer@aspectra.test', 'Người mua · Nguyễn Văn Minh'],
+  ['buyer2@aspectra.test', 'Người mua · Lê Thu Hà'],
+  ['banhang@aspectra.test', 'Bán hàng · Trần Thị Lan'],
+  ['quanly@aspectra.test', 'Ngành hàng · Đỗ Minh Quân'],
+  ['cskh@aspectra.test', 'CSKH · Phạm Thu Trang'],
+  ['cskh2@aspectra.test', 'CSKH · Võ Quốc An'],
+  ['admin@aspectra.test', 'Quản trị · Lê Hoàng Nam'],
+]
 
 const AREA_LABELS = {
   shop: 'Mua sắm',
@@ -30,21 +46,7 @@ export default function DevScreensPage() {
           <b>{role ? ROLE_LABELS[role] : 'khách'}</b>
         </span>
       </div>
-      <div className="note info items-center justify-between">
-        <span>
-          Dữ liệu mock (giỏ, đơn, phiên đăng nhập) được giữ khi tải lại trang, cho tới khi đóng tab.
-          Tài khoản mẫu: xem README, mật khẩu chung <b>matkhau123</b>.
-        </span>
-        <button
-          type="button"
-          className="btn btn-ghost btn-sm"
-          onClick={() =>
-            (globalThis as { __aspectraMock?: { reset: () => void } }).__aspectraMock?.reset()
-          }
-        >
-          Về dữ liệu mẫu ban đầu
-        </button>
-      </div>
+      <DemoTools />
       <div className="table-scroll">
         <table className="w-full min-w-[760px] border-collapse text-sm">
           <thead>
@@ -90,5 +92,82 @@ export default function DevScreensPage() {
         </table>
       </div>
     </section>
+  )
+}
+
+/** Chuẩn bị buổi demo: nạp dữ liệu đủ trạng thái, đăng nhập nhanh theo vai trò. */
+function DemoTools() {
+  const tools = mockTools()
+  const login = useLogin()
+  const logout = useLogout()
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const [seeding, setSeeding] = useState(false)
+
+  const signIn = (email: string) => {
+    queryClient.clear()
+    login.mutate(
+      { email, password: 'matkhau123' },
+      { onSuccess: (res) => void navigate(ROLE_HOME[res.role]) },
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-3 rounded-blk border border-line bg-page p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <strong>Chuẩn bị demo</strong>
+        {tools && (
+          <span className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="btn btn-pri btn-sm"
+              disabled={seeding}
+              onClick={() => {
+                setSeeding(true)
+                void tools.seedDemo()
+              }}
+            >
+              {seeding ? 'Đang nạp…' : 'Nạp dữ liệu demo'}
+            </button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => tools.reset()}>
+              Về dữ liệu mẫu ban đầu
+            </button>
+          </span>
+        )}
+      </div>
+      <p className="m-0 text-[13px] text-ink-2">
+        Dữ liệu demo gồm đơn ở đủ trạng thái: đã giao chờ viết đánh giá, chờ xác nhận, đang giao, đã
+        hủy cần hoàn tiền, chờ thanh toán, và một đánh giá của người mua. Dữ liệu được giữ khi tải
+        lại trang cho tới khi đóng tab. Mật khẩu chung <b>matkhau123</b>.
+      </p>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Đăng nhập nhanh">
+        {DEMO_ACCOUNTS.map(([email, label]) => (
+          <button
+            key={email}
+            type="button"
+            className="btn btn-out btn-sm"
+            disabled={login.isPending}
+            onClick={() => signIn(email)}
+          >
+            {label}
+          </button>
+        ))}
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          onClick={() =>
+            logout.mutate(undefined, {
+              onSettled: () => {
+                queryClient.clear()
+                void navigate('/')
+              },
+            })
+          }
+        >
+          Đăng xuất (khách)
+        </button>
+      </div>
+      {login.error && <p className="ferr m-0">{describeError(login.error).message}</p>}
+    </div>
   )
 }

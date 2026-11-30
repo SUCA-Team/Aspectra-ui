@@ -33,3 +33,6 @@ dist-ssr
 docs/report/*.pdf
 # Màn hình tách từ board thiết kế, sinh lại bằng `npm run design:extract`
 docs/design/screens/
+
+# Ảnh chụp màn hình cho buổi demo / báo cáo (sinh lại được, dung lượng lớn)
+docs/demo/

@@ -4,6 +4,7 @@
  * đóng tab là về dữ liệu gốc. Test (Node) không dùng file này.
  */
 import { db, loadMockDb, resetMockDb, type MockState } from './db'
+import { seedDemoData } from './demo'
 
 const KEY = 'aspectra-mock-db'
 let skipSave = false
@@ -47,10 +48,22 @@ export function resetMockDbAndReload() {
   location.reload()
 }
 
+/** Nạp dữ liệu demo (src/mocks/demo.ts), đăng xuất rồi tải lại trang. */
+export async function seedDemoAndReload() {
+  await seedDemoData()
+  localStorage.removeItem('aspectra-auth')
+  saveMockDb()
+  skipSave = true
+  location.reload()
+}
+
 export function startMockPersistence() {
   restoreMockDb()
   // Lưu khi rời trang (F5, đóng tab) và định kỳ phòng khi trình duyệt không bắn sự kiện.
   addEventListener('pagehide', saveMockDb)
   setInterval(saveMockDb, 2000)
-  ;(globalThis as { __aspectraMock?: unknown }).__aspectraMock = { reset: resetMockDbAndReload }
+  ;(globalThis as { __aspectraMock?: unknown }).__aspectraMock = {
+    reset: resetMockDbAndReload,
+    seedDemo: seedDemoAndReload,
+  }
 }
