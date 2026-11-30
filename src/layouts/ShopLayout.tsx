@@ -1,15 +1,25 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
+import {
+  Link,
+  NavLink,
+  Outlet,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+  ScrollRestoration,
+} from 'react-router'
 import { useBrands, useCartCount, useCurrentUser, useLogout } from '@/api'
 import {
   CartIcon,
   ChevronDownIcon,
   FlaskIcon,
   LogoMark,
-  MenuIcon,
   RecommendIcon,
   SearchIcon,
+  UserIcon,
 } from '@/components/icons'
+import { CategoryMenu } from '@/components/shop/CategoryMenu'
+import { PHONES } from '@/config/categories'
 import { PHASE2 } from '@/config/features'
 import { isStaffRole, ROLE_HOME } from '@/constants/roles'
 import { isSessionValid, useAuthStore } from '@/stores/auth-store'
@@ -30,6 +40,7 @@ const FALLBACK_BRANDS = ['Samsung', 'Apple', 'Xiaomi', 'Oppo', 'Vsmart'].map((na
 export function ShopLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-page">
+      <ScrollRestoration />
       <ShopHeader />
       <CategoryNav />
       <main className="ctn flex-1 pb-8">
@@ -66,13 +77,7 @@ function ShopHeader() {
           <LogoMark />
           Aspectra
         </Link>
-        <Link
-          to="/"
-          className="hidden h-ctl items-center gap-1.5 rounded-ctl bg-white/14 px-3 font-semibold whitespace-nowrap md:flex"
-        >
-          <MenuIcon size={18} />
-          Danh mục
-        </Link>
+        <CategoryMenu />
         <form
           role="search"
           onSubmit={onSearch}
@@ -83,7 +88,7 @@ function ShopHeader() {
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Bạn tìm điện thoại gì? Ví dụ: Galaxy A51"
+            placeholder={`Bạn tìm ${PHONES.label.toLowerCase()} gì? Ví dụ: Galaxy A51`}
             aria-label="Tìm sản phẩm"
             className="min-w-0 flex-1 border-0 bg-transparent text-ink outline-0"
           />
@@ -166,9 +171,10 @@ function AccountMenu() {
     return (
       <Link
         to="/login"
-        className="flex h-ctl items-center rounded-ctl px-2.5 font-semibold whitespace-nowrap"
+        className="flex h-ctl items-center gap-1.5 rounded-ctl px-2.5 font-semibold whitespace-nowrap"
       >
-        Đăng nhập
+        <UserIcon size={22} />
+        <span className="max-sm:sr-only">Đăng nhập</span>
       </Link>
     )
   }
@@ -253,7 +259,7 @@ function CategoryNav() {
       {/* Màn hình hẹp: cuộn ngang thay vì xuống dòng (NF-06). */}
       <div className="ctn flex items-center gap-0.5 overflow-x-auto text-[13px]">
         <Link to="/" className={linkClass(allActive)} aria-current={allActive ? 'page' : undefined}>
-          Điện thoại
+          {PHONES.label}
         </Link>
         {items.map((b) => {
           const active = onCatalog && activeBrand === String(b.id)

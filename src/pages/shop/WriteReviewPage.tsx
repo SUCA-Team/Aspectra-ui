@@ -66,7 +66,12 @@ export default function WriteReviewPage() {
       <div className="flex flex-wrap items-center gap-5">
         {item && (
           <span className="flex h-24 w-[84px] items-center justify-center rounded-blk bg-white">
-            <PhoneArt productId={item.product_id} name={item.product_name} height={80} />
+            <PhoneArt
+              productId={item.product_id}
+              name={item.product_name}
+              imageUrl={item.image_url}
+              height={80}
+            />
           </span>
         )}
         <div className="min-w-0 flex-[1_1_320px]">

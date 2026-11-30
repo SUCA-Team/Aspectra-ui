@@ -278,7 +278,12 @@ function OrderDetailView({ order }: { order: OrderDetail }) {
             className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line py-4"
           >
             <span className="flex h-16 w-14 items-center justify-center rounded-ctl bg-page">
-              <PhoneArt productId={item.product_id} name={item.product_name} height={52} />
+              <PhoneArt
+                productId={item.product_id}
+                name={item.product_name}
+                imageUrl={item.image_url}
+                height={52}
+              />
             </span>
             <div className="min-w-0 flex-[1_1_200px]">
               <Link to={`/products/${item.product_id}`} className="text-[15px] font-bold">

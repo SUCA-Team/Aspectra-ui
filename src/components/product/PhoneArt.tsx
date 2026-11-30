@@ -141,7 +141,11 @@ export function PhoneArt({ productId, name, imageUrl, height = 170, className }:
         alt={`Ảnh ${name}`}
         loading="lazy"
         className={className}
-        style={{ objectFit: 'contain', ...(className ? {} : { height, width: 'auto' }) }}
+        style={{
+          objectFit: 'contain',
+          maxWidth: '100%',
+          ...(className ? {} : { height, width: 'auto' }),
+        }}
       />
     )
   }

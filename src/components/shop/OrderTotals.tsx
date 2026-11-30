@@ -6,6 +6,7 @@ export interface OrderLineView {
   key: string | number
   productId: number
   name: string
+  imageUrl?: string | null
   quantity: number
   amount: number
   /** Ví dụ "Vừa hết hàng". */
@@ -33,7 +34,7 @@ export function OrderTotals(props: {
       {props.lines.map((l) => (
         <div key={l.key} className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-2.5">
           <span className="flex h-[52px] items-center justify-center rounded-md bg-page">
-            <PhoneArt productId={l.productId} name={l.name} height={44} />
+            <PhoneArt productId={l.productId} name={l.name} imageUrl={l.imageUrl} height={44} />
           </span>
           <span className="text-[13px] leading-[1.35]">
             {l.name}

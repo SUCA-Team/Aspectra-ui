@@ -140,6 +140,7 @@ export default function PaymentSimPage() {
               key: i.id,
               productId: i.product_id,
               name: i.product_name,
+              imageUrl: i.image_url,
               quantity: i.quantity,
               amount: i.line_total,
             }))}

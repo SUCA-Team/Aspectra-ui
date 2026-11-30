@@ -11,6 +11,9 @@ import { useAuthStore } from '@/stores/auth-store'
  */
 export const server = setupServer(...handlers)
 
+// jsdom chưa có window.scrollTo; ScrollRestoration gọi mỗi khi chuyển trang.
+window.scrollTo = () => {}
+
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 beforeEach(() => resetMockDb({ runDurationMs: 0 }))
 afterEach(() => {

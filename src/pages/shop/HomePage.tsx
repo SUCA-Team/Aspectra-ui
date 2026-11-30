@@ -9,6 +9,7 @@ import { Commitments } from '@/components/product/Commitments'
 import { ProductCard, ProductCardSkeleton } from '@/components/product/ProductCard'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { Pagination } from '@/components/ui/Pagination'
+import { PHONES } from '@/config/categories'
 import { PRICE_RANGES, type PriceKey } from '@/constants/price-ranges'
 import { rangeText } from '@/lib/pagination'
 
@@ -60,11 +61,11 @@ function useCatalogFilters() {
     })
   }
 
-  return { q, brandId, price, sort, page, update }
+  return { q, brandId, price, sort, hasSort: sortParam !== null, page, update }
 }
 
 export default function HomePage() {
-  const { q, brandId, price, sort, page, update } = useCatalogFilters()
+  const { q, brandId, price, sort, hasSort, page, update } = useCatalogFilters()
   const { data: brands } = useBrands()
   const range = price ? PRICE_RANGES[price] : undefined
   const params: ProductListParams = {
@@ -86,13 +87,11 @@ export default function HomePage() {
   if (range)
     active.push({ key: 'price', label: range.label, drop: () => update({ price: undefined }) })
   const clearAll = () => update({ q: undefined, brand_id: undefined, price: undefined })
-  const isStorefront = !q && !brandId && !price && page === 1
+  const isStorefront = !q && !brandId && !price && !hasSort && page === 1
 
   const total = products.data?.total ?? 0
-  const goToPage = (n: number) => {
-    update({ page: n })
-    window.scrollTo?.({ top: 0, behavior: 'smooth' })
-  }
+  // Vị trí cuộn do ScrollRestoration ở ShopLayout lo: đổi bộ lọc hay trang thì về đầu trang.
+  const goToPage = (n: number) => update({ page: n })
 
   return (
     <div data-screen="MH-01" className="flex flex-col">
@@ -115,13 +114,13 @@ export default function HomePage() {
           Trang chủ
         </Link>
         <span aria-hidden="true">›</span>
-        <span>{q ? 'Tìm kiếm' : 'Điện thoại'}</span>
+        <span>{q ? 'Tìm kiếm' : PHONES.label}</span>
       </nav>
 
       <section className="blk flex flex-col gap-3.5" aria-labelledby="h-catalog">
         <div className="flex flex-wrap items-baseline gap-2.5">
           <h1 id="h-catalog" className="title-page">
-            {q ? `Kết quả cho “${q}”` : 'Điện thoại'}
+            {q ? `Kết quả cho “${q}”` : PHONES.label}
           </h1>
           {products.data && <span className="text-muted">{total} sản phẩm</span>}
         </div>
@@ -186,7 +185,7 @@ export default function HomePage() {
               key={key}
               type="button"
               aria-pressed={sort === key}
-              onClick={() => update({ sort: key === 'rating' ? undefined : key })}
+              onClick={() => update({ sort: key })}
               className={`chip ${sort === key ? 'on' : ''}`}
             >
               {label}

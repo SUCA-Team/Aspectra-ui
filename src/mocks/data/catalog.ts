@@ -5,6 +5,7 @@
  */
 import type { AdminProduct, AspectStat, Brand, ProductDetail, Review } from '@/api/types'
 import { ASPECT_CODES, type AspectCode, type Polarity } from '@/constants/aspects'
+import { productImages } from './product-images'
 
 export const BRANDS: Brand[] = [
   { id: 1, name: 'Samsung' },
@@ -57,8 +58,8 @@ export const PRODUCTS: AdminProduct[] = RAW_PRODUCTS.map(
     name,
     brand: brandByName(brand),
     price,
-    image_url: null,
-    images: [],
+    image_url: productImages(name)[0] ?? null,
+    images: productImages(name),
     avg_star: star,
     review_count: rv,
     stock: flag === 'out' ? 0 : (STOCK_BY_ID[i + 1] ?? 15 + ((i * 7) % 16)),

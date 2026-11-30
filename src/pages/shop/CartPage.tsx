@@ -156,7 +156,12 @@ function CartLineRow({ line }: { line: CartLine }) {
         className="flex flex-wrap items-center gap-5 rounded-blk border-2 border-warn bg-warn-bg p-4"
       >
         <span className="flex size-24 flex-none items-center justify-center rounded-blk bg-white">
-          <PhoneArt productId={product.id} name={product.name} height={80} />
+          <PhoneArt
+            productId={product.id}
+            name={product.name}
+            imageUrl={product.image_url}
+            height={80}
+          />
         </span>
         <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-1">
           <h2 className="m-0 text-base font-bold text-ink-2 line-through">{product.name}</h2>
@@ -189,7 +194,12 @@ function CartLineRow({ line }: { line: CartLine }) {
         aria-label={product.name}
         className="flex h-[140px] flex-[0_0_140px] items-center justify-center rounded-blk bg-white md:h-[168px] md:flex-[0_0_168px]"
       >
-        <PhoneArt productId={product.id} name={product.name} height={130} />
+        <PhoneArt
+          productId={product.id}
+          name={product.name}
+          imageUrl={product.image_url}
+          height={130}
+        />
       </Link>
       <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-2.5">
         <span className="text-[13px] tracking-[0.1em] text-muted uppercase">

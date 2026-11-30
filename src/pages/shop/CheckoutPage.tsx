@@ -331,6 +331,7 @@ export default function CheckoutPage() {
             key: l.product.id,
             productId: l.product.id,
             name: l.product.name,
+            imageUrl: l.product.image_url,
             quantity: l.quantity,
             amount: l.line_total,
             warning:

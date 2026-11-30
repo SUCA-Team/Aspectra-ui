@@ -328,6 +328,8 @@ export interface OrderItem {
   unit_price: number
   quantity: number
   line_total: number
+  /** Ảnh đại diện của sản phẩm. Chưa có trong Bảng 5.51 (đề xuất BS-40) nên để tùy chọn. */
+  image_url?: string | null
   /** Có quyền viết đánh giá (đơn đã giao, dòng chưa có đánh giá). */
   can_review: boolean
   review_id: number | null

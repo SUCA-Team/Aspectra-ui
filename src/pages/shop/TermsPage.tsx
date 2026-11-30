@@ -21,7 +21,8 @@ export default function TermsPage() {
         <p>
           Aspectra là sản phẩm của một đồ án học thuật. Danh mục sản phẩm trên website là{' '}
           <b>dữ liệu mô phỏng</b> do nhóm thực hiện xây dựng; giá, tồn kho và thông số không phản
-          ánh sản phẩm đang bán trên thị trường.
+          ánh sản phẩm đang bán trên thị trường. Hình ảnh sản phẩm thuộc về hãng sản xuất và nguồn
+          công bố, chỉ dùng để minh họa trong đồ án, không dùng để mua bán.
         </p>
         <p>
           Đánh giá ban đầu lấy từ tập dữ liệu nghiên cứu UIT-ViSFD (Trường Đại học Công nghệ Thông

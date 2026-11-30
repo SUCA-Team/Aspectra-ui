@@ -60,6 +60,7 @@ Giữ nguyên theo D.1: phông Be Vietnam Pro, bo góc, cỡ nút và vùng ch�
 | MH-02 | Không hiện tên người viết; đánh giá của người mua trên hệ thống có nhãn **Đã mua hàng** (Bảng 5.52). | Hiện tên viết tắt, ví dụ "Trần Minh K."; nhãn ghi "✓ Đã mua tại Aspectra". |
 | MH-03 | Câu giải thích "được xếp cao vì …" (UC04 bước 6); khía cạnh dưới 8 lượt nhắc nêu chưa đủ dữ liệu (luồng 6a). | Mọi hạng ghi "Xếp hạng như vậy vì …". Code (chốt 29/11): ba hạng đầu ghi "Được xếp cao vì …", hạng sau giữ câu của board, thêm câu chưa đủ dữ liệu. |
 | MH-03 | Không quy định mức giá. | Ba mức chồng nhau (dưới 4, 4–7, dưới 9 triệu). Code dùng bốn mức của MH-01, có nút **Áp dụng khoảng giá** và báo lỗi tại ô. |
+| Thanh đầu trang | "nút Danh mục" (mục 5.3.8), chưa tả nội dung. | Board: nút dẫn về trang chủ. Code: menu theo ngành hàng gồm hãng, mức giá, nhu cầu, khám phá, máy mới về; thêm ngành hàng bằng cấu hình (BS-41). |
 | MH-04 | τ = 0,80; Phụ lục D dùng đúng giá trị này. | Dữ liệu mẫu dùng τ = 70%. |
 | MH-06 | Đánh dấu dòng *hết hàng hoặc ngừng bán*. | Chỉ vẽ dòng hết hàng. |
 | MH-07 | `POST /orders` nhận họ tên, số điện thoại, địa chỉ (một chuỗi), ghi chú, phương thức thanh toán. | Có thêm danh xưng Anh/Chị, email, chọn phường/xã từ danh sách, "Lưu địa chỉ cho lần sau". Code bỏ các ô không có trong API; phường/xã nhập dạng chữ rồi ghép thành địa chỉ. |

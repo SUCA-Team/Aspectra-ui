@@ -133,6 +133,16 @@ Phần board còn lệch báo cáo, như tên người viết ở MH-02, τ = 0,
   - Bảng 5.52, MH-01: thêm banner theo nhu cầu, bảng xếp hạng người mua khen, gợi ý theo túi tiền; thêm UC04 vào cột use case vì banner và bảng xếp hạng gọi `GET /recommendations`.
   - Phụ lục D: ảnh 23 màn chụp từ app thay cho board cũ.
 
+### BS-40: Ảnh sản phẩm trong dòng đơn hàng [Nhỏ]
+- `GET /me/orders/{id}` trả mỗi dòng gồm tên, đơn giá, số lượng nhưng không có ảnh. MH-08, MH-10, MH-11 hiện ảnh từng máy.
+- **Đề xuất:** thêm `image_url` (ảnh đại diện hiện hành của sản phẩm, có thể null) vào dòng đơn.
+- **Frontend đang làm:** trường tùy chọn; không có thì dùng hình minh họa.
+
+### BS-41: Nhiều ngành hàng [Nhỏ]
+- Menu danh mục đã dựng theo ngành hàng (`src/config/categories.ts`) để sau này thêm bàn phím, chuột, tai nghe. Báo cáo hiện chỉ có điện thoại.
+- **Đề xuất ghi vào mục 8.2 (hướng phát triển):** bảng `categories`; `products.category_id`; `GET /categories`; tham số `category` cho `GET /products`, `GET /brands`.
+- **Cần nói rõ giới hạn:** mười khía cạnh và mô hình ACSA học từ UIT-ViSFD chỉ áp dụng cho điện thoại. Ngành khác cần bộ khía cạnh và dữ liệu riêng; trước khi có thì chỉ bán hàng thường, không có khen chê, gợi ý và bảng xếp hạng theo khía cạnh.
+
 ## Chỗ báo cáo tự đánh dấu chưa xong
 
 Liệt kê để tiện theo dõi; các mục này không ảnh hưởng tới việc dựng frontend.

@@ -254,7 +254,12 @@ export default function RecommendPage() {
                       key={r.product.id}
                       className="grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-3.5"
                     >
-                      <PhoneArt productId={r.product.id} name={r.product.name} height={64} />
+                      <PhoneArt
+                        productId={r.product.id}
+                        name={r.product.name}
+                        imageUrl={r.product.image_url}
+                        height={64}
+                      />
                       <div>
                         <Link to={`/products/${r.product.id}`} className="font-semibold">
                           {r.product.name}
@@ -484,7 +489,12 @@ function RecommendationCard({
       <div className="rc-art flex flex-col items-center gap-2">
         <RankStar rank={rank} size={42} prefix="#" />
         <Link to={`/products/${product.id}`} aria-hidden="true" tabIndex={-1}>
-          <PhoneArt productId={product.id} name={product.name} className="h-16 w-auto md:h-28" />
+          <PhoneArt
+            productId={product.id}
+            name={product.name}
+            imageUrl={product.image_url}
+            className="h-16 w-auto md:h-28"
+          />
         </Link>
       </div>
       <div className="rc-main">

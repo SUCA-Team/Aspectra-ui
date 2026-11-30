@@ -106,6 +106,7 @@ export function toOrderDetail(order: MockOrder): OrderDetail {
       id: i.id,
       product_id: i.product_id,
       product_name: i.product_name,
+      image_url: db.products.find((p) => p.id === i.product_id)?.image_url ?? null,
       unit_price: i.unit_price,
       quantity: i.quantity,
       line_total: i.unit_price * i.quantity,

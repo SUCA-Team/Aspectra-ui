@@ -239,7 +239,8 @@ describe('Quy ước chung dưới Bảng 5.51 và danh mục mã lỗi Bảng C
     expect(a51.brand).toEqual({ id: 1, name: 'Samsung' })
     expect(a51.stock).toBe(12)
     const detail = await catalogApi.getProduct(A51_ID)
-    expect(detail).toMatchObject({ status: 'active', images: [], stock: 12, is_new: false })
+    expect(detail).toMatchObject({ status: 'active', stock: 12, is_new: false })
+    expect(detail.image_url).toBe(detail.images[0] ?? null)
     expect(detail).not.toHaveProperty('sku')
   })
 

@@ -32,6 +32,7 @@ import {
 import { LOW_STOCK_MAX } from '@/constants/orders'
 import { isStaffRole } from '@/constants/roles'
 import { formatPercent, formatStar, formatVnd } from '@/lib/format'
+import { PHONES } from '@/config/categories'
 import { starPoints } from '@/lib/star'
 import { NotFoundPage } from '@/pages/StatusPages'
 import { isSessionValid, useAuthStore } from '@/stores/auth-store'
@@ -76,7 +77,7 @@ function ProductView({ product }: { product: ProductDetail }) {
         </Link>
         <span aria-hidden="true">›</span>
         <Link to="/" className="text-primary">
-          Điện thoại
+          {PHONES.label}
         </Link>
         <span aria-hidden="true">›</span>
         <Link to={`/?brand_id=${product.brand.id}`} className="text-primary">

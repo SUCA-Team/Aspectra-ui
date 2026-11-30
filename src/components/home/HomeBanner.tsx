@@ -2,16 +2,12 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { useRecommendations } from '@/api'
 import { PhoneArt } from '@/components/product/PhoneArt'
-import { ASPECT_LABELS, type AspectCode } from '@/constants/aspects'
+import { ASPECT_LABELS } from '@/constants/aspects'
+import { PHONE_NEEDS } from '@/constants/needs'
 import { formatPercent } from '@/lib/format'
 import { starPoints } from '@/lib/star'
 
-const TABS: { aspect: AspectCode; need: string; title: string }[] = [
-  { aspect: 'BATTERY', need: 'Pin bền', title: 'Máy nào pin bền thật?' },
-  { aspect: 'CAMERA', need: 'Chụp ảnh đẹp', title: 'Máy nào chụp đẹp thật?' },
-  { aspect: 'PERFORMANCE', need: 'Chơi game mượt', title: 'Máy nào chơi game mượt?' },
-  { aspect: 'PRICE', need: 'Đáng tiền', title: 'Máy nào đáng tiền nhất?' },
-]
+const TABS = PHONE_NEEDS.filter((n) => n.title)
 
 const STAR = starPoints(200, 210, 200, 0.5)
 
@@ -99,7 +95,7 @@ export function HomeBanner() {
                 : 'border-transparent bg-white hover:bg-page'
             }`}
           >
-            {t.need}
+            {t.label}
           </button>
         ))}
       </div>
