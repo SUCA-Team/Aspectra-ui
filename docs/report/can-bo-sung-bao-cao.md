@@ -59,6 +59,14 @@ Phần board còn lệch báo cáo, như tên người viết ở MH-02, τ = 0,
 | BS-34 | Hình 5.9 | Kiểm tra hình sitemap đã vẽ trang Điều khoản sử dụng | Nhỏ |
 | BS-35 | Bảng 5.51, UC25 | Phí giao hàng hiển thị trước khi đặt lấy từ đâu | Nhỏ |
 | BS-36 | Bảng 5.51, UC26 luồng 7b | Đơn chờ thanh toán không có cách mở lại trang thanh toán | Nên có |
+| BS-37 | UC04, Bảng 5.51 | Câu giải thích và thứ tự khi bằng điểm của gợi ý | Nên có |
+| BS-38 | Bảng 5.51 | Khía cạnh nổi bật trong danh sách sản phẩm | Nên có |
+| BS-39 | 5.3.8, Bảng D.1, Bảng 5.52 | Ngôn ngữ thiết kế theo theme Sao vàng | Nên có |
+| BS-40 | Bảng 5.51 | Ảnh sản phẩm trong dòng đơn hàng | Nhỏ |
+| BS-41 | 8.2 | Nhiều ngành hàng | Nhỏ |
+| BS-42 | Bảng 5.51, C.1 | Sắp xếp theo cột ở khu nhân viên | Nên có |
+| BS-43 | UC17, Bảng B.7, C.1, 5.52, 5.45 | Ba trạng thái xử lý của hàng đợi sàng lọc | Chặn |
+| BS-44 | Bảng 5.8, 5.51, 5.52, 5.3.6 | Mục phản hồi dịch vụ trên trang sản phẩm | Chặn |
 
 ### BS-28: Lưu lần đánh dấu đã hoàn tiền ở đâu [Nên có]
 - **Mâu thuẫn:**
@@ -131,6 +139,8 @@ Phần board còn lệch báo cáo, như tên người viết ở MH-02, τ = 0,
   - 5.3.8, đoạn "Ngôn ngữ thiết kế": xanh lam dịu cho thanh đầu trang, nút và chân trang; vàng sao cho banner, nhãn khen, mục đang chọn và nút mua; vàng chỉ làm nền, không làm màu chữ.
   - Bảng D.1: cập nhật các dòng màu theo bảng "Màu của theme Sao vàng" ở `docs/DESIGN-SYNC.md`; thêm cỡ 40 px cho tiêu đề banner.
   - Bảng 5.52, MH-01: thêm banner theo nhu cầu, bảng xếp hạng người mua khen, gợi ý theo túi tiền; thêm UC04 vào cột use case vì banner và bảng xếp hạng gọi `GET /recommendations`.
+  - Bảng 5.52, MH-01 và MH-02: thẻ sản phẩm có ngăn xem nhanh tỉ lệ khen từng khía cạnh (dừng chuột 1 giây, màn cảm ứng có nút), gọi `GET /products/{id}/aspects`.
+  - 5.3.8: khối giới thiệu của MH-05 và banner MH-04 dùng nền vàng có chiều sâu và tấm kính mờ; MH-05 lấy máy và số liệu thật từ `GET /recommendations`.
   - Phụ lục D: ảnh 23 màn chụp từ app thay cho board cũ.
 
 ### BS-40: Ảnh sản phẩm trong dòng đơn hàng [Nhỏ]
@@ -143,7 +153,7 @@ Phần board còn lệch báo cáo, như tên người viết ở MH-02, τ = 0,
 - **Đề xuất ghi vào mục 8.2 (hướng phát triển):** bảng `categories`; `products.category_id`; `GET /categories`; tham số `category` cho `GET /products`, `GET /brands`.
 - **Cần nói rõ giới hạn:** mười khía cạnh và mô hình ACSA học từ UIT-ViSFD chỉ áp dụng cho điện thoại. Ngành khác cần bộ khía cạnh và dữ liệu riêng; trước khi có thì chỉ bán hàng thường, không có khen chê, gợi ý và bảng xếp hạng theo khía cạnh.
 
-### BS-42: Sắp xếp theo cột ở khu nhân viên [Vừa]
+### BS-42: Sắp xếp theo cột ở khu nhân viên [Nên có]
 - Nhóm muốn mọi danh sách của nhân viên sắp xếp được hai chiều theo từng cột. Danh sách chia trang ở máy chủ nên frontend không tự sắp xếp được; Bảng 5.51 và Phụ lục C hiện chỉ có `sort` (`waiting_longest`, `newest`) của `GET /admin/orders`.
 - **Đề xuất:** thêm hai tham số tùy chọn `sort_by` và `order` (`asc`, `desc`; mặc định `asc`), sắp xếp trước khi chia trang, giá trị trống luôn ở cuối, cột hoặc chiều sai trả 422 `VALIDATION_ERROR`:
 
@@ -158,7 +168,7 @@ Phần board còn lệch báo cáo, như tên người viết ở MH-02, τ = 0,
 - **Không cần đổi API:** ma trận MH-15, lịch sử tồn kho MH-17, bảng phiên bản MH-22, lịch sử lượt chạy MH-23. Các điểm cuối này trả trọn danh sách nên frontend tự sắp xếp và chia trang.
 - **Frontend đang làm:** gửi `sort_by`, `order` như trên, mock đã hỗ trợ. MH-12 sắp theo thời điểm đặt vẫn dùng `sort` của Bảng 5.51. Số dòng mỗi trang cho chọn 10, 20, 50 (trong giới hạn `size` tối đa 50).
 
-### BS-43: Ba trạng thái xử lý của hàng đợi sàng lọc (UC17, MH-19) [Lớn]
+### BS-43: Ba trạng thái xử lý của hàng đợi sàng lọc (UC17, MH-19) [Chặn]
 - Bảng B.7 và C.1 có hàng đợi và bốn thao tác, nhưng một mục chỉ có "chưa xử lý" hoặc "đã xử lý". Nhóm cần thêm **đang xử lý**, để nhiều chuyên viên cùng làm mà không trùng việc và biết ai đang giữ mục nào.
 - MH-19 đã dựng trên mock (30/11). Đặc tả chạy được cho backend: `src/mocks/routes/moderation.ts`; điều kiện nghiệm thu: `src/api/api.moderation.test.ts` (12 ca); kiểu dữ liệu: khối UC17 trong `src/api/types.ts`. Chưa có backend thì tắt `PHASE2.moderation` ở `src/config/features.ts`, mọi lối vào tự ẩn.
 
@@ -209,7 +219,7 @@ Thứ tự mặc định: cần xử lý theo rủi ro cao trước, cùng mức
 - Bình luận CSKH chuyển tay từ MH-18 vẫn hiển thị cho tới khi xử lý; chỉ cổng kiểm duyệt tự động mới giữ lại.
 - `GET /reviews/search` thêm trường `queue` (`id`, `status`) để MH-18 biết đánh giá đã ở hàng đợi.
 
-### BS-44: Mục phản hồi dịch vụ trên trang sản phẩm [Vừa]
+### BS-44: Mục phản hồi dịch vụ trên trang sản phẩm [Chặn]
 - Bảng 5.8 (hành động B) ghi bình luận về người bán, vận chuyển, nền tảng hiển thị "ở mục phản hồi dịch vụ riêng" và không tính vào thống kê, nhưng Bảng 5.52 (MH-02) chưa có mục này và `GET /products/{id}/reviews` chưa phân biệt đối tượng.
 - **Đề xuất:** thêm tham số `target` cho `GET /products/{id}/reviews`: `product` (mặc định), `service` (gộp ba loại), `seller`, `shipping`, `platform`; giá trị khác trả 422. Mỗi đánh giá kèm `feedback_target`. Thêm mục "Phản hồi về dịch vụ" vào thành phần của MH-02.
 - **Cần nói rõ ở 5.3.6:** số sao và số đánh giá của sản phẩm (`avg_star`, `review_count`) chỉ tính bình luận có đối tượng là sản phẩm, để khớp "chỉ loại thứ nhất nên tính vào điểm của sản phẩm" (QT-02).
@@ -229,7 +239,7 @@ Liệt kê để tiện theo dõi; các mục này không ảnh hưởng tới v
   - 6.1: quá trình hiện thực từng chức năng kèm ảnh chụp; tốc độ học đã chọn và kết quả thử nghiệm bỏ bớt.
   - 6.2: kết quả các test case ở 5.3.9.
   - 6.3: kết chương.
-  - Phía frontend đã có test tự động cho TC-01 → TC-59 trên mock (trừ các TC thuộc mô hình và batch), cùng các luồng mới của bản 22:30. Có thể dùng làm số liệu sau khi chạy lại với backend thật.
+  - Phía frontend đã có test tự động cho TC-01 → TC-59 trên mock (trừ các TC thuộc mô hình và batch), các luồng mới của bản 22:30 và UC17 (MH-19). Có thể dùng làm số liệu sau khi chạy lại với backend thật.
 - **Chương 7:**
   - 7.1: đánh giá frontend (khả năng sử dụng, tương thích đa thiết bị, NF-06, kích thước gói JavaScript).
   - 7.2: kiểm thử tải backend.

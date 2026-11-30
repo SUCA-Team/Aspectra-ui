@@ -5,8 +5,10 @@ Website bán lẻ điện thoại có đủ chu trình mua bán: chọn hàng, �
 
 - Báo cáo: `docs/report/` (file PDF không được commit, lấy từ nhóm)
 - Thiết kế: `docs/design/aspectra-ui-board.html` (23 màn hình, 24 board)
+- Tiến độ, quyết định và việc đang chờ: [`docs/TIEN-DO.md`](docs/TIEN-DO.md)
 - Bản đồ màn hình (route, use case, API, trạng thái): [`docs/SCREENS.md`](docs/SCREENS.md)
 - Chỗ board thiết kế còn lệch báo cáo: [`docs/DESIGN-SYNC.md`](docs/DESIGN-SYNC.md)
+- Nguồn ảnh sản phẩm và lưu ý bản quyền: [`docs/ANH-SAN-PHAM.md`](docs/ANH-SAN-PHAM.md)
 
 ## Phạm vi
 
@@ -19,7 +21,7 @@ Theo báo cáo (Bảng 4.6, 5.52), **Giai đoạn 1 gồm 20 màn hình**:
 - Tra cứu đánh giá: MH-18
 - Khu quản trị hệ thống: MH-21 → MH-23
 
-Giai đoạn 2 gồm MH-14, MH-19, MH-20, cùng cảnh báo và kết xuất trên MH-15, so sánh sản phẩm và lưu tiêu chí ưu tiên. Link tới các tính năng này đang tắt bằng cờ trong `src/config/features.ts`.
+Giai đoạn 2 gồm MH-14, MH-19, MH-20, cùng cảnh báo và kết xuất trên MH-15, so sánh sản phẩm và lưu tiêu chí ưu tiên. Mỗi tính năng có một cờ trong `src/config/features.ts`. Hiện chỉ cờ `moderation` đang bật: MH-19 hàng đợi sàng lọc và mục phản hồi dịch vụ trên MH-02 đã làm xong trên mock. Backend chưa có các API này thì tắt cờ, mọi lối vào tự ẩn.
 
 ## Chạy dự án
 
@@ -44,7 +46,7 @@ Tài khoản mẫu, dùng chung mật khẩu `matkhau123`:
 | `banhang@aspectra.test` | Nhân viên bán hàng  | Khu bán hàng (`/sales`)                           |
 | `quanly@aspectra.test`  | Quản lý ngành hàng  | Khu ngành hàng (`/category`)                      |
 | `cskh@aspectra.test`    | Chăm sóc khách hàng | Khu CSKH (`/cs`)                                  |
-| `cskh2@aspectra.test`   | Chăm sóc khách hàng | Khu CSKH (`/cs`)                                  |
+| `cskh2@aspectra.test`   | CSKH (thứ hai)      | Như trên; dùng để thử hai người cùng hàng đợi     |
 | `admin@aspectra.test`   | Quản trị hệ thống   | Khu quản trị (`/admin`)                           |
 
 Để nối backend thật: đặt `VITE_ENABLE_MOCKS=false` và cho `VITE_API_PROXY_TARGET` trỏ tới FastAPI (mặc định `http://localhost:8000`).
@@ -85,40 +87,45 @@ src/
   api/            client, kiểu dữ liệu (types.ts), hàm gọi API + hook React Query theo nhóm,
                   thông điệp theo mã lỗi (error-messages.ts)
   components/     component dùng chung (icons, ScreenPlaceholder…)
-  config/         biến môi trường, cờ tính năng Giai đoạn 2
-  constants/      khía cạnh, cực cảm xúc; vai trò, quyền vào khu; trạng thái đơn, thanh toán, tồn kho
+  config/         biến môi trường, cờ tính năng Giai đoạn 2, ngành hàng của menu danh mục
+  constants/      khía cạnh, cực cảm xúc; vai trò, quyền vào khu; trạng thái đơn, thanh toán, tồn kho;
+                  trạng thái và thao tác của hàng đợi sàng lọc
   layouts/        ShopLayout (mua sắm, tài khoản), StaffLayout (bốn khu nhân viên)
+  lib/            định dạng, sắp xếp, phân trang, lăn chuột lướt ngang, hiệu ứng kính
   mocks/          db.ts (kho dữ liệu), routes/ (handler theo khu), dữ liệu mẫu
   pages/          mỗi màn một file: shop/ sales/ category/ cs/ admin/, cùng TermsPage
   stores/         Zustand (phiên đăng nhập)
   styles/         index.css: token và lớp component (.btn, .chip, .pill, .insufficient…)
   test/           setup và helper cho Vitest
-docs/             thiết kế, báo cáo, SCREENS.md, DESIGN-SYNC.md
+public/products/  ảnh sản phẩm
+docs/             thiết kế, báo cáo, TIEN-DO.md, SCREENS.md, DESIGN-SYNC.md, ANH-SAN-PHAM.md
 docker/           cấu hình nginx cho container frontend
 ```
 
-Đủ 20 màn Giai đoạn 1 đã có giao diện thật. Ba màn Giai đoạn 2 (MH-14, MH-19, MH-20) vẫn hiển thị `ScreenPlaceholder`, liệt kê thành phần, trạng thái, endpoint và chỗ board còn lệch. Làm xong màn nào thì đổi `status` của màn đó trong `src/app/screens.ts`.
+Đủ 20 màn Giai đoạn 1 và MH-19 đã có giao diện thật. Hai màn Giai đoạn 2 còn lại (MH-14, MH-20) vẫn hiển thị `ScreenPlaceholder`, liệt kê thành phần, trạng thái, endpoint và chỗ board còn lệch. Làm xong màn nào thì đổi `status` của màn đó trong `src/app/screens.ts`.
 
 Thành phần dùng chung nằm ở `src/components/`:
 
-- `product/`: thẻ sản phẩm, ảnh minh họa, nút thêm vào giỏ, khối cam kết.
-- `aspects/`, `review/`: biểu đồ khía cạnh, mục đánh giá.
+- `product/`: thẻ sản phẩm, ngăn xem nhanh khía cạnh, ảnh minh họa, nút thêm vào giỏ, khối cam kết, phản hồi dịch vụ.
+- `home/`: banner theo nhu cầu, bảng xếp hạng, kệ gợi ý theo túi tiền.
+- `aspects/`, `review/`: biểu đồ và biểu tượng khía cạnh, mục đánh giá, tóm tắt đơn liên quan.
+- `moderation/`: chi tiết và biểu mẫu xử lý của hàng đợi sàng lọc.
 - `orders/`: nhãn trạng thái, dòng thời gian, hộp hủy đơn.
-- `shop/`: thanh tiến trình mua hàng, tổng đơn, QR minh họa.
-- `ui/`: ô nhập, phân trang, bộ chọn số lượng, sao, hộp lỗi.
+- `shop/`: menu danh mục, thanh tiến trình mua hàng, tổng đơn, QR minh họa.
+- `ui/`: ô nhập, chân danh sách (`ListFooter`), ô sắp xếp (`SortBar`), tiêu đề cột sắp xếp (`SortableTh`), bộ chọn số lượng, sao, hộp lỗi.
 
 ## Thử nhanh trên trình duyệt
 
 Chạy `npm run dev` rồi mở http://localhost:5173, đăng nhập bằng tài khoản mẫu ở trên.
 
-| Vai trò            | Luồng nên thử                                                                                                                        |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Khách              | Trang chủ lọc và sắp xếp; chi tiết sản phẩm, bấm một khía cạnh để lọc đánh giá; gợi ý theo khía cạnh; phân tích tức thời             |
-| Người mua          | Thêm vào giỏ → đặt hàng COD hoặc trực tuyến → thanh toán giả lập → kết quả; đơn hàng của tôi, hủy đơn; viết đánh giá khi đơn đã giao |
-| Nhân viên bán hàng | Xác nhận → đang giao → đã giao; hủy đơn có lý do; đánh dấu đã hoàn tiền cho đơn trực tuyến bị hủy                                    |
-| Quản lý ngành hàng | Ma trận điểm chê, bấm ô để xem đánh giá; thêm, sửa sản phẩm, điều chỉnh tồn kho                                                      |
-| CSKH               | Tra cứu đánh giá theo khía cạnh, cực, độ tin cậy; mở tóm tắt đơn                                                                     |
-| Quản trị           | Tạo nhân viên, khóa tài khoản, xem nhật ký; khôi phục phiên bản; duyệt mô hình → duyệt công bố; đổi lịch chạy                        |
+| Vai trò            | Luồng nên thử                                                                                                                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Khách              | Trang chủ lọc và sắp xếp; dừng chuột trên thẻ để xem nhanh khía cạnh; lăn chuột trên kệ túi tiền; chi tiết sản phẩm, bấm một khía cạnh để lọc đánh giá; gợi ý theo khía cạnh; phân tích tức thời                               |
+| Người mua          | Thêm vào giỏ → đặt hàng COD hoặc trực tuyến → thanh toán giả lập → kết quả; đơn hàng của tôi, hủy đơn; viết đánh giá khi đơn đã giao                                                                                           |
+| Nhân viên bán hàng | Xác nhận → đang giao → đã giao; hủy đơn có lý do; đánh dấu đã hoàn tiền cho đơn trực tuyến bị hủy                                                                                                                              |
+| Quản lý ngành hàng | Ma trận điểm chê, bấm ô để xem đánh giá; thêm, sửa sản phẩm, điều chỉnh tồn kho                                                                                                                                                |
+| CSKH               | Tra cứu đánh giá theo khía cạnh, cực, độ tin cậy; mở tóm tắt đơn; chuyển đánh giá vào hàng đợi; hàng đợi sàng lọc: nhận, sửa nhãn, duyệt, chuyển bộ phận, từ chối. Mở `cskh2` ở cửa sổ ẩn danh để thấy mục người khác đang giữ |
+| Quản trị           | Tạo nhân viên, khóa tài khoản, xem nhật ký; khôi phục phiên bản; duyệt mô hình → duyệt công bố; đổi lịch chạy                                                                                                                  |
 
 Muốn thử viết đánh giá thì đơn phải ở trạng thái "đã giao": đăng nhập `banhang@aspectra.test` rồi chuyển đơn qua từng bước. Dữ liệu được giữ khi tải lại trang; nút về dữ liệu mẫu nằm ở `/dev/screens`.
 
@@ -128,12 +135,15 @@ Muốn thử viết đánh giá thì đơn phải ở trạng thái "đã giao":
   - Be Vietnam Pro, nội dung 14px, tiêu đề `.h1` / `.title-page` (20–26px).
   - Nút và ô nhập bo 8px, cao 40px (`h-ctl`); dưới 768px tự lên 44px cho vùng chạm.
   - Khung nội dung 1.200px (`.ctn`), giá màu đỏ (`.price`).
+  - Màu theo theme Sao vàng (khác D.1, xem mục A của `docs/DESIGN-SYNC.md`): vàng chỉ làm nền, chữ trên vàng dùng `on-sun`.
   - Không viết thẳng mã màu vào component.
 - **Ghi chú giả lập**: màn nghiệp vụ không ghi "giả lập" hay "mô phỏng". Ngoại lệ duy nhất là dòng nhắc thanh toán ở chân trang và nhãn môi trường giả lập trên MH-08 (mục 5.3.8). Chi tiết nằm ở trang `/terms` (mục 4.1.4).
 - **Mỗi màn gắn `data-screen="MH-xx"`** ở phần tử gốc. Smoke test dựa vào thuộc tính này để kiểm tra route và phân quyền.
 - **Chỉ hiện thao tác hợp lệ**: dùng `BUYER_CANCELLABLE`, `STAFF_NEXT_STATUS`, `can_review`… Các bước có hậu quả lớn luôn có bước xác nhận: hủy đơn, ngừng kinh doanh, khóa tài khoản, duyệt mô hình, duyệt công bố. Hủy đơn bắt buộc nêu lý do.
 - **Thông báo lỗi** lấy từ `describeError(error)` theo Bảng C.2, gồm thông điệp và `action` (sửa trường, về giỏ, tải lại…). Không tự viết chữ trong component.
-- **Trạng thái lọc, sắp xếp, trang** để trên URL (`useSearchParams`).
+- **Trạng thái lọc, sắp xếp, trang** để trên URL (`useSearchParams`, `useListParams` trong `src/lib/use-list.ts`).
+- **Danh sách**: danh sách nào cũng dùng `ListFooter` (phân trang, chọn số dòng). Danh sách của nhân viên thêm `SortBar`, và `SortableTh` nếu là bảng. API chia trang ở máy chủ thì gửi `sort_by`, `order` (BS-42); API trả trọn danh sách thì dùng `pageRows`.
+- **Khối kính**: `.sunlit` (nền) và `.glass` (tấm kính) kèm `trackGlare`; chỉ dùng khi phía sau có chi tiết để nhìn xuyên qua, chữ trên kính dùng màu `ink`.
 - **Gọi API** qua hook trong `src/api` (`useProducts`, `useCreateOrder`…). Không gọi axios trực tiếp trong component.
 - **Quy tắc hiển thị nghiệp vụ**:
   - Khía cạnh dưới 8 lượt nhắc dùng kiểu `.insufficient`: viền nét đứt, sọc chéo, kèm số lượt. Không dùng thanh rỗng hay số 0.
@@ -154,15 +164,18 @@ Kiểu dữ liệu ở `src/api/types.ts`, viết tay theo báo cáo Bảng 5.51
 
 Test hợp đồng nằm ở `src/api/*.test.ts` và chạy test case của báo cáo qua client và mock:
 
-| File                   | Test case                                                          |
-| ---------------------- | ------------------------------------------------------------------ |
-| `api.contract.test.ts` | TC-01 → TC-28; quy ước phân trang, Bảng C.2                        |
-| `api.commerce.test.ts` | TC-29 → TC-46; hoàn tiền, sắp xếp đơn, thanh toán giả lập          |
-| `api.admin.test.ts`    | TC-48 → TC-59; CSKH xem đơn, nhật ký, khôi phục mô hình, lịch chạy |
+| File                     | Test case                                                                               |
+| ------------------------ | --------------------------------------------------------------------------------------- |
+| `api.contract.test.ts`   | TC-01 → TC-28; quy ước phân trang, Bảng C.2                                             |
+| `api.commerce.test.ts`   | TC-29 → TC-46; hoàn tiền, sắp xếp đơn, thanh toán giả lập                               |
+| `api.admin.test.ts`      | TC-48 → TC-59; CSKH xem đơn, nhật ký, khôi phục mô hình, lịch chạy                      |
+| `api.moderation.test.ts` | UC17: vòng đời hàng đợi sàng lọc, hai người cùng xử lý, phản hồi dịch vụ (BS-43, BS-44) |
 
 Riêng TC-21 → TC-23 và TC-47 kiểm thử mô hình và lượt batch, thuộc backend.
 
 Đổi hợp đồng API thì sửa đồng thời ba chỗ: `types.ts`, `mocks/routes/*` và test.
+
+**Cách làm việc:** xong phần nào thì commit phần đó, kèm cập nhật tài liệu trong cùng lần làm: [`docs/TIEN-DO.md`](docs/TIEN-DO.md) (luôn luôn), `src/app/screens.ts` rồi `npm run docs:screens` (đổi màn), `docs/DESIGN-SYNC.md` (lệch board), `docs/report/can-bo-sung-bao-cao.md` (báo cáo hoặc API còn thiếu), README (đổi cách chạy, cấu trúc, quy ước).
 
 Test giao diện của từng màn nằm cạnh trang (ví dụ `src/pages/shop/HomePage.test.tsx`). Các test này dựng cả app trên mock bằng `renderAt(path)` trong `src/test/render-app.tsx`, rồi bấm và kiểm tra như người dùng.
 
@@ -171,7 +184,7 @@ Test giao diện của từng màn nằm cạnh trang (ví dụ `src/pages/shop/
 - **Đã chốt: báo cáo là nguồn chuẩn**; board lệch thì board sửa. Từ bản 22:30 ngày 24/11, Bảng D.1 đã theo ngôn ngữ thiết kế của board. Phần board còn lệch, chủ yếu là nội dung vài màn và cỡ chữ khu quản trị, nằm ở [`docs/DESIGN-SYNC.md`](docs/DESIGN-SYNC.md).
 - **Chỗ báo cáo còn thiếu** nằm ở [`docs/report/can-bo-sung-bao-cao.md`](docs/report/can-bo-sung-bao-cao.md):
   - BS-01 → BS-27 đã được bổ sung trong bản 22:30.
-  - Còn BS-28 → BS-34. Ví dụ: chỗ lưu lần đánh dấu đã hoàn tiền, chức năng đổi mật khẩu.
+  - Còn BS-28 → BS-44. Phần backend cần làm trước khi nối: BS-38, BS-42, BS-43, BS-44.
 - Chỗ báo cáo chưa nói rõ cấu trúc được đánh dấu `[GIẢ ĐỊNH]` trong `src/api/types.ts`. Khi báo cáo chốt khác đi, sửa `types.ts`, `mocks/routes/*` và test.
 
 ## Docker

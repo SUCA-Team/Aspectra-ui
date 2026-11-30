@@ -1,0 +1,57 @@
+# Tiến độ frontend
+
+Nhật ký công việc theo ngày, mới nhất ở trên. Mỗi phần việc xong thì commit và ghi vào đây ngay.
+
+**Hiện tại (30/11/2026):** 21/23 màn có giao diện thật. Còn MH-14 và MH-20 (yêu cầu hỗ trợ, Giai đoạn 2) là màn chờ. Mọi thứ chạy trên mock, chưa nối backend. 220 test tự động đều đạt. Nhánh làm việc: `theme-sao-vang`, chưa đẩy lên GitHub (chờ nối xong backend).
+
+## Việc đang chờ
+
+| Việc | Chờ ai | Xem ở |
+|---|---|---|
+| Sửa báo cáo theo BS-28 → BS-44 | Người viết báo cáo | [`report/can-bo-sung-bao-cao.md`](report/can-bo-sung-bao-cao.md) |
+| API mới cho MH-19 (BS-43), `target` cho đánh giá (BS-44), `sort_by` và `order` (BS-42), `top_praise` và `top_complaint` (BS-38) | Backend | Như trên |
+| Công thức mức rủi ro của MH-19 | Chốt lại sau khi nối backend và tinh chỉnh mô hình | BS-43 |
+| Thay ảnh lấy từ CellphoneS trước khi công bố rộng rãi | Cả nhóm | [`ANH-SAN-PHAM.md`](ANH-SAN-PHAM.md) |
+| Chụp lại ảnh màn hình cho Phụ lục D | Sau khi giao diện chốt | [`DESIGN-SYNC.md`](DESIGN-SYNC.md) |
+
+## 30/11/2026
+
+| Commit | Việc | Tài liệu |
+|---|---|---|
+| `348a0e5` | MH-03: câu giải thích chỉ ghi "Được xếp cao" ở nhóm đầu, nêu khía cạnh thiếu dữ liệu, báo lỗi khoảng giá tại ô, bản điện thoại | BS-37 |
+| `0e16cf5` | Theme Sao vàng cho mọi màn, theo góp ý của giảng viên; trang chủ có banner theo nhu cầu, bảng xếp hạng, gợi ý theo túi tiền | BS-38, BS-39, DESIGN-SYNC mục A |
+| `477edfa` | Ảnh thật cho 23 máy; menu danh mục theo ngành hàng, thêm bàn phím, chuột, tai nghe bằng cấu hình | BS-40, BS-41, ANH-SAN-PHAM |
+| `327432a` | Phân trang và chọn số dòng cho các danh sách; sắp xếp hai chiều theo cột ở khu nhân viên; xem nhanh khía cạnh trên thẻ sản phẩm; khối kính ở MH-04, MH-05; kệ túi tiền lăn chuột để lướt ngang | BS-42, DESIGN-SYNC |
+| `f87121a` | MH-19 hàng đợi sàng lọc: cần xử lý, đang xử lý, đã xử lý; chuyển đánh giá từ MH-18 | BS-43 |
+| `70cc9bf` | MH-02: mục phản hồi về dịch vụ | BS-44 |
+| `fe42584` | MH-19: giữ bình luận tối đa 1 tiếng | BS-43 |
+
+**Quyết định trong ngày**
+
+- Theme: chọn Sao vàng (trong bốn hướng), màu dịu bớt, trang chủ theo kiểu trang thương mại điện tử.
+- Ảnh sản phẩm: ưu tiên trang của hãng, không có thì CellphoneS, không có nữa thì giữ hình minh họa.
+- Danh sách: mọi danh sách có phân trang và chọn số dòng; danh sách của nhân viên sắp xếp được theo mọi cột. Không phân trang nội dung của một đơn hay giỏ hàng, thông số máy, bảng so sánh khi duyệt mô hình, các kệ nổi bật.
+- MH-19: giữ bình luận tối đa 1 tiếng, quá hạn thì người khác nhận thay; mức rủi ro dùng công thức tạm.
+- GitHub: chỉ đẩy lên khi nối xong backend.
+- Cách làm việc: xong phần nào commit và ghi tài liệu phần đó.
+
+**Lỗi sửa kèm**
+
+- Bảng ở MH-12, 16, 21, 22 kéo rộng trang trên điện thoại.
+- Ô tìm kiếm bị ép, không gõ được ở màn hình 768–1023 px.
+- Mở thẳng một trang nhận nhầm vị trí cuộn của trang khác.
+- Thẻ ở trang đăng nhập ghi số minh họa lệch với trang chủ; giờ lấy số liệu thật từ API.
+
+## 24–25/11/2026
+
+| Commit | Việc |
+|---|---|
+| `f3fb1ff` | Khởi tạo dự án React 19, TypeScript, Vite |
+| `7fccd99`, `77033e4` | Đồng bộ theo báo cáo bản 24/11, gồm bản in lúc 22:30 |
+| `5448563` | MH-01, MH-02 |
+| `9d6c8ed` | MH-05 → MH-09, luồng mua hàng |
+| `c7c8a6f` | MH-10, MH-11 |
+| `403e8c6` | MH-03, MH-04 |
+| `33aea1f` | MH-12, MH-13 |
+| `6a7280c` | MH-15 → MH-18 |
+| `3a9640d` | MH-21 → MH-23; đủ 20 màn Giai đoạn 1 |
