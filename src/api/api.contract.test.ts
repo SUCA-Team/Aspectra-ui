@@ -116,9 +116,28 @@ describe('Gợi ý theo khía cạnh (Bảng 5.54)', () => {
 
   it('UC04 bước 5: xếp theo điểm giảm dần, vẫn dành chỗ cho sản phẩm chưa đủ dữ liệu', async () => {
     const { items } = await recommendationApi.list({ aspects: ['BATTERY'], limit: 20 })
-    const ranked = items.filter((i) => !i.insufficient_data).map((i) => i.score)
+    const ranked = items.filter((i) => !i.insufficient_data).map((i) => Math.round(i.score * 100))
     expect(ranked).toEqual([...ranked].sort((a, b) => b - a))
     expect(items.at(-1)!.insufficient_data).toBe(true)
+  })
+
+  it('BS-37: bằng điểm (0–100) thì sản phẩm nhiều lượt nhắc hơn đứng trước', async () => {
+    const { items } = await recommendationApi.list({
+      aspects: ['BATTERY', 'CAMERA', 'PRICE'],
+      limit: 20,
+    })
+    const ranked = items.filter((i) => !i.insufficient_data)
+    const points = (i: (typeof ranked)[number]) => Math.round(i.score * 100)
+    const mentions = (i: (typeof ranked)[number]) =>
+      i.aspect_scores.reduce((sum, s) => sum + s.n_total, 0)
+    let ties = 0
+    ranked.slice(1).forEach((cur, i) => {
+      const prev = ranked[i]!
+      if (points(prev) !== points(cur)) return
+      ties++
+      expect(mentions(prev)).toBeGreaterThanOrEqual(mentions(cur))
+    })
+    expect(ties).toBeGreaterThan(0)
   })
 
   it('TC-15: không chọn khía cạnh nào → 422', async () => {

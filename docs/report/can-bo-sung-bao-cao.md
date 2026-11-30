@@ -111,6 +111,15 @@ Phần board còn lệch báo cáo, như tên người viết ở MH-02, τ = 0,
 - **Đề xuất sửa ô phản hồi `GET /me/orders/{id}`:** thêm "payment_id (để thanh toán lại khi đơn chờ thanh toán)".
 - **Frontend đang làm:** đọc trường `payment_id`; mock đã trả trường này. Nút "Thanh toán ngay" có ở MH-09 và sẽ có ở MH-10.
 
+### BS-37: Câu giải thích và thứ tự khi bằng điểm ở `GET /recommendations` [Nên có]
+- UC04 bước 6 chỉ có một câu mẫu "được xếp cao vì …", áp dụng cho mọi sản phẩm thì hạng cuối cũng ghi "được xếp cao". Luồng 6a yêu cầu nêu chưa đủ dữ liệu nhưng chưa có câu mẫu. Điểm hiển thị làm tròn 0–100 nên hay trùng nhau, báo cáo chưa nói sản phẩm nào đứng trước.
+- **Đề xuất thêm vào UC04 và mục 5.3.6:**
+  - Ba hạng đầu, và không quá nửa trên của danh sách: "Được xếp cao vì 96% đánh giá khen camera trên 24 lượt nhắc, 100% đánh giá khen giá cả trên 20 lượt nhắc." (hai khía cạnh điểm cao nhất).
+  - Các hạng sau: "Xếp hạng như vậy vì …", kể đủ các khía cạnh được chọn; quá ba khía cạnh thì nêu cao nhất và thấp nhất.
+  - Khía cạnh dưới 8 lượt nhắc: thêm câu "Chưa đủ dữ liệu ở camera (5 lượt nhắc)."
+  - Bằng điểm sau khi làm tròn 0–100: sản phẩm có tổng số lượt nhắc ở các khía cạnh được chọn nhiều hơn đứng trước.
+- **Frontend đang làm:** mock làm đúng như trên. Màn MH-03 chỉ hiển thị `explanation` và thứ tự do backend trả, nhưng mục "Điểm phù hợp được tính thế nào?" có ghi quy tắc bằng điểm, nên backend cần làm theo.
+
 ## Chỗ báo cáo tự đánh dấu chưa xong
 
 Liệt kê để tiện theo dõi; các mục này không ảnh hưởng tới việc dựng frontend.

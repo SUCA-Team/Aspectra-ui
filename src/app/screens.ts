@@ -112,6 +112,11 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     components:
       'Chọn khía cạnh ưu tiên, khoảng giá; danh sách xếp hạng kèm điểm phù hợp và câu giải thích; vị trí dành cho sản phẩm mới',
     states: ['Chưa chọn khía cạnh', 'Sản phẩm chưa đủ dữ liệu', 'Khoảng giá không có sản phẩm'],
+    designNotes: [
+      'Board ghi mọi câu giải thích là "Xếp hạng như vậy vì…"; nhóm chốt 29/11: hạng đầu ghi "Được xếp cao vì…" (UC04 bước 6), khía cạnh thiếu dữ liệu nêu riêng (luồng 6a)',
+      'Khoảng giá trên board chồng nhau (dưới 4, 4–7, dưới 9 triệu) và áp dụng ngay khi rời ô; code dùng bốn mức của MH-01 kèm nút Áp dụng khoảng giá',
+      'Board chưa vẽ khổ điện thoại: khoảng giá thu gọn, thanh "Xem N máy phù hợp"; cách tính điểm nằm trong mục mở ra',
+    ],
     designFile: 'MH-03-goi-y-theo-khia-canh.html',
     status: 'done',
   },

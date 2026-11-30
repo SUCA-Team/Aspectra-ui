@@ -53,19 +53,25 @@ export function AddToCartButton({
       ? add.error.message
       : describeError(add.error).message)
 
+  const label = added ? 'Đã thêm vào giỏ' : 'Thêm vào giỏ'
+
   return (
     <>
       <button
         type="button"
         className={`btn ${added ? 'btn-out' : 'btn-pri'} ${className}`}
         disabled={add.isPending}
-        aria-label={`Thêm ${product.name} vào giỏ`}
+        aria-label={`${label}: ${product.name}`}
         onClick={onClick}
       >
-        {added ? '✓ Đã thêm vào giỏ' : 'Thêm vào giỏ'}
+        {added && '✓ '}
+        {label}
       </button>
+      <span role="status" className="sr-only">
+        {added ? `Đã thêm ${product.name} vào giỏ hàng.` : ''}
+      </span>
       {error && (
-        <span role="alert" className="text-right text-xs text-neg-fg">
+        <span role="alert" className="basis-full text-right text-xs text-neg-fg">
           {error}
         </span>
       )}

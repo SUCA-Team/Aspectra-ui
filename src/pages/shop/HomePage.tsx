@@ -6,6 +6,7 @@ import { Commitments } from '@/components/product/Commitments'
 import { ProductCard, ProductCardSkeleton } from '@/components/product/ProductCard'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { Pagination } from '@/components/ui/Pagination'
+import { PRICE_RANGES, type PriceKey } from '@/constants/price-ranges'
 import { rangeText } from '@/lib/pagination'
 
 /**
@@ -16,15 +17,6 @@ import { rangeText } from '@/lib/pagination'
  */
 
 const PAGE_SIZE = 20
-
-/** Mức giá trên board; cận trên loại trừ để hai mức không chồng nhau. */
-const PRICE_RANGES = {
-  p1: { label: 'Dưới 4 triệu', min: undefined, max: 3_999_999 },
-  p2: { label: '4 – 7 triệu', min: 4_000_000, max: 6_999_999 },
-  p3: { label: '7 – 13 triệu', min: 7_000_000, max: 12_999_999 },
-  p4: { label: 'Trên 13 triệu', min: 13_000_000, max: undefined },
-} as const
-type PriceKey = keyof typeof PRICE_RANGES
 
 const SORTS: [ProductSort, string][] = [
   ['rating', 'Đánh giá cao'],

@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { Link, NavLink, Outlet, useNavigate, useSearchParams } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useBrands, useCartCount, useCurrentUser, useLogout } from '@/api'
 import {
   CartIcon,
@@ -137,9 +137,7 @@ function HeaderLink(props: {
       )}
       <span className="hidden sm:inline">
         {props.label}
-        {props.sub && (
-          <small className="block text-[11px] font-normal opacity-85">{props.sub}</small>
-        )}
+        {props.sub && <small className="block text-[11px] font-normal">{props.sub}</small>}
       </span>
     </NavLink>
   )
@@ -224,7 +222,10 @@ function AccountMenu() {
 function CategoryNav() {
   const { data: brands } = useBrands()
   const [searchParams] = useSearchParams()
+  // Chỉ trang chủ và danh mục mới có mục đang chọn; trang khác không sáng "Điện thoại".
+  const onCatalog = useLocation().pathname === '/'
   const activeBrand = searchParams.get('brand_id')
+  const allActive = onCatalog && !activeBrand
   const items = brands ?? FALLBACK_BRANDS
   const isShopper = useIsShopper()
 
@@ -239,18 +240,22 @@ function CategoryNav() {
     <nav aria-label="Danh mục" className="border-b border-line bg-white">
       {/* Màn hình hẹp: cuộn ngang thay vì xuống dòng (NF-06). */}
       <div className="ctn flex items-center gap-0.5 overflow-x-auto text-[13px]">
-        <Link to="/" className={linkClass(!activeBrand)}>
+        <Link to="/" className={linkClass(allActive)} aria-current={allActive ? 'page' : undefined}>
           Điện thoại
         </Link>
-        {items.map((b) => (
-          <Link
-            key={b.id}
-            to={`/?brand_id=${b.id}`}
-            className={linkClass(activeBrand === String(b.id))}
-          >
-            {b.name}
-          </Link>
-        ))}
+        {items.map((b) => {
+          const active = onCatalog && activeBrand === String(b.id)
+          return (
+            <Link
+              key={b.id}
+              to={`/?brand_id=${b.id}`}
+              className={linkClass(active)}
+              aria-current={active ? 'page' : undefined}
+            >
+              {b.name}
+            </Link>
+          )
+        })}
         <span className="flex-1" />
         <Link to="/analyze" className={linkClass(false)}>
           <FlaskIcon />
@@ -282,7 +287,7 @@ function ShopFooter() {
             <LogoMark inverted={false} />
             Aspectra
           </Link>
-          <p className="mt-2.5 max-w-80 text-sm text-muted">
+          <p className="mt-2.5 max-w-80 text-sm text-pretty text-muted">
             Tán sắc ngôi sao. Mỗi số liệu khen, chê theo khía cạnh đều dẫn về đánh giá thật của
             người mua.
           </p>

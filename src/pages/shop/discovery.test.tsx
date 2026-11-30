@@ -2,6 +2,7 @@
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { analyzeApi } from '@/api'
+import { ACCOUNTS, loginAs } from '@/test/helpers'
 import { clickByText, renderAt, text, typeInto, view, waitFor } from '@/test/render-app'
 
 const cards = () => [...view().querySelectorAll('article.rc')]
@@ -46,10 +47,122 @@ describe('MH-03 Gợi ý theo khía cạnh', () => {
 
     const max = view().querySelector<HTMLInputElement>('[aria-label="Giá đến"]')!
     await typeInto(max, '1.000.000')
-    await act(async () => max.dispatchEvent(new FocusEvent('focusout', { bubbles: true })))
+    await clickByText('Áp dụng khoảng giá')
     await waitFor(() => text().includes('Không có máy nào trong khoảng giá này'))
     await clickByText('Bỏ giới hạn giá')
     await waitFor(() => router.state.location.search === '?aspects=BATTERY')
+  })
+
+  it('câu giải thích: "Được xếp cao" chỉ ở nhóm đầu, hạng sau trung tính; nêu khía cạnh thiếu dữ liệu (6a)', async () => {
+    const url = '/recommend?aspects=BATTERY,CAMERA,PRICE'
+    await renderAt(url)
+    await waitFor(() => cards().length > 0)
+    const sentences = () => cards().map((c) => c.querySelector('p')!.textContent!)
+    expect(
+      sentences()
+        .slice(0, 3)
+        .every((t) => t.startsWith('Được xếp cao vì')),
+    ).toBe(true)
+    expect(
+      sentences()
+        .slice(3)
+        .some((t) => t.includes('Được xếp cao')),
+    ).toBe(false)
+
+    const seen: Element[] = []
+    for (let page = 1; page <= 4; page++) {
+      if (page > 1) {
+        await clickByText(String(page), '.pg button')
+        await waitFor(() => cards()[0]!.textContent!.includes(`#${(page - 1) * 5 + 1}`))
+      }
+      for (const card of cards()) {
+        const p = card.querySelector('p')!.textContent!
+        for (const row of card.querySelectorAll('.rc-body .grid')) {
+          const thin = /^(.+)Chưa đủ dữ liệu · (\d+) lượt$/.exec(row.textContent!)
+          if (!thin) continue
+          seen.push(row)
+          const name = thin[1]!.toLowerCase()
+          expect(p).toContain('Chưa đủ dữ liệu ở')
+          expect(p).toContain(`${name} (${thin[2]} lượt nhắc)`)
+          expect(p).not.toContain(`khen ${name}`)
+        }
+      }
+    }
+    expect(seen.length).toBeGreaterThan(0)
+  })
+
+  it('ô khoảng giá: gõ thiếu số 0, giá từ lớn hơn giá đến → báo lỗi tại ô, không đổi tiêu chí', async () => {
+    const router = await renderAt('/recommend?aspects=BATTERY&page=2')
+    await waitFor(() => cards().length > 0)
+    const input = (label: string) =>
+      view().querySelector<HTMLInputElement>(`[aria-label="${label}"]`)!
+    const before = router.state.location.search
+
+    // Rời ô mà không sửa gì thì không về trang 1.
+    await act(async () =>
+      input('Giá từ').dispatchEvent(new FocusEvent('focusout', { bubbles: true })),
+    )
+    expect(router.state.location.search).toBe(before)
+
+    await typeInto(input('Giá đến'), '7')
+    await clickByText('Áp dụng khoảng giá')
+    expect(text()).toContain('Nhập đủ số tiền, ví dụ 7.000.000 cho 7 triệu.')
+    expect(input('Giá đến').getAttribute('aria-invalid')).toBe('true')
+    expect(document.activeElement).toBe(input('Giá đến'))
+
+    await typeInto(input('Giá từ'), '9.000.000')
+    await typeInto(input('Giá đến'), '4.000.000')
+    await clickByText('Áp dụng khoảng giá')
+    expect(text()).toContain('Giá từ đang lớn hơn giá đến.')
+    expect(router.state.location.search).toBe(before)
+
+    await typeInto(input('Giá từ'), '4.000.000')
+    await typeInto(input('Giá đến'), '9.000.000')
+    await clickByText('Áp dụng khoảng giá')
+    await waitFor(() => router.state.location.search === '?aspects=BATTERY&min=4000000&max=9000000')
+    expect(text()).not.toContain('Giá từ đang lớn hơn giá đến.')
+  })
+
+  it('URL có khoảng giá ngược → nói đúng lỗi thay vì "không có máy nào"', async () => {
+    const router = await renderAt('/recommend?aspects=BATTERY&min=9000000&max=4000000')
+    await waitFor(() => text().includes('Khoảng giá chưa đúng'))
+    expect(text()).not.toContain('Không có máy nào')
+    await clickByText('Bỏ giới hạn giá')
+    await waitFor(() => router.state.location.search === '?aspects=BATTERY')
+    await waitFor(() => cards().length > 0)
+  })
+
+  it('số trang vượt danh sách → hiện trang cuối, không để danh sách rỗng', async () => {
+    await renderAt('/recommend?aspects=BATTERY&page=99')
+    await waitFor(() => cards().length > 0)
+    const current = view().querySelector('.pg [aria-current="page"]')!.textContent
+    expect(cards()[0]!.textContent).toContain(`#${(Number(current) - 1) * 5 + 1}`)
+  })
+
+  it('bỏ chọn tất cả → về trạng thái chưa chọn; nhiều khía cạnh thì thẻ hiện bốn, còn lại mở thêm', async () => {
+    const router = await renderAt('/recommend?aspects=BATTERY,CAMERA,PRICE,SCREEN,DESIGN,STORAGE')
+    await waitFor(() => cards().length > 0)
+    expect(text()).toContain('Xếp hạng theo 6 khía cạnh đã chọn')
+    const rows = () => cards()[0]!.querySelectorAll('.rc-body .grid').length
+    expect(rows()).toBe(4)
+    await clickByText('Xem thêm 2 khía cạnh')
+    expect(rows()).toBe(6)
+    await clickByText('Bỏ chọn')
+    await waitFor(() => router.state.location.search === '')
+    expect(text()).toContain('Hãy chọn ít nhất một khía cạnh')
+  })
+
+  it('thanh danh mục không sáng "Điện thoại" ở trang gợi ý; nút trên thẻ có tên riêng từng máy', async () => {
+    await renderAt('/recommend?aspects=BATTERY')
+    await waitFor(() => cards().length > 0)
+    expect(view().querySelector('nav[aria-label="Danh mục"] [aria-current]')).toBeNull()
+    const name = cards()[0]!.querySelector('.h3')!.textContent
+    expect(cards()[0]!.querySelector('.rc-act button')!.getAttribute('aria-label')).toBe(
+      `Thêm vào giỏ: ${name}`,
+    )
+    expect(cards()[0]!.querySelector('.rc-act a')!.getAttribute('aria-label')).toBe(
+      `Xem đánh giá: ${name}`,
+    )
   })
 
   it('khách bấm Thêm vào giỏ → đăng nhập rồi quay lại trang gợi ý', async () => {
@@ -61,6 +174,22 @@ describe('MH-03 Gợi ý theo khía cạnh', () => {
     await waitFor(() => router.state.location.pathname === '/login')
     expect(router.state.location.search).toBe(
       `?next=${encodeURIComponent('/recommend?aspects=BATTERY')}`,
+    )
+  })
+})
+
+describe('MH-03 với tài khoản người mua', () => {
+  it('thêm vào giỏ → nút và vùng thông báo cùng nói đã thêm', async () => {
+    await loginAs(ACCOUNTS.buyer)
+    await renderAt('/recommend?aspects=BATTERY')
+    await waitFor(() => cards().length > 0)
+    const name = cards()[0]!.querySelector('.h3')!.textContent
+    const button = () => cards()[0]!.querySelector<HTMLButtonElement>('.rc-act button')!
+    await act(async () => button().click())
+    await waitFor(() => button().textContent!.includes('Đã thêm vào giỏ'))
+    expect(button().getAttribute('aria-label')).toBe(`Đã thêm vào giỏ: ${name}`)
+    expect(cards()[0]!.querySelector('[role="status"]')!.textContent).toBe(
+      `Đã thêm ${name} vào giỏ hàng.`,
     )
   })
 })

@@ -1,6 +1,6 @@
 /** Mock UC01–UC04, UC06: danh mục, chi tiết, thống kê khía cạnh, đánh giá, gợi ý, phân tích tức thời. */
 import { delay, http, HttpResponse } from 'msw'
-import type { AnalyzeRequest, ProductSort, Recommendation, Review } from '@/api/types'
+import type { AnalyzeRequest, AspectStat, ProductSort, Recommendation, Review } from '@/api/types'
 import {
   ANALYZE_MAX_LENGTH,
   ASPECT_CODES,
@@ -45,6 +45,44 @@ function reviewsOf(productId: number): Review[] {
   return [...userReviews, ...(product.review_count > 0 ? REVIEWS : [])].sort((a, b) =>
     (b.created_at ?? '').localeCompare(a.created_at ?? ''),
   )
+}
+
+/** Chỉ các hạng đầu được ghi "Được xếp cao", và không lấn xuống nửa dưới bảng (BS-37). */
+const TOP_RANKS = 3
+
+/** "khen chung" thay vì "khen đánh giá chung" cho khía cạnh GENERAL. */
+const praiseText = (s: AspectStat) => {
+  const what = s.aspect === 'GENERAL' ? 'chung' : ASPECT_LABELS[s.aspect].toLowerCase()
+  return `${Math.round((s.n_pos / s.n_total) * 100)}% đánh giá khen ${what} trên ${s.n_total} lượt nhắc`
+}
+
+/**
+ * Câu giải thích UC04 bước 6. Nhóm đầu: hai khía cạnh mạnh nhất. Các hạng sau: câu trung tính nêu
+ * đủ khía cạnh (nhiều hơn ba thì nêu cao nhất và thấp nhất). Khía cạnh dưới 8 lượt nhắc luôn được
+ * nêu là chưa đủ dữ liệu, không kèm tỉ lệ (luồng 6a).
+ */
+function explain(stats: AspectStat[], inTopGroup: boolean): string {
+  const enough = stats
+    .filter((s) => s.enough_data)
+    .sort((a, b) => b.smoothed_score - a.smoothed_score)
+  const thin = stats.filter((s) => !s.enough_data)
+  const sentences: string[] = []
+  if (enough.length > 0) {
+    const cited = inTopGroup
+      ? enough.slice(0, 2)
+      : enough.length <= 3
+        ? enough
+        : [enough[0]!, enough.at(-1)!]
+    const lead = inTopGroup ? 'Được xếp cao vì' : 'Xếp hạng như vậy vì'
+    sentences.push(`${lead} ${cited.map(praiseText).join(', ')}.`)
+  }
+  if (thin.length > 0) {
+    const list = thin
+      .map((s) => `${ASPECT_LABELS[s.aspect].toLowerCase()} (${s.n_total} lượt nhắc)`)
+      .join(', ')
+    sentences.push(`Chưa đủ dữ liệu ở ${list}.`)
+  }
+  return sentences.join(' ')
 }
 
 export const catalogHandlers = [
@@ -135,39 +173,52 @@ export const catalogHandlers = [
     const max = num(url.searchParams.get('price_max'))
     const limit = Math.min(num(url.searchParams.get('limit')) ?? 10, 20)
 
-    const items: Recommendation[] = db.products
+    const items = db.products
       .filter((p) => p.status === 'active')
       .filter((p) => (min === undefined || p.price >= min) && (max === undefined || p.price <= max))
       .map((p) => {
         const stats = publishedStats(p).filter((s) => aspects.includes(s.aspect))
         const score = stats.reduce((sum, s) => sum + s.smoothed_score, 0) / stats.length
-        const best = [...stats].sort((a, b) => b.smoothed_score - a.smoothed_score)[0]!
         return {
           product: toSummary(p),
+          stats,
           score,
-          insufficient_data: stats.every((s) => !s.enough_data),
-          explanation: best.enough_data
-            ? `Được xếp cao vì ${Math.round((best.n_pos / best.n_total) * 100)}% đánh giá khen ${ASPECT_LABELS[best.aspect].toLowerCase()} trên ${best.n_total} lượt nhắc.`
-            : `Chưa đủ dữ liệu ở ${ASPECT_LABELS[best.aspect].toLowerCase()} (${best.n_total} lượt nhắc).`,
-          aspect_scores: stats.map((s) => ({
-            aspect: s.aspect,
-            smoothed_score: s.smoothed_score,
-            n_pos: s.n_pos,
-            n_total: s.n_total,
-            enough_data: s.enough_data,
-          })),
+          mentions: stats.reduce((sum, s) => sum + s.n_total, 0),
+          insufficient: stats.every((s) => !s.enough_data),
         }
       })
+    type Item = (typeof items)[number]
+    const toRecommendation = (item: Item, inTopGroup: boolean): Recommendation => ({
+      product: item.product,
+      score: item.score,
+      insufficient_data: item.insufficient,
+      explanation: explain(item.stats, inTopGroup),
+      aspect_scores: item.stats.map((s) => ({
+        aspect: s.aspect,
+        smoothed_score: s.smoothed_score,
+        n_pos: s.n_pos,
+        n_total: s.n_total,
+        enough_data: s.enough_data,
+      })),
+    })
+    /** Điểm 0–100 như người mua nhìn thấy; bằng điểm thì nhiều lượt nhắc hơn đứng trước (BS-37). */
+    const shownScore = (item: Item) => Math.round(item.score * 100)
     // UC04 bước 5: xếp theo điểm, nhưng dành một tỉ lệ vị trí (mock: 20%, tối thiểu 1)
     // cho sản phẩm chưa đủ dữ liệu để máy mới không bị chìm mãi. Tỉ lệ thật do backend quyết.
-    const ranked = items.filter((i) => !i.insufficient_data).sort((a, b) => b.score - a.score)
+    const ranked = items
+      .filter((i) => !i.insufficient)
+      .sort((a, b) => shownScore(b) - shownScore(a) || b.mentions - a.mentions || b.score - a.score)
+    const topCount = Math.min(TOP_RANKS, Math.ceil(ranked.length / 2))
     // Vị trí dành cho sản phẩm mới (Bảng 5.52): ưu tiên sản phẩm mới về trước.
     const fresh = items
-      .filter((i) => i.insufficient_data)
+      .filter((i) => i.insufficient)
       .sort((a, b) => Number(b.product.is_new) - Number(a.product.is_new))
     const reserved = Math.min(fresh.length, Math.max(1, Math.floor(limit * 0.2)))
     return HttpResponse.json({
-      items: [...ranked.slice(0, limit - reserved), ...fresh.slice(0, reserved)],
+      items: [
+        ...ranked.slice(0, limit - reserved).map((i, idx) => toRecommendation(i, idx < topCount)),
+        ...fresh.slice(0, reserved).map((i) => toRecommendation(i, false)),
+      ],
     })
   }),
 
