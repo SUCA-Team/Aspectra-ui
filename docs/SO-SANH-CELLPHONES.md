@@ -22,7 +22,7 @@ Dấu ✓ là đã làm (01/12/2026). Cột "Aspectra hiện tại" ghi theo lú
 | A7 ✓ | Điện thoại: thanh điều hướng dưới (Trang chủ, Danh mục, Cửa hàng, Thông báo, Tài khoản) | Menu chỉ ở đầu trang | Thanh dưới: Trang chủ, Danh mục, Gợi ý, Giỏ hàng, Tài khoản | Vừa |
 | A8 | Thông số đầy đủ mở ở khung bên, chia nhóm (màn hình, camera, pin…) | Một bảng ngắn | Chỉ đáng làm khi dữ liệu thông số đầy đủ hơn | Nhỏ |
 | A9 | Dải cam kết và hotline ở trên cùng mọi trang | Cam kết chỉ ở trang chủ và trang sản phẩm | Dải mỏng trên cùng: chính hãng, bảo hành 12 tháng, đổi trả 7 ngày, giao toàn quốc | Nhỏ |
-| A10 | Chân trang có tổng đài, phương thức thanh toán, mạng xã hội | Chưa có | Thêm COD, thanh toán trực tuyến, email hỗ trợ | Nhỏ |
+| A10 | Chân trang có tổng đài, phương thức thanh toán, mạng xã hội | Chưa có | Đã có hotline, Zalo, liên kết gửi email (01/12). Còn phương thức thanh toán: COD, trực tuyến | Nhỏ |
 | A11 | Sản phẩm tương tự có tab | Chỉ "cùng tầm giá" | Thêm tab "Khen cùng khía cạnh" và "Vừa xem" (lưu trên máy người dùng) | Vừa |
 
 ## B. Đáng làm nhưng cần backend
