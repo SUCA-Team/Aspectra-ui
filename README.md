@@ -10,6 +10,7 @@ Website bán lẻ điện thoại có đủ chu trình mua bán: chọn hàng, �
 - Chỗ board thiết kế còn lệch báo cáo: [`docs/DESIGN-SYNC.md`](docs/DESIGN-SYNC.md)
 - So sánh với CellphoneS và tính năng nên thêm: [`docs/SO-SANH-CELLPHONES.md`](docs/SO-SANH-CELLPHONES.md)
 - Nguồn ảnh sản phẩm và lưu ý bản quyền: [`docs/ANH-SAN-PHAM.md`](docs/ANH-SAN-PHAM.md)
+- Backend: chạy thế nào, nối ra sao [`docs/backend/noi-backend.md`](docs/backend/noi-backend.md); bản gửi backend [`docs/backend/gui-backend.md`](docs/backend/gui-backend.md)
 
 ## Phạm vi
 

@@ -2,12 +2,14 @@
 
 Nhật ký công việc theo ngày, mới nhất ở trên. Mỗi phần việc xong thì commit và ghi vào đây ngay.
 
-**Hiện tại (01/12/2026):** 21/23 màn của báo cáo có giao diện thật, thêm ba trang ngoài báo cáo (Liên hệ, Đã lưu, So sánh). Còn MH-14 và MH-20 (yêu cầu hỗ trợ, Giai đoạn 2) là màn chờ. Mọi thứ chạy trên mock, chưa nối backend. 261 test tự động đều đạt. Nhánh chính: `main`, đã gộp `theme-sao-vang` và đẩy lên [GitHub](https://github.com/AkiChiro/Aspectra-ui).
+**Hiện tại (01/12/2026):** 21/23 màn của báo cáo có giao diện thật, thêm ba trang ngoài báo cáo (Liên hệ, Đã lưu, So sánh). Còn MH-14 và MH-20 (yêu cầu hỗ trợ, Giai đoạn 2) là màn chờ. Mọi thứ chạy trên mock, chưa nối backend; đã đối chiếu với backend, xem [`backend/noi-backend.md`](backend/noi-backend.md). 261 test tự động đều đạt. Nhánh chính: `main`, đã gộp `theme-sao-vang` và đẩy lên [GitHub](https://github.com/AkiChiro/Aspectra-ui).
 
 ## Việc đang chờ
 
 | Việc | Chờ ai | Xem ở |
 |---|---|---|
+| Trả lời Q1 → Q8 và làm BE-01 → BE-28 | Backend (Duy), cả nhóm chốt | [`backend/gui-backend.md`](backend/gui-backend.md) |
+| N-01 → N-10: lớp chuyển đổi dữ liệu, mã lỗi, danh mục 30 máy, MH-22, MH-23 theo v4.10.9 | Frontend; N-03, N-07, N-08 chờ chốt Q2, Q4, Q6, N-10 chờ BE-22 | [`backend/noi-backend.md`](backend/noi-backend.md) |
 | Sửa báo cáo theo BS-28 → BS-55 | Người viết báo cáo | [`report/can-bo-sung-bao-cao.md`](report/can-bo-sung-bao-cao.md) |
 | `items` cho `POST /orders` (BS-45), `POST /contact` (BS-47), API mới cho MH-19 (BS-43), `target` cho đánh giá (BS-44), `sort_by` và `order` (BS-42), `top_praise` và `top_complaint` (BS-38) | Backend | Như trên |
 | Công thức mức rủi ro của MH-19 | Chốt lại sau khi nối backend và tinh chỉnh mô hình | BS-43 |
@@ -30,6 +32,7 @@ Nhật ký công việc theo ngày, mới nhất ở trên. Mỗi phần việc 
 | `8dafe69` | Thanh dính không bỏ sót khi trang nhảy thẳng qua | |
 | `bc9e377` | MH-02: làm lại khối "Khen chê theo từng khía cạnh", có tấm kính đọc kỹ khía cạnh đang chọn | BS-51 |
 | (tài liệu) | Đối chiếu phần làm thêm với báo cáo, bổ sung chỗ còn sót | BS-42, BS-46, BS-47, BS-51 → BS-55 |
+| (tài liệu) | Đọc `Aspectra-core`, `Aspectra-context`, đối chiếu với frontend: 61 điểm cuối, 32 đã có (20 lệch cấu trúc), 29 chưa có; hai bên theo hai bản báo cáo | [`backend/gui-backend.md`](backend/gui-backend.md), [`backend/noi-backend.md`](backend/noi-backend.md) |
 
 **Quyết định trong ngày**
 

@@ -2,6 +2,8 @@
 
 Rà soát `bao-cao-do-an-chuyen-nganh.pdf`, bản in lúc 22:30 ngày 24/11, khi dựng frontend và nối API. Các đoạn được chỉnh trong bản này in chữ màu vàng đậm.
 
+**Lưu ý 01/12/2026:** bản báo cáo của backend là v4.10.9 (30/11), **không có** phần lớn BS-01 → BS-27. Số bảng cũng khác: 5.51 → 5.56 (API), 5.52 → 5.57 (màn hình), test case tới TC-63. Đối chiếu ở [`docs/backend/noi-backend.md`](../backend/noi-backend.md) và [`docs/backend/gui-backend.md`](../backend/gui-backend.md). Số bảng trong file này vẫn theo bản 22:30.
+
 Mức độ:
 
 - **[Chặn]**: thiếu thì không nối API thật được cho màn đó.
