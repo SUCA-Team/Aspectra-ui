@@ -110,6 +110,7 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
       'Board hiện tên người viết đánh giá ("Trần Minh K.") — Bảng 5.52: không hiện tên người viết',
       'Nhãn trên board là "✓ Đã mua tại Aspectra" — Bảng 5.52 ghi nhãn "Đã mua hàng"',
       'Thêm mục "Phản hồi về dịch vụ" theo Bảng 5.8 (hành động B); Bảng 5.52 và API chưa có (BS-44)',
+      'Biểu đồ mười khía cạnh có thêm tấm kính đọc kỹ khía cạnh đang chọn (BS-51)',
     ],
     designFile: 'MH-02-chi-tiet-san-pham.html',
     status: 'done',

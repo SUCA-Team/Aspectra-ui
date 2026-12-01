@@ -188,7 +188,7 @@ Test giao diện của từng màn nằm cạnh trang (ví dụ `src/pages/shop/
 - **Đã chốt: báo cáo là nguồn chuẩn**; board lệch thì board sửa. Từ bản 22:30 ngày 24/11, Bảng D.1 đã theo ngôn ngữ thiết kế của board. Phần board còn lệch, chủ yếu là nội dung vài màn và cỡ chữ khu quản trị, nằm ở [`docs/DESIGN-SYNC.md`](docs/DESIGN-SYNC.md).
 - **Chỗ báo cáo còn thiếu** nằm ở [`docs/report/can-bo-sung-bao-cao.md`](docs/report/can-bo-sung-bao-cao.md):
   - BS-01 → BS-27 đã được bổ sung trong bản 22:30.
-  - Còn BS-28 → BS-50. Phần backend cần làm trước khi nối: BS-38, BS-42, BS-43, BS-44, BS-45, BS-47.
+  - Còn BS-28 → BS-51. Phần backend cần làm trước khi nối: BS-38, BS-42, BS-43, BS-44, BS-45, BS-47.
 - Chỗ báo cáo chưa nói rõ cấu trúc được đánh dấu `[GIẢ ĐỊNH]` trong `src/api/types.ts`. Khi báo cáo chốt khác đi, sửa `types.ts`, `mocks/routes/*` và test.
 
 ## Docker

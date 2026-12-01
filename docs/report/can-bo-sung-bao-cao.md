@@ -73,6 +73,7 @@ Phần board còn lệch báo cáo, như tên người viết ở MH-02, τ = 0,
 | BS-48 | Bảng 5.52 | Sản phẩm đã lưu | Nhỏ |
 | BS-49 | UC05, Bảng 5.52, C.1 | Màn so sánh sản phẩm | Nên có |
 | BS-50 | 5.3.8, Bảng 5.52 | Chi tiết giao diện thêm ở khu mua sắm | Nhỏ |
+| BS-51 | UC03, 5.3.8, Bảng 5.52 | Biểu đồ mười khía cạnh ở MH-02 | Nhỏ |
 
 ### BS-28: Lưu lần đánh dấu đã hoàn tiền ở đâu [Nên có]
 - **Mâu thuẫn:**
@@ -263,6 +264,11 @@ Thứ tự mặc định: cần xử lý theo rủi ro cao trước, cùng mức
 ### BS-50: Chi tiết giao diện thêm ở khu mua sắm [Nhỏ]
 - Ghi vào 5.3.8 và Bảng 5.52: ô tìm kiếm có gợi ý (năm máy, từ khóa vừa tìm, nhu cầu); bộ lọc gọn dính dưới thanh đầu trang (MH-01); thanh mua dính đáy và xem ảnh lớn (MH-02); thanh điều hướng dưới trên điện thoại, ẩn ở MH-07, MH-08.
 - Không cần API mới; gợi ý tìm kiếm dùng `GET /products?q=&size=5`.
+
+### BS-51: Biểu đồ mười khía cạnh ở MH-02 [Nhỏ]
+- Bảng 5.52 chỉ ghi "biểu đồ mười khía cạnh kèm số lượt nhắc". Code giờ có thêm phần đọc kỹ khía cạnh đang chọn: vòng tỉ lệ khen, số lượt khen, trung tính, chê, hai câu đánh giá mới nhất. Chưa chọn thì máy tính đọc Đánh giá chung; màn hẹp hơn 1.024px thì phần này mở dưới hàng vừa bấm.
+- **Đề xuất ghi:** UC03 thêm bước "hệ thống trích một đánh giá khen và một đánh giá chê mới nhất của khía cạnh"; bấm số lượt khen, trung tính hoặc chê thì danh sách lọc đúng cực đó.
+- Không cần API mới: trích bằng `GET /products/{id}/reviews?aspect=&polarity=&size=2`. Tổng số đánh giá trả về theo khía cạnh và cực cần khớp `n_pos`, `n_neu`, `n_neg` của `/aspects`, nếu lệch thì con số và danh sách không khớp nhau.
 
 ## Chỗ báo cáo tự đánh dấu chưa xong
 

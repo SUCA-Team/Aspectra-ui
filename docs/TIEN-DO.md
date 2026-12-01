@@ -2,13 +2,13 @@
 
 Nhật ký công việc theo ngày, mới nhất ở trên. Mỗi phần việc xong thì commit và ghi vào đây ngay.
 
-**Hiện tại (01/12/2026):** 21/23 màn của báo cáo có giao diện thật, thêm ba trang ngoài báo cáo (Liên hệ, Đã lưu, So sánh). Còn MH-14 và MH-20 (yêu cầu hỗ trợ, Giai đoạn 2) là màn chờ. Mọi thứ chạy trên mock, chưa nối backend. 255 test tự động đều đạt. Nhánh làm việc: `theme-sao-vang`, chưa đẩy lên GitHub (chờ nối xong backend).
+**Hiện tại (01/12/2026):** 21/23 màn của báo cáo có giao diện thật, thêm ba trang ngoài báo cáo (Liên hệ, Đã lưu, So sánh). Còn MH-14 và MH-20 (yêu cầu hỗ trợ, Giai đoạn 2) là màn chờ. Mọi thứ chạy trên mock, chưa nối backend. 261 test tự động đều đạt. Nhánh làm việc: `theme-sao-vang`, chưa đẩy lên GitHub (chờ nối xong backend).
 
 ## Việc đang chờ
 
 | Việc | Chờ ai | Xem ở |
 |---|---|---|
-| Sửa báo cáo theo BS-28 → BS-50 | Người viết báo cáo | [`report/can-bo-sung-bao-cao.md`](report/can-bo-sung-bao-cao.md) |
+| Sửa báo cáo theo BS-28 → BS-51 | Người viết báo cáo | [`report/can-bo-sung-bao-cao.md`](report/can-bo-sung-bao-cao.md) |
 | `items` cho `POST /orders` (BS-45), `POST /contact` (BS-47), API mới cho MH-19 (BS-43), `target` cho đánh giá (BS-44), `sort_by` và `order` (BS-42), `top_praise` và `top_complaint` (BS-38) | Backend | Như trên |
 | Công thức mức rủi ro của MH-19 | Chốt lại sau khi nối backend và tinh chỉnh mô hình | BS-43 |
 | Thay ảnh lấy từ CellphoneS trước khi công bố rộng rãi | Cả nhóm | [`ANH-SAN-PHAM.md`](ANH-SAN-PHAM.md) |
@@ -28,12 +28,17 @@ Nhật ký công việc theo ngày, mới nhất ở trên. Mỗi phần việc 
 | `9091284` | A5 xem ảnh lớn ở MH-02; A6 sản phẩm đã lưu `/saved` | BS-48, BS-50 |
 | `5751225` | A1 so sánh tối đa ba máy theo mười khía cạnh `/compare` (UC05) | BS-49 |
 | `8dafe69` | Thanh dính không bỏ sót khi trang nhảy thẳng qua | |
+| `bc9e377` | MH-02: làm lại khối "Khen chê theo từng khía cạnh", có tấm kính đọc kỹ khía cạnh đang chọn | BS-51 |
 
 **Quyết định trong ngày**
 
 - Làm A1 → A7 của bản so sánh CellphoneS.
 - Gửi email là một trang riêng, có hotline và Zalo; số hotline và Zalo là mô phỏng, công bố ở `/terms`, chỉ hiện dạng chữ để không gọi nhầm người khác.
 - Bật cờ `PHASE2.compare`: so sánh thuộc Giai đoạn 2 của báo cáo nhưng làm trước vì nằm trong mục tiêu 1.2.
+
+**Lỗi sửa kèm**
+
+- Tỉ lệ khen thấp vì nhiều lượt trung tính bị tô màu chê (ngăn xem nhanh trên thẻ). Giờ chỉ tô khi lượt chê nhiều hơn lượt khen.
 
 ## 30/11/2026
 
