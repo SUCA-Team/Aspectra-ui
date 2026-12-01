@@ -11,25 +11,21 @@ const item = (label: string) =>
     e.textContent!.startsWith(label),
   )!
 
-/** Trình theo dõi giả: test tự báo phần tử đã ra khỏi màn hình. */
-function stubObserver() {
-  const callbacks: ((top: number, visible: boolean) => void)[] = []
-  vi.stubGlobal(
-    'IntersectionObserver',
-    class {
-      constructor(cb: (e: unknown[]) => void) {
-        callbacks.push((top, visible) =>
-          cb([{ isIntersecting: visible, boundingClientRect: { top } }]),
-        )
-      }
-      observe() {}
-      disconnect() {}
-    },
-  )
-  return (top: number, visible: boolean) =>
-    act(async () => callbacks.forEach((cb) => cb(top, visible)))
+/** Giả vị trí của mọi phần tử rồi báo đã cuộn. */
+async function scrollSo(bottom: number) {
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+    ...new DOMRect(0, bottom - 56, 300, 56),
+    top: bottom - 56,
+    bottom,
+    width: 300,
+    height: 56,
+  } as DOMRect)
+  await act(async () => {
+    window.dispatchEvent(new Event('scroll'))
+    await new Promise((r) => setTimeout(r, 50))
+  })
 }
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => vi.restoreAllMocks())
 
 describe('Thanh điều hướng điện thoại', () => {
   it('khách: năm mục, Tài khoản dẫn tới đăng nhập; Danh mục mở menu danh mục', async () => {
@@ -63,14 +59,13 @@ describe('Thanh mua dính đáy', () => {
   const bar = () => [...view().querySelectorAll('button')].find((b) => b.textContent === 'Mua ngay')
 
   it('chỉ hiện khi đã cuộn qua hai nút mua; mua đúng số lượng đã chọn', async () => {
-    const report = stubObserver()
     await loginAs(ACCOUNTS.buyer)
     const router = await renderAt('/products/12')
     await waitFor(() => text().includes('MUA NGAY'))
-    await report(500, false) // còn ở dưới màn hình
+    await scrollSo(900) // còn ở dưới màn hình
     expect(bar()).toBeUndefined()
     await act(async () => view().querySelector<HTMLButtonElement>('[aria-label="Tăng"]')!.click())
-    await report(-300, false)
+    await scrollSo(-300) // nhảy thẳng qua, không đi ngang màn hình
     expect(bar()).toBeDefined()
     expect(text()).toContain('12.580.000 ₫')
     await act(async () => bar()!.click())
@@ -78,10 +73,9 @@ describe('Thanh mua dính đáy', () => {
   })
 
   it('nhân viên và máy hết hàng không có thanh mua', async () => {
-    const report = stubObserver()
     await renderAt('/products/20')
     await waitFor(() => text().includes('Tạm hết hàng.'))
-    await report(-300, false)
+    await scrollSo(-300)
     expect(bar()).toBeUndefined()
   })
 })

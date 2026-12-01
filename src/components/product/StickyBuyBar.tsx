@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { ProductDetail } from '@/api'
 import { CartIcon } from '@/components/icons'
 import { useDockSlot } from '@/lib/dock'
 import { formatVnd } from '@/lib/format'
+import { headerHeight, usePosition } from '@/lib/use-position'
 import { useCompareStore } from '@/stores/compare-store'
 import { PhoneArt } from './PhoneArt'
 
@@ -20,18 +20,7 @@ export function StickyBuyBar(props: {
 }) {
   const { product, anchor } = props
   const slot = useDockSlot()
-  const [passed, setPassed] = useState(false)
-  useEffect(() => {
-    if (!anchor || typeof IntersectionObserver === 'undefined') return
-    // 64px: phần thanh đầu trang che mất.
-    const io = new IntersectionObserver(
-      ([entry]) => setPassed(!!entry && !entry.isIntersecting && entry.boundingClientRect.top < 64),
-      { rootMargin: '-64px 0px 0px 0px' },
-    )
-    io.observe(anchor)
-    return () => io.disconnect()
-  }, [anchor])
-
+  const passed = usePosition(anchor, (rect) => rect.bottom < headerHeight())
   // Máy tính: khung so sánh đang mở thì nhường chỗ.
   const compareOpen = useCompareStore((s) => s.ids.length > 0 && !s.collapsed)
   if (!passed || !slot) return null

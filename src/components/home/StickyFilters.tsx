@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { headerHeight, usePosition } from '@/lib/use-position'
 
 export interface StickySelect {
   label: string
@@ -19,22 +20,11 @@ export function StickyFilters(props: {
   onClear?: () => void
 }) {
   const [mark, setMark] = useState<HTMLElement | null>(null)
-  const [stuck, setStuck] = useState(false)
-  useEffect(() => {
-    if (!mark || typeof IntersectionObserver === 'undefined') return
-    const header = document.querySelector('header')?.clientHeight ?? 64
-    const io = new IntersectionObserver(
-      ([entry]) =>
-        setStuck(!!entry && !entry.isIntersecting && entry.boundingClientRect.top < header + 1),
-      { rootMargin: `-${header}px 0px 0px 0px` },
-    )
-    io.observe(mark)
-    return () => io.disconnect()
-  }, [mark])
+  const stuck = usePosition(mark, (rect) => rect.bottom < headerHeight())
 
   return (
     <>
-      <span ref={setMark} aria-hidden="true" className="-mt-3.5 block h-px" />
+      <span ref={setMark} aria-hidden="true" className="-mt-3.5 block h-px w-full" />
       <div className="sticky top-[var(--header,64px)] z-20 -mt-3.5 h-0">
         {stuck && (
           <div

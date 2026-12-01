@@ -13,7 +13,7 @@ const press = (key: string) =>
 
 afterEach(() => {
   localStorage.removeItem('aspectra-recent-searches')
-  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 describe('Ô tìm kiếm', () => {
@@ -70,24 +70,20 @@ describe('Ô tìm kiếm', () => {
 
 describe('Bộ lọc dính của danh mục', () => {
   it('hiện khi cuộn qua hàng lọc; đổi hãng thì lọc như chip; xóa được', async () => {
-    const callbacks: ((e: unknown[]) => void)[] = []
-    vi.stubGlobal(
-      'IntersectionObserver',
-      class {
-        constructor(cb: (e: unknown[]) => void) {
-          callbacks.push(cb)
-        }
-        observe() {}
-        disconnect() {}
-      },
-    )
     const bar = () => view().querySelector('[aria-label="Lọc nhanh"]')
     const router = await renderAt('/')
     await waitFor(() => text().includes('Hiển thị 1–20'))
     expect(bar()).toBeNull()
-    await act(async () =>
-      callbacks.forEach((cb) => cb([{ isIntersecting: false, boundingClientRect: { top: -50 } }])),
-    )
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+      top: -51,
+      bottom: -50,
+      width: 300,
+      height: 1,
+    } as DOMRect)
+    await act(async () => {
+      window.dispatchEvent(new Event('scroll'))
+      await new Promise((r) => setTimeout(r, 50))
+    })
     const brand = bar()!.querySelector<HTMLSelectElement>('select[aria-label="Hãng"]')!
     await act(async () => {
       brand.value = '2'

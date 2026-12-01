@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useId, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useSearchParams } from 'react-router'
 import { useAspects, useRecommendations, type Recommendation } from '@/api'
@@ -13,6 +13,7 @@ import { PRICE_RANGES, type PriceKey } from '@/constants/price-ranges'
 import { useDockSlot } from '@/lib/dock'
 import { formatPercent, formatVnd } from '@/lib/format'
 import { pageRows, useListParams } from '@/lib/use-list'
+import { usePosition } from '@/lib/use-position'
 
 /**
  * MH-03 · Gợi ý theo khía cạnh ưu tiên — UC04 (Bảng 5.52).
@@ -320,17 +321,9 @@ function ScoreHelp() {
  * và đưa tới đó. Tự ẩn khi phần kết quả đã vào hai phần ba trên của màn hình.
  */
 function ResultsBar({ target, label }: { target: HTMLElement; label: string }) {
-  const [below, setBelow] = useState(false)
+  // Phần kết quả còn nằm dưới hai phần ba trên của màn hình.
+  const below = usePosition(target, (rect) => rect.top > window.innerHeight * 0.65)
   const slot = useDockSlot()
-  useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return
-    const io = new IntersectionObserver(
-      ([entry]) => setBelow(!!entry && !entry.isIntersecting && entry.boundingClientRect.top > 0),
-      { rootMargin: '0px 0px -35% 0px' },
-    )
-    io.observe(target)
-    return () => io.disconnect()
-  }, [target])
 
   if (!below || !slot) return null
   const go = () => {
