@@ -69,6 +69,10 @@ Phần board còn lệch báo cáo, như tên người viết ở MH-02, τ = 0,
 | BS-44 | Bảng 5.8, 5.51, 5.52, 5.3.6 | Mục phản hồi dịch vụ trên trang sản phẩm | Chặn |
 | BS-45 | UC24, UC25, Bảng 5.51 | Mua ngay không qua giỏ hàng | Chặn |
 | BS-46 | 5.3.8 | Nút Liên hệ và Lên đầu | Nhỏ |
+| BS-47 | Bảng 5.51, 5.52 | Trang liên hệ, gửi email | Nên có |
+| BS-48 | Bảng 5.52 | Sản phẩm đã lưu | Nhỏ |
+| BS-49 | UC05, Bảng 5.52, C.1 | Màn so sánh sản phẩm | Nên có |
+| BS-50 | 5.3.8, Bảng 5.52 | Chi tiết giao diện thêm ở khu mua sắm | Nhỏ |
 
 ### BS-28: Lưu lần đánh dấu đã hoàn tiền ở đâu [Nên có]
 - **Mâu thuẫn:**
@@ -240,6 +244,25 @@ Thứ tự mặc định: cần xử lý theo rủi ro cao trước, cùng mức
 - Mục 5.3.8 tả khung trang khu mua sắm gồm thanh đầu trang, hàng danh mục và chân trang, chưa có hai nút nổi ở góc phải dưới.
 - **Đề xuất ghi thêm:** nút Lên đầu hiện khi cuộn quá 600 px; nút Liên hệ mở khung hỗ trợ gồm các kênh của cửa hàng và lối tắt tới đơn hàng, hướng dẫn mua hàng, đổi trả, bảo hành. Khi MH-14 (Giai đoạn 2) xong thì có thêm mục gửi yêu cầu hỗ trợ.
 - **Frontend đang làm:** kênh liên hệ lấy từ `src/config/contact.ts`, để trống thì không hiện.
+
+### BS-47: Trang liên hệ, gửi email [Nên có]
+- Nhóm thêm trang `/contact`: biểu mẫu gửi email cho cửa hàng, kèm hotline, Zalo, giờ làm việc. Báo cáo chưa có trang này; MH-14 (UC11) là yêu cầu hỗ trợ có mã theo dõi và phải đăng nhập, khác mục đích.
+- **Đề xuất:** `POST /contact` (công khai): `full_name`, `email`, `topic` (`order`, `product`, `warranty`, `feedback`, `other`), `order_code` tùy chọn, `content` 10–2.000 ký tự. 202 kèm `id`; 422 theo trường; 429 `RATE_LIMITED` quá 5 lần một phút theo địa chỉ IP. Máy chủ gửi email tới cửa hàng, đặt Reply-To là email người gửi, không hiện mã đơn có tồn tại hay không.
+- **Cần thống nhất:** báo cáo ghi Giai đoạn 1 chưa gửi email (UC19, Bảng 8.2). Backend chưa có máy chủ gửi thư thì lưu vào bảng `contact_messages` trước.
+- Hotline, Zalo, email là thông tin mô phỏng, công bố ở trang Điều khoản (mục 4.1.4).
+
+### BS-48: Sản phẩm đã lưu [Nhỏ]
+- Trái tim trên thẻ sản phẩm và MH-02, trang `/saved`. Lưu ở trình duyệt, không cần đăng nhập, không gửi về máy chủ nên không phải cá nhân hóa theo lịch sử (ngoài phạm vi, mục 1.3).
+- **Đề xuất ghi:** một dòng vào Bảng 5.52. Muốn đồng bộ giữa các máy thì thêm `GET, PUT, DELETE /me/saved/{product_id}` sau này.
+
+### BS-49: Màn so sánh sản phẩm [Nên có]
+- C5 / UC05 nằm trong mục tiêu 1.2, xếp Giai đoạn 2, chưa có mã màn ở Bảng 5.52 và `GET /compare` ở Bảng C.1 còn để trống.
+- Code đã làm `/compare?ids=12,8,1`, tối đa ba máy: mười khía cạnh (điểm đã làm mịn, tỉ lệ khen, số lượt nhắc), đánh dấu máy cao nhất khi có từ hai máy đủ dữ liệu và không bằng điểm, dưới 8 lượt không đem ra so; giá, sao, tồn kho; thông số, có thể chỉ hiện chỗ khác nhau.
+- **Đề xuất:** đặc tả UC05 theo cách trên; hoặc bỏ `GET /compare` vì `GET /products/{id}` và `/aspects` đã đủ, hoặc để `GET /compare?ids=` trả gộp hai phần cho ba máy để giảm số lời gọi.
+
+### BS-50: Chi tiết giao diện thêm ở khu mua sắm [Nhỏ]
+- Ghi vào 5.3.8 và Bảng 5.52: ô tìm kiếm có gợi ý (năm máy, từ khóa vừa tìm, nhu cầu); bộ lọc gọn dính dưới thanh đầu trang (MH-01); thanh mua dính đáy và xem ảnh lớn (MH-02); thanh điều hướng dưới trên điện thoại, ẩn ở MH-07, MH-08.
+- Không cần API mới; gợi ý tìm kiếm dùng `GET /products?q=&size=5`.
 
 ## Chỗ báo cáo tự đánh dấu chưa xong
 

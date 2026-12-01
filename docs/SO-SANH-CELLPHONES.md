@@ -9,15 +9,17 @@ Ba nhóm dưới đây xếp theo việc nên làm trước. Công sức: **Nh�
 
 ## A. Làm được ngay, không cần đổi API
 
+Dấu ✓ là đã làm (01/12/2026). Cột "Aspectra hiện tại" ghi theo lúc khảo sát.
+
 | # | CellphoneS có | Aspectra hiện tại | Đề xuất | Công sức |
 |---|---|---|---|---|
-| A1 | So sánh tối đa ba máy: thanh chọn máy dính đáy, nút So sánh trên trang sản phẩm | Chưa có. Báo cáo có C5 / UC05 (Giai đoạn 2), là một mục tiêu ở 1.2 | **Nên làm đầu tiên.** So sánh theo mười khía cạnh kèm số lượt nhắc, giá, thông số. CellphoneS chỉ so thông số, còn Aspectra so được điều người mua nói. Tạm dùng `GET /products/{id}` và `/aspects`; sau này đổi sang `GET /compare` | Lớn |
-| A2 | Ô tìm kiếm gợi ý khi gõ (từ khóa, sản phẩm kèm ảnh và giá); chưa gõ thì hiện xu hướng | Phải bấm Tìm mới có kết quả | Gợi ý năm máy khi gõ bằng `GET /products?q=`; chưa gõ thì hiện nhu cầu (pin bền, chụp đẹp…) và tìm kiếm gần đây | Vừa |
-| A3 | Thanh mua dính đáy trên trang sản phẩm, hiện khi cuộn qua nút mua | Phải cuộn lên lại để mua | Thanh gồm ảnh, tên, giá, Mua ngay, Thêm vào giỏ | Nhỏ |
-| A4 | Bộ lọc dính theo khi cuộn trang danh mục | Cuộn xuống là mất bộ lọc | Dính hàng lọc và sắp xếp dưới thanh đầu trang | Nhỏ |
-| A5 | Phóng to ảnh toàn màn hình: chuyển ảnh, zoom, đếm số ảnh | Chỉ đổi ảnh bằng hình nhỏ | Khung xem ảnh lớn, phím mũi tên, vuốt, Esc | Vừa |
-| A6 | Yêu thích (trái tim trên thẻ và trang sản phẩm) | Chưa có | Lưu trên máy người dùng, có trang "Đã lưu"; sau này đồng bộ theo tài khoản | Vừa |
-| A7 | Điện thoại: thanh điều hướng dưới (Trang chủ, Danh mục, Cửa hàng, Thông báo, Tài khoản) | Menu chỉ ở đầu trang | Thanh dưới: Trang chủ, Danh mục, Gợi ý, Giỏ hàng, Tài khoản | Vừa |
+| A1 ✓ | So sánh tối đa ba máy: thanh chọn máy dính đáy, nút So sánh trên trang sản phẩm | Chưa có. Báo cáo có C5 / UC05 (Giai đoạn 2), là một mục tiêu ở 1.2 | **Nên làm đầu tiên.** So sánh theo mười khía cạnh kèm số lượt nhắc, giá, thông số. CellphoneS chỉ so thông số, còn Aspectra so được điều người mua nói. Tạm dùng `GET /products/{id}` và `/aspects`; sau này đổi sang `GET /compare` | Lớn |
+| A2 ✓ | Ô tìm kiếm gợi ý khi gõ (từ khóa, sản phẩm kèm ảnh và giá); chưa gõ thì hiện xu hướng | Phải bấm Tìm mới có kết quả | Gợi ý năm máy khi gõ bằng `GET /products?q=`; chưa gõ thì hiện nhu cầu (pin bền, chụp đẹp…) và tìm kiếm gần đây | Vừa |
+| A3 ✓ | Thanh mua dính đáy trên trang sản phẩm, hiện khi cuộn qua nút mua | Phải cuộn lên lại để mua | Thanh gồm ảnh, tên, giá, Mua ngay, Thêm vào giỏ | Nhỏ |
+| A4 ✓ | Bộ lọc dính theo khi cuộn trang danh mục | Cuộn xuống là mất bộ lọc | Dính hàng lọc và sắp xếp dưới thanh đầu trang | Nhỏ |
+| A5 ✓ | Phóng to ảnh toàn màn hình: chuyển ảnh, zoom, đếm số ảnh | Chỉ đổi ảnh bằng hình nhỏ | Khung xem ảnh lớn, phím mũi tên, vuốt, Esc | Vừa |
+| A6 ✓ | Yêu thích (trái tim trên thẻ và trang sản phẩm) | Chưa có | Lưu trên máy người dùng, có trang "Đã lưu"; sau này đồng bộ theo tài khoản | Vừa |
+| A7 ✓ | Điện thoại: thanh điều hướng dưới (Trang chủ, Danh mục, Cửa hàng, Thông báo, Tài khoản) | Menu chỉ ở đầu trang | Thanh dưới: Trang chủ, Danh mục, Gợi ý, Giỏ hàng, Tài khoản | Vừa |
 | A8 | Thông số đầy đủ mở ở khung bên, chia nhóm (màn hình, camera, pin…) | Một bảng ngắn | Chỉ đáng làm khi dữ liệu thông số đầy đủ hơn | Nhỏ |
 | A9 | Dải cam kết và hotline ở trên cùng mọi trang | Cam kết chỉ ở trang chủ và trang sản phẩm | Dải mỏng trên cùng: chính hãng, bảo hành 12 tháng, đổi trả 7 ngày, giao toàn quốc | Nhỏ |
 | A10 | Chân trang có tổng đài, phương thức thanh toán, mạng xã hội | Chưa có | Thêm COD, thanh toán trực tuyến, email hỗ trợ | Nhỏ |
@@ -61,7 +63,8 @@ Bảng này dùng được khi trình bày trước giảng viên: CellphoneS c�
 
 ## Đề xuất thứ tự
 
-1. **A1** So sánh sản phẩm: có trong mục tiêu báo cáo và làm nổi điểm khác biệt.
-2. **A2, A3, A4**: ba thứ người mua đụng tới nhiều nhất, công sức vừa phải.
-3. **A5, A6, A7**: hoàn thiện cảm giác mua sắm, nhất là trên điện thoại.
-4. **B1, B2** khi bắt đầu nối backend: chỉ thêm tham số, không đổi lược đồ.
+A1 → A7 đã làm xong ngày 01/12/2026. Còn lại, theo thứ tự nên làm:
+
+1. **B1, B2** khi bắt đầu nối backend: chỉ thêm tham số, không đổi lược đồ.
+2. **A10, A11, A9**: phần nhỏ còn lại của khu mua sắm.
+3. **B4** (MH-14, MH-20) rồi **B3**: dùng chung hàng xử lý của CSKH.

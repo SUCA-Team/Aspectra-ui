@@ -57,6 +57,8 @@ Giữ nguyên theo D.1: phông Be Vietnam Pro, bo góc, cỡ nút và vùng ch�
 | Màn | Báo cáo yêu cầu | Board hiện tại |
 |---|---|---|
 | Thẻ sản phẩm | Ảnh, tên, giá, số sao, số đánh giá (Bảng 5.52). | Không có phần xem nhanh. Code (30/11): dừng chuột 1 giây thì kéo ra ngăn rộng bằng thẻ, tỉ lệ khen từng khía cạnh xếp cao xuống thấp kèm số lượt nhắc; màn cảm ứng có nút "Điểm khía cạnh". |
+| Khu mua sắm | Chưa có trang liên hệ, đã lưu, so sánh. | Chưa vẽ. Code (01/12): `/contact` (BS-47), `/saved` (BS-48), `/compare` (UC05, BS-49). |
+| MH-01, MH-02, thanh đầu trang | Ô tìm kiếm, bộ lọc, nút mua. | Chưa vẽ phần dính. Code (01/12): gợi ý tìm kiếm, bộ lọc dính, thanh mua dính đáy, xem ảnh lớn, thanh điều hướng dưới trên điện thoại (BS-50). |
 | Khu mua sắm | Khung trang gồm đầu trang, danh mục, chân trang (mục 5.3.8). | Không có nút nổi. Code (01/12): nút Liên hệ và Lên đầu ở góc phải dưới; hàng cuối chân trang dồn trái để không bị che (BS-46). |
 | Mọi danh sách | Phân trang 20 sản phẩm ở MH-01; `size` tối đa 50. | Phân trang không cho đổi số dòng. Code (30/11): chọn số dòng mỗi trang (10, 20, 50; MH-03 là 5, 10, 20). |
 | MH-12, MH-15 → MH-18, MH-21 → MH-23 | Chỉ MH-12 có sắp xếp theo thời gian chờ. | Tiêu đề cột không bấm được. Code (30/11): bấm tiêu đề cột hoặc dùng ô "Sắp xếp" để xếp hai chiều theo mọi cột (BS-42). |

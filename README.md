@@ -21,8 +21,9 @@ Theo báo cáo (Bảng 4.6, 5.52), **Giai đoạn 1 gồm 20 màn hình**:
 - Khu ngành hàng: MH-15 → MH-17 (MH-15 chưa có cảnh báo và kết xuất)
 - Tra cứu đánh giá: MH-18
 - Khu quản trị hệ thống: MH-21 → MH-23
+- Ngoài báo cáo: Liên hệ (`/contact`), Đã lưu (`/saved`)
 
-Giai đoạn 2 gồm MH-14, MH-19, MH-20, cùng cảnh báo và kết xuất trên MH-15, so sánh sản phẩm và lưu tiêu chí ưu tiên. Mỗi tính năng có một cờ trong `src/config/features.ts`. Hiện chỉ cờ `moderation` đang bật: MH-19 hàng đợi sàng lọc và mục phản hồi dịch vụ trên MH-02 đã làm xong trên mock. Backend chưa có các API này thì tắt cờ, mọi lối vào tự ẩn.
+Giai đoạn 2 gồm MH-14, MH-19, MH-20, cùng cảnh báo và kết xuất trên MH-15, so sánh sản phẩm và lưu tiêu chí ưu tiên. Mỗi tính năng có một cờ trong `src/config/features.ts`. Hiện hai cờ đang bật: `moderation` (MH-19 hàng đợi sàng lọc và mục phản hồi dịch vụ trên MH-02) và `compare` (so sánh sản phẩm ở `/compare`), đều đã làm xong trên mock. Backend chưa có các API này thì tắt cờ, mọi lối vào tự ẩn.
 
 ## Chạy dự án
 
@@ -96,7 +97,7 @@ src/
   lib/            định dạng, sắp xếp, phân trang, lăn chuột lướt ngang, hiệu ứng kính
   mocks/          db.ts (kho dữ liệu), routes/ (handler theo khu), dữ liệu mẫu
   pages/          mỗi màn một file: shop/ sales/ category/ cs/ admin/, cùng TermsPage
-  stores/         Zustand (phiên đăng nhập)
+  stores/         Zustand (phiên đăng nhập, sản phẩm đã lưu, máy đang so sánh)
   styles/         index.css: token và lớp component (.btn, .chip, .pill, .insufficient…)
   test/           setup và helper cho Vitest
 public/products/  ảnh sản phẩm
@@ -120,14 +121,14 @@ Thành phần dùng chung nằm ở `src/components/`:
 
 Chạy `npm run dev` rồi mở http://localhost:5173, đăng nhập bằng tài khoản mẫu ở trên.
 
-| Vai trò            | Luồng nên thử                                                                                                                                                                                                                  |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Khách              | Trang chủ lọc và sắp xếp; dừng chuột trên thẻ để xem nhanh khía cạnh; lăn chuột trên kệ túi tiền; chi tiết sản phẩm, bấm một khía cạnh để lọc đánh giá; gợi ý theo khía cạnh; phân tích tức thời                               |
-| Người mua          | Thêm vào giỏ → đặt hàng COD hoặc trực tuyến → thanh toán giả lập → kết quả; đơn hàng của tôi, hủy đơn; viết đánh giá khi đơn đã giao                                                                                           |
-| Nhân viên bán hàng | Xác nhận → đang giao → đã giao; hủy đơn có lý do; đánh dấu đã hoàn tiền cho đơn trực tuyến bị hủy                                                                                                                              |
-| Quản lý ngành hàng | Ma trận điểm chê, bấm ô để xem đánh giá; thêm, sửa sản phẩm, điều chỉnh tồn kho                                                                                                                                                |
-| CSKH               | Tra cứu đánh giá theo khía cạnh, cực, độ tin cậy; mở tóm tắt đơn; chuyển đánh giá vào hàng đợi; hàng đợi sàng lọc: nhận, sửa nhãn, duyệt, chuyển bộ phận, từ chối. Mở `cskh2` ở cửa sổ ẩn danh để thấy mục người khác đang giữ |
-| Quản trị           | Tạo nhân viên, khóa tài khoản, xem nhật ký; khôi phục phiên bản; duyệt mô hình → duyệt công bố; đổi lịch chạy                                                                                                                  |
+| Vai trò            | Luồng nên thử                                                                                                                                                                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Khách              | Trang chủ lọc và sắp xếp; dừng chuột trên thẻ để xem nhanh khía cạnh; lăn chuột trên kệ túi tiền; chi tiết sản phẩm, bấm một khía cạnh để lọc đánh giá; gợi ý theo khía cạnh; so sánh ba máy; lưu sản phẩm; gõ ô tìm kiếm để xem gợi ý; phân tích tức thời; trang liên hệ |
+| Người mua          | Thêm vào giỏ → đặt hàng COD hoặc trực tuyến → thanh toán giả lập → kết quả; đơn hàng của tôi, hủy đơn; viết đánh giá khi đơn đã giao                                                                                                                                      |
+| Nhân viên bán hàng | Xác nhận → đang giao → đã giao; hủy đơn có lý do; đánh dấu đã hoàn tiền cho đơn trực tuyến bị hủy                                                                                                                                                                         |
+| Quản lý ngành hàng | Ma trận điểm chê, bấm ô để xem đánh giá; thêm, sửa sản phẩm, điều chỉnh tồn kho                                                                                                                                                                                           |
+| CSKH               | Tra cứu đánh giá theo khía cạnh, cực, độ tin cậy; mở tóm tắt đơn; chuyển đánh giá vào hàng đợi; hàng đợi sàng lọc: nhận, sửa nhãn, duyệt, chuyển bộ phận, từ chối. Mở `cskh2` ở cửa sổ ẩn danh để thấy mục người khác đang giữ                                            |
+| Quản trị           | Tạo nhân viên, khóa tài khoản, xem nhật ký; khôi phục phiên bản; duyệt mô hình → duyệt công bố; đổi lịch chạy                                                                                                                                                             |
 
 Muốn thử viết đánh giá thì đơn phải ở trạng thái "đã giao": nạp dữ liệu demo ở `/dev/screens`, hoặc đăng nhập `banhang@aspectra.test` rồi chuyển đơn qua từng bước. Dữ liệu được giữ khi tải lại trang; nút về dữ liệu mẫu nằm ở `/dev/screens`.
 
@@ -145,6 +146,7 @@ Muốn thử viết đánh giá thì đơn phải ở trạng thái "đã giao":
 - **Thông báo lỗi** lấy từ `describeError(error)` theo Bảng C.2, gồm thông điệp và `action` (sửa trường, về giỏ, tải lại…). Không tự viết chữ trong component.
 - **Trạng thái lọc, sắp xếp, trang** để trên URL (`useSearchParams`, `useListParams` trong `src/lib/use-list.ts`).
 - **Danh sách**: danh sách nào cũng dùng `ListFooter` (phân trang, chọn số dòng). Danh sách của nhân viên thêm `SortBar`, và `SortableTh` nếu là bảng. API chia trang ở máy chủ thì gửi `sort_by`, `order` (BS-42); API trả trọn danh sách thì dùng `pageRows`.
+- **Thanh dính đáy** (khu mua sắm): đặt vào khung `BottomDock` qua `useDockSlot` rồi `createPortal`, không tự `fixed` để khỏi che nhau. Cần biết đã cuộn qua một phần tử thì dùng `usePosition` (IntersectionObserver bỏ sót khi trang nhảy thẳng).
 - **Khối kính**: `.sunlit` (nền) và `.glass` (tấm kính) kèm `trackGlare`; chỉ dùng khi phía sau có chi tiết để nhìn xuyên qua, chữ trên kính dùng màu `ink`.
 - **Gọi API** qua hook trong `src/api` (`useProducts`, `useCreateOrder`…). Không gọi axios trực tiếp trong component.
 - **Quy tắc hiển thị nghiệp vụ**:
@@ -186,7 +188,7 @@ Test giao diện của từng màn nằm cạnh trang (ví dụ `src/pages/shop/
 - **Đã chốt: báo cáo là nguồn chuẩn**; board lệch thì board sửa. Từ bản 22:30 ngày 24/11, Bảng D.1 đã theo ngôn ngữ thiết kế của board. Phần board còn lệch, chủ yếu là nội dung vài màn và cỡ chữ khu quản trị, nằm ở [`docs/DESIGN-SYNC.md`](docs/DESIGN-SYNC.md).
 - **Chỗ báo cáo còn thiếu** nằm ở [`docs/report/can-bo-sung-bao-cao.md`](docs/report/can-bo-sung-bao-cao.md):
   - BS-01 → BS-27 đã được bổ sung trong bản 22:30.
-  - Còn BS-28 → BS-46. Phần backend cần làm trước khi nối: BS-38, BS-42, BS-43, BS-44, BS-45.
+  - Còn BS-28 → BS-50. Phần backend cần làm trước khi nối: BS-38, BS-42, BS-43, BS-44, BS-45, BS-47.
 - Chỗ báo cáo chưa nói rõ cấu trúc được đánh dấu `[GIẢ ĐỊNH]` trong `src/api/types.ts`. Khi báo cáo chốt khác đi, sửa `types.ts`, `mocks/routes/*` và test.
 
 ## Docker

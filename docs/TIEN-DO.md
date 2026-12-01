@@ -2,18 +2,18 @@
 
 Nhật ký công việc theo ngày, mới nhất ở trên. Mỗi phần việc xong thì commit và ghi vào đây ngay.
 
-**Hiện tại (01/12/2026):** 21/23 màn có giao diện thật. Còn MH-14 và MH-20 (yêu cầu hỗ trợ, Giai đoạn 2) là màn chờ. Mọi thứ chạy trên mock, chưa nối backend. 230 test tự động đều đạt. Nhánh làm việc: `theme-sao-vang`, chưa đẩy lên GitHub (chờ nối xong backend).
+**Hiện tại (01/12/2026):** 21/23 màn của báo cáo có giao diện thật, thêm ba trang ngoài báo cáo (Liên hệ, Đã lưu, So sánh). Còn MH-14 và MH-20 (yêu cầu hỗ trợ, Giai đoạn 2) là màn chờ. Mọi thứ chạy trên mock, chưa nối backend. 255 test tự động đều đạt. Nhánh làm việc: `theme-sao-vang`, chưa đẩy lên GitHub (chờ nối xong backend).
 
 ## Việc đang chờ
 
 | Việc | Chờ ai | Xem ở |
 |---|---|---|
-| Sửa báo cáo theo BS-28 → BS-46 | Người viết báo cáo | [`report/can-bo-sung-bao-cao.md`](report/can-bo-sung-bao-cao.md) |
-| `items` cho `POST /orders` (BS-45), API mới cho MH-19 (BS-43), `target` cho đánh giá (BS-44), `sort_by` và `order` (BS-42), `top_praise` và `top_complaint` (BS-38) | Backend | Như trên |
+| Sửa báo cáo theo BS-28 → BS-50 | Người viết báo cáo | [`report/can-bo-sung-bao-cao.md`](report/can-bo-sung-bao-cao.md) |
+| `items` cho `POST /orders` (BS-45), `POST /contact` (BS-47), API mới cho MH-19 (BS-43), `target` cho đánh giá (BS-44), `sort_by` và `order` (BS-42), `top_praise` và `top_complaint` (BS-38) | Backend | Như trên |
 | Công thức mức rủi ro của MH-19 | Chốt lại sau khi nối backend và tinh chỉnh mô hình | BS-43 |
 | Thay ảnh lấy từ CellphoneS trước khi công bố rộng rãi | Cả nhóm | [`ANH-SAN-PHAM.md`](ANH-SAN-PHAM.md) |
-| Chọn tính năng thêm sau khi so sánh với CellphoneS | Cả nhóm | [`SO-SANH-CELLPHONES.md`](SO-SANH-CELLPHONES.md) |
-| Số điện thoại, Zalo cho nút Liên hệ | Cả nhóm | `src/config/contact.ts` |
+| Các mục A8–A11 và nhóm B của bản so sánh CellphoneS | Cả nhóm chọn | [`SO-SANH-CELLPHONES.md`](SO-SANH-CELLPHONES.md) |
+| Thay hotline, Zalo mô phỏng bằng số thật rồi bật `live` | Khi có số | `src/config/contact.ts` |
 | Chụp lại ảnh màn hình cho Phụ lục D | Sau khi giao diện chốt | [`DESIGN-SYNC.md`](DESIGN-SYNC.md) |
 
 ## 01/12/2026
@@ -21,7 +21,19 @@ Nhật ký công việc theo ngày, mới nhất ở trên. Mỗi phần việc 
 | Commit | Việc | Tài liệu |
 |---|---|---|
 | `d807a54` | Nút Liên hệ và Lên đầu ở góc phải dưới khu mua sắm | BS-46, DESIGN-SYNC |
-| (tài liệu) | Khảo sát CellphoneS, so sánh và đề xuất tính năng | [`SO-SANH-CELLPHONES.md`](SO-SANH-CELLPHONES.md) |
+| `9928cdf` | Khảo sát CellphoneS, so sánh và đề xuất tính năng | [`SO-SANH-CELLPHONES.md`](SO-SANH-CELLPHONES.md) |
+| `a0ad9ac` | Trang liên hệ `/contact`: gửi email, hotline, Zalo; chân trang có hotline và Zalo | BS-47 |
+| `261e49e` | A7 thanh điều hướng dưới trên điện thoại; A3 thanh mua dính đáy ở MH-02; khung đáy màn hình dùng chung | BS-50 |
+| `36a234f` | A2 ô tìm kiếm có gợi ý; A4 bộ lọc dính ở danh mục | BS-50 |
+| `9091284` | A5 xem ảnh lớn ở MH-02; A6 sản phẩm đã lưu `/saved` | BS-48, BS-50 |
+| `5751225` | A1 so sánh tối đa ba máy theo mười khía cạnh `/compare` (UC05) | BS-49 |
+| `8dafe69` | Thanh dính không bỏ sót khi trang nhảy thẳng qua | |
+
+**Quyết định trong ngày**
+
+- Làm A1 → A7 của bản so sánh CellphoneS.
+- Gửi email là một trang riêng, có hotline và Zalo; số hotline và Zalo là mô phỏng, công bố ở `/terms`, chỉ hiện dạng chữ để không gọi nhầm người khác.
+- Bật cờ `PHASE2.compare`: so sánh thuộc Giai đoạn 2 của báo cáo nhưng làm trước vì nằm trong mục tiêu 1.2.
 
 ## 30/11/2026
 

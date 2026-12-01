@@ -3,7 +3,7 @@
 > Sinh tự động từ [`src/app/screens.ts`](../src/app/screens.ts) bằng `npm run docs:screens` — sửa file đó rồi chạy lại, đừng sửa tay.
 
 Nguồn: báo cáo Bảng 5.52 "Danh sách màn hình" (mục 5.3.8), endpoint Bảng 5.51 và Phụ lục C, sitemap sáu khu (mục 5.3.2).
-Giai đoạn 1 gồm 21 màn; Giai đoạn 2 gồm MH-14, MH-19, MH-20.
+Giai đoạn 1 gồm 23 màn; Giai đoạn 2 gồm COMPARE, MH-14, MH-19, MH-20.
 Chỗ board thiết kế còn lệch báo cáo: xem [DESIGN-SYNC.md](DESIGN-SYNC.md).
 
 Xem từng màn thiết kế: `npm run design:extract` rồi mở `docs/design/screens/index.html`.
@@ -12,11 +12,14 @@ Xem từng màn thiết kế: `npm run design:extract` rồi mở `docs/design/s
 
 | Mã | Màn hình | Route | GĐ | Use case (yêu cầu) | Endpoint | Trạng thái cần làm |
 |---|---|---|---|---|---|---|
+| COMPARE | So sánh sản phẩm | `/compare` | 2 | UC05 (C5) | `GET /products/{id}`<br>`GET /products/{id}/aspects`<br>`Dự kiến: GET /compare?ids=` | Chưa chọn máy nào · Khía cạnh chưa đủ dữ liệu · Máy không còn trong danh mục |
+| CONTACT | Liên hệ | `/contact` | 1 |  () | `POST /contact (BS-47)` | Lỗi theo trường · Đã gửi email |
 | MH-01 | Trang chủ và danh mục | `/` | 1 | UC01 (C1) | `GET /products`<br>`GET /brands`<br>`GET /recommendations` | Không có kết quả: gợi ý bỏ bớt bộ lọc |
 | MH-02 | Chi tiết sản phẩm | `/products/:productId` | 1 | UC02, UC03, UC24 (C2, C3, C8) | `GET /products/{id}`<br>`GET /products/{id}/aspects`<br>`GET /products/{id}/reviews`<br>`POST /cart/items` | Khía cạnh chưa đủ dữ liệu · Sản phẩm mới chưa có đánh giá · Hết hàng |
 | MH-03 | Gợi ý theo khía cạnh | `/recommend` | 1 | UC04 (C4) | `GET /aspects`<br>`GET /recommendations` | Chưa chọn khía cạnh · Sản phẩm chưa đủ dữ liệu · Khoảng giá không có sản phẩm |
 | MH-04 | Phân tích tức thời | `/analyze` | 1 | UC06 (A2) | `POST /analyze` | Văn bản không hợp lệ · Vượt giới hạn số lượt · Kết quả chưa chắc chắn · Không có khía cạnh · Văn bản bị cắt |
 | MH-05 | Đăng ký, đăng nhập | `/login`<br>`/register` | 1 | UC07, UC08 (S1) | `POST /auth/register`<br>`POST /auth/login`<br>`POST /auth/logout`<br>`GET /auth/me` | Lỗi theo trường · Sai thông tin đăng nhập |
+| SAVED | Sản phẩm đã lưu | `/saved` | 1 |  () | `GET /products/{id}` | Chưa lưu sản phẩm nào |
 | TERMS | Điều khoản sử dụng | `/terms` | 1 |  () |  |  |
 
 ## Tài khoản người mua — `buyer`
