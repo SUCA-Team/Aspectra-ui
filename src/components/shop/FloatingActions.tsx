@@ -10,7 +10,7 @@ import {
   MailIcon,
   ShieldCheckIcon,
 } from '@/components/icons'
-import { CONTACT } from '@/config/contact'
+import { CONTACT, hotlineHref, zaloHref } from '@/config/contact'
 import { PHASE2 } from '@/config/features'
 
 /** Cuộn quá mức này mới hiện nút lên đầu, px. */
@@ -87,24 +87,23 @@ function Contact(props: { open: boolean; setOpen: (open: boolean) => void }) {
   if (CONTACT.hotline)
     items.push({
       icon: <CallIcon size={20} />,
-      label: 'Gọi cửa hàng',
+      label: 'Hotline',
       note: CONTACT.hotline,
-      href: `tel:${CONTACT.hotline}`,
+      href: hotlineHref,
     })
   if (CONTACT.zalo)
     items.push({
       icon: <ChatIcon size={20} />,
-      label: 'Nhắn Zalo',
+      label: 'Zalo',
       note: CONTACT.zalo,
-      href: `https://zalo.me/${CONTACT.zalo}`,
+      href: zaloHref,
     })
-  if (CONTACT.email)
-    items.push({
-      icon: <MailIcon size={20} />,
-      label: 'Gửi email',
-      note: CONTACT.email,
-      href: `mailto:${CONTACT.email}`,
-    })
+  items.push({
+    icon: <MailIcon size={20} />,
+    label: 'Gửi email',
+    note: CONTACT.email,
+    to: '/contact',
+  })
   items.push(
     { icon: <BoxIcon size={20} />, label: 'Tra cứu đơn hàng', to: '/account/orders' },
     { icon: <HelpIcon size={20} />, label: 'Hướng dẫn mua hàng', to: '/terms#mua-hang' },
@@ -140,11 +139,14 @@ function Contact(props: { open: boolean; setOpen: (open: boolean) => void }) {
                     <Link to={i.to} className={row} onClick={() => setOpen(false)}>
                       {body}
                     </Link>
+                  ) : !i.href ? (
+                    // Số mô phỏng: chỉ hiện chữ, không bấm gọi.
+                    <div className={row.replace('hover:bg-sun-soft', '')}>{body}</div>
                   ) : (
                     <a
                       href={i.href}
                       className={row}
-                      {...(i.href!.startsWith('https:')
+                      {...(i.href.startsWith('https:')
                         ? { target: '_blank', rel: 'noreferrer' }
                         : {})}
                     >

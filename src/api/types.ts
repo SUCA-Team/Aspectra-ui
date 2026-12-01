@@ -593,6 +593,25 @@ export interface CreateStockMovementResponse {
   movement: StockMovement
 }
 
+// ───────────────────────── Liên hệ (đề xuất BS-47) ─────────────────────────
+
+export type ContactTopic = 'order' | 'product' | 'warranty' | 'feedback' | 'other'
+
+/** POST /contact: máy chủ gửi email tới cửa hàng; không cần đăng nhập, không có mã theo dõi. */
+export interface ContactRequest {
+  full_name: string
+  /** Cửa hàng trả lời về địa chỉ này. */
+  email: string
+  topic: ContactTopic
+  order_code?: string
+  /** 10–2.000 ký tự. */
+  content: string
+}
+
+export interface ContactResponse {
+  id: number
+}
+
 /** UC16 — tra cứu đánh giá. */
 export type ReviewSearchColumn = 'created_at' | 'star' | 'product' | 'confidence' | 'source'
 

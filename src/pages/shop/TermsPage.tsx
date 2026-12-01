@@ -22,7 +22,8 @@ export default function TermsPage() {
           Aspectra là sản phẩm của một đồ án học thuật. Danh mục sản phẩm trên website là{' '}
           <b>dữ liệu mô phỏng</b> do nhóm thực hiện xây dựng; giá, tồn kho và thông số không phản
           ánh sản phẩm đang bán trên thị trường. Hình ảnh sản phẩm thuộc về hãng sản xuất và nguồn
-          công bố, chỉ dùng để minh họa trong đồ án, không dùng để mua bán.
+          công bố, chỉ dùng để minh họa trong đồ án, không dùng để mua bán. Số hotline, Zalo và địa
+          chỉ email hỗ trợ cũng là thông tin mô phỏng.
         </p>
         <p>
           Đánh giá ban đầu lấy từ tập dữ liệu nghiên cứu UIT-ViSFD (Trường Đại học Công nghệ Thông
@@ -64,7 +65,8 @@ export default function TermsPage() {
         <p>
           Họ tên, số điện thoại và địa chỉ nhận hàng chỉ dùng để xử lý đơn; chỉ bạn và nhân viên bán
           hàng xem được. Đánh giá hiển thị công khai không kèm thông tin định danh người viết. Văn
-          bản bạn nhập ở chức năng phân tích tức thời không được lưu lại.
+          bản bạn nhập ở chức năng phân tích tức thời không được lưu lại. Họ tên, email và nội dung
+          gửi ở trang Liên hệ chỉ dùng để trả lời bạn.
         </p>
         <p>
           Website không gửi nội dung đánh giá hay dữ liệu người dùng tới dịch vụ bên ngoài. Mật khẩu

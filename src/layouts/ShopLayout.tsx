@@ -10,7 +10,9 @@ import {
 } from 'react-router'
 import { useBrands, useCartCount, useCurrentUser, useLogout } from '@/api'
 import {
+  CallIcon,
   CartIcon,
+  ChatIcon,
   ChevronDownIcon,
   FlaskIcon,
   LogoMark,
@@ -21,6 +23,7 @@ import {
 import { CategoryMenu } from '@/components/shop/CategoryMenu'
 import { FloatingActions } from '@/components/shop/FloatingActions'
 import { PHONES } from '@/config/categories'
+import { CONTACT, hotlineHref, zaloHref } from '@/config/contact'
 import { PHASE2 } from '@/config/features'
 import { isStaffRole, ROLE_HOME } from '@/constants/roles'
 import { isSessionValid, useAuthStore } from '@/stores/auth-store'
@@ -313,6 +316,18 @@ function ShopFooter() {
             Tán sắc ngôi sao. Mỗi số liệu khen, chê theo khía cạnh đều dẫn về đánh giá thật của
             người mua.
           </p>
+          <ul className="mt-4 mb-0 flex list-none flex-col gap-2 p-0 text-sm">
+            {CONTACT.hotline && (
+              <FooterContact icon={<CallIcon size={18} />} label="Hotline" href={hotlineHref}>
+                {CONTACT.hotline}
+              </FooterContact>
+            )}
+            {CONTACT.zalo && (
+              <FooterContact icon={<ChatIcon size={18} />} label="Zalo" href={zaloHref}>
+                {CONTACT.zalo}
+              </FooterContact>
+            )}
+          </ul>
         </div>
         <div className={col}>
           <h4 className="mb-2.5 text-sm font-bold">Mua sắm</h4>
@@ -336,6 +351,9 @@ function ShopFooter() {
           </Link>
           <Link to="/terms#bao-hanh" className={link}>
             Chính sách bảo hành
+          </Link>
+          <Link to="/contact" className={link}>
+            Liên hệ, gửi email
           </Link>
           {PHASE2.support && (
             <Link to="/support" className={link}>
@@ -371,5 +389,22 @@ function ShopFooter() {
         </div>
       </div>
     </footer>
+  )
+}
+
+/** Một kênh liên hệ ở chân trang; số mô phỏng thì chỉ hiện chữ. */
+function FooterContact(props: { icon: ReactNode; label: string; href?: string; children: string }) {
+  return (
+    <li className="flex items-center gap-2.5">
+      <span className="flex-none text-sun">{props.icon}</span>
+      <span className="text-primary-tint">{props.label}</span>
+      {props.href ? (
+        <a href={props.href} className="font-bold">
+          {props.children}
+        </a>
+      ) : (
+        <b>{props.children}</b>
+      )}
+    </li>
   )
 }

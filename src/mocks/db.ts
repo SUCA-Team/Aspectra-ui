@@ -210,6 +210,8 @@ function createState() {
     /** Nhãn CSKH đã chốt, đè lên nhãn của mô hình. */
     settledLabels: new Map<number, ReviewAspectLabel[]>(),
     analyzeHits: [] as number[],
+    /** Thời điểm các lần gửi trang liên hệ, để giới hạn số lượt. */
+    contactHits: [] as number[],
     /** Thời gian một lượt chạy lại toàn bộ "chạy" trước khi sang chờ công bố. Test đặt 0. */
     runDurationMs: 1500,
     seq: {
@@ -223,6 +225,7 @@ function createState() {
       product: 100,
       audit: 100,
       queue: 100,
+      contact: 0,
     },
   }
 }

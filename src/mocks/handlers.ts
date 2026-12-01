@@ -8,6 +8,7 @@
 import { adminHandlers } from './routes/admin'
 import { authHandlers } from './routes/auth'
 import { catalogHandlers } from './routes/catalog'
+import { contactHandlers } from './routes/contact'
 import { moderationHandlers } from './routes/moderation'
 import { salesHandlers } from './routes/sales'
 import { shopHandlers } from './routes/shop'
@@ -18,5 +19,6 @@ export const handlers = [
   ...shopHandlers,
   ...salesHandlers,
   ...moderationHandlers,
+  ...contactHandlers,
   ...adminHandlers,
 ]

@@ -42,6 +42,7 @@ export const routes: RouteObject[] = [
           { path: 'login', ...page(() => import('@/pages/shop/AuthPage')) }, // MH-05
           { path: 'register', ...page(() => import('@/pages/shop/AuthPage')) }, // MH-05
           { path: 'terms', ...page(() => import('@/pages/shop/TermsPage')) }, // Điều khoản (mục 4.1.4)
+          { path: 'contact', ...page(() => import('@/pages/shop/ContactPage')) }, // Liên hệ (BS-47)
 
           // ───────── Khu tài khoản người mua: chỉ vai trò buyer ─────────
           // UC24 luồng 1a: chưa đăng nhập → /login?next=… rồi quay lại.

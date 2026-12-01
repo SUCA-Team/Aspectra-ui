@@ -34,6 +34,8 @@ export type ScreenCode =
   | 'MH-23'
   /** Trang tĩnh Điều khoản sử dụng — Bảng 5.52 ghi mã "-". */
   | 'TERMS'
+  /** Trang liên hệ, chưa có trong Bảng 5.52 (BS-47). */
+  | 'CONTACT'
 
 export interface ScreenMeta {
   code: ScreenCode
@@ -181,6 +183,23 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
       'Tính chất mô phỏng của danh mục sản phẩm và của thanh toán trực tuyến; nguồn dữ liệu đánh giá và quyền riêng tư của người viết (mục 4.1.4); liên kết từ chân trang và bước đặt hàng',
     states: [],
     designNotes: ['Board chưa vẽ trang này'],
+    designFile: null,
+    status: 'done',
+  },
+
+  CONTACT: {
+    code: 'CONTACT',
+    title: 'Liên hệ',
+    path: '/contact',
+    area: 'shop',
+    phase: 1,
+    useCases: [],
+    requirements: [],
+    endpoints: ['POST /contact (BS-47)'],
+    components:
+      'Biểu mẫu gửi email cho cửa hàng (họ tên, email, chủ đề, mã đơn, nội dung); hotline, Zalo, email, giờ làm việc; lối tắt trợ giúp',
+    states: ['Lỗi theo trường', 'Đã gửi email'],
+    designNotes: ['Báo cáo và board chưa có trang này (BS-47)'],
     designFile: null,
     status: 'done',
   },

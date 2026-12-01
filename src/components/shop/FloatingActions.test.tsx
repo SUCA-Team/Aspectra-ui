@@ -36,14 +36,16 @@ describe('Nút nổi khu mua sắm', () => {
     expect(top()).toBeNull()
   })
 
-  it('Liên hệ mở khung hỗ trợ; kênh chưa điền thì không hiện; Esc đóng và trả tiêu điểm; chọn mục thì sang trang và đóng', async () => {
+  it('Liên hệ mở khung hỗ trợ; số mô phỏng chỉ hiện chữ; Esc đóng và trả tiêu điểm; chọn mục thì sang trang và đóng', async () => {
     const router = await renderAt('/')
     await waitFor(() => !!contact())
     await act(async () => contact()!.click())
     expect(contact()!.getAttribute('aria-expanded')).toBe('true')
-    expect(panel()!.querySelector('a[href="mailto:hotro@aspectra.test"]')).not.toBeNull()
-    expect(panel()!.textContent).not.toContain('Gọi cửa hàng')
-    expect(panel()!.textContent).not.toContain('Zalo')
+    expect(panel()!.textContent).toContain('1800 0000')
+    expect(panel()!.textContent).toContain('0900 000 000')
+    // Số mô phỏng: không có liên kết gọi hay mở Zalo.
+    expect(panel()!.querySelector('a[href^="tel:"], a[href*="zalo"]')).toBeNull()
+    expect(panel()!.querySelector('a[href="/contact"]')!.textContent).toContain('Gửi email')
     await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
     expect(panel()).toBeNull()
     expect(document.activeElement).toBe(contact())
