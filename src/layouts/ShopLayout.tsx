@@ -19,6 +19,7 @@ import {
   UserIcon,
 } from '@/components/icons'
 import { CategoryMenu } from '@/components/shop/CategoryMenu'
+import { FloatingActions } from '@/components/shop/FloatingActions'
 import { PHONES } from '@/config/categories'
 import { PHASE2 } from '@/config/features'
 import { isStaffRole, ROLE_HOME } from '@/constants/roles'
@@ -49,6 +50,7 @@ export function ShopLayout() {
         <Outlet />
       </main>
       <ShopFooter />
+      <FloatingActions />
     </div>
   )
 }
@@ -355,7 +357,7 @@ function ShopFooter() {
         </div>
       </div>
       <div className="ctn">
-        <div className="flex flex-wrap justify-between gap-3 border-t border-white/20 py-3.5 text-xs text-primary-tint">
+        <div className="flex flex-wrap gap-x-8 gap-y-3 border-t border-white/20 pt-3.5 pb-3.5 text-xs text-primary-tint max-lg:pb-20">
           <span>
             © 2026 Aspectra.{' '}
             <Link to="/terms#thanh-toan" data-testid="payment-notice">

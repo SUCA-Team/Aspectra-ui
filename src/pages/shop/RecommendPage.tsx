@@ -329,6 +329,14 @@ function ResultsBar({ target, label }: { target: HTMLElement; label: string }) {
     return () => io.disconnect()
   }, [target])
 
+  // Báo chiều cao thanh để nút nổi ở góc phải dưới nằm lên trên.
+  useEffect(() => {
+    if (!below) return
+    const root = document.documentElement.style
+    root.setProperty('--dock', '64px')
+    return () => void root.removeProperty('--dock')
+  }, [below])
+
   if (!below) return null
   const go = () => {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches

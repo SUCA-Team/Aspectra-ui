@@ -820,6 +820,22 @@
     }
   }
 
+  /* Nút nổi và khung liên hệ ở góc phải dưới. */
+  .fab-in {
+    animation: fab-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes fab-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fab-in {
+      animation: none;
+    }
+  }
+
   /* Kệ sản phẩm lướt ngang: thanh cuộn mảnh theo màu theme. */
   .shelf {
     overflow-x: auto;
