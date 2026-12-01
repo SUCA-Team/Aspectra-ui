@@ -4,6 +4,7 @@ import { useBrands, useProducts } from '@/api'
 import { ChevronDownIcon, MenuIcon } from '@/components/icons'
 import { PhoneArt } from '@/components/product/PhoneArt'
 import { CATEGORIES, menuGroups, type Category } from '@/config/categories'
+import { OPEN_CATEGORIES } from '@/lib/dock'
 import { formatVnd } from '@/lib/format'
 
 /**
@@ -36,6 +37,16 @@ export function CategoryMenu({ categories = CATEGORIES }: { categories?: Categor
       document.removeEventListener('pointerdown', onPointer)
     }
   }, [open])
+
+  // Thanh điều hướng điện thoại mở menu từ đáy màn hình.
+  useEffect(() => {
+    const onOpen = () => {
+      setOpen(true)
+      button.current?.focus()
+    }
+    window.addEventListener(OPEN_CATEGORIES, onOpen)
+    return () => window.removeEventListener(OPEN_CATEGORIES, onOpen)
+  }, [])
 
   // Tab ra khỏi menu thì đóng; relatedTarget rỗng là bấm chuột, để pointerdown xử lý.
   const onBlur = (e: FocusEvent) => {

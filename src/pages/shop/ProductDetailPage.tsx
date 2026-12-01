@@ -17,6 +17,7 @@ import { Commitments } from '@/components/product/Commitments'
 import { PhoneArt } from '@/components/product/PhoneArt'
 import { ProductCard } from '@/components/product/ProductCard'
 import { ServiceFeedback } from '@/components/product/ServiceFeedback'
+import { StickyBuyBar } from '@/components/product/StickyBuyBar'
 import { ReviewItem } from '@/components/review/ReviewItem'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { ListFooter } from '@/components/ui/ListFooter'
@@ -216,6 +217,7 @@ function BuyBox({ product }: { product: ProductDetail }) {
   const addToCart = useAddToCart()
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState(false)
+  const [actions, setActions] = useState<HTMLElement | null>(null)
 
   const discontinued = product.status === 'discontinued'
   const soldOut = product.stock === 0
@@ -316,7 +318,7 @@ function BuyBox({ product }: { product: ProductDetail }) {
               }}
             />
           </div>
-          <div className="grid grid-cols-2 gap-2.5">
+          <div ref={setActions} className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
               className="btn btn-sun btn-lg h-14 flex-col gap-0 leading-tight"
@@ -334,6 +336,15 @@ function BuyBox({ product }: { product: ProductDetail }) {
               Thêm vào giỏ
             </button>
           </div>
+          <StickyBuyBar
+            product={product}
+            quantity={quantity}
+            anchor={actions}
+            adding={addToCart.isPending}
+            added={added}
+            onBuy={() => void buyNow()}
+            onAdd={submit}
+          />
           {added && (
             <div role="status" className="note ok items-center justify-between">
               <span>Đã thêm {quantity} sản phẩm vào giỏ hàng.</span>

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useSearchParams } from 'react-router'
 import { useAspects, useRecommendations, type Recommendation } from '@/api'
 import { ChevronDownIcon, RecommendIcon } from '@/components/icons'
@@ -9,6 +10,7 @@ import { ListFooter } from '@/components/ui/ListFooter'
 import { RankStar } from '@/components/ui/RankStar'
 import { ASPECT_CODES, ASPECT_LABELS, isAspectCode, type AspectCode } from '@/constants/aspects'
 import { PRICE_RANGES, type PriceKey } from '@/constants/price-ranges'
+import { useDockSlot } from '@/lib/dock'
 import { formatPercent, formatVnd } from '@/lib/format'
 import { pageRows, useListParams } from '@/lib/use-list'
 
@@ -319,6 +321,7 @@ function ScoreHelp() {
  */
 function ResultsBar({ target, label }: { target: HTMLElement; label: string }) {
   const [below, setBelow] = useState(false)
+  const slot = useDockSlot()
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return
     const io = new IntersectionObserver(
@@ -329,26 +332,19 @@ function ResultsBar({ target, label }: { target: HTMLElement; label: string }) {
     return () => io.disconnect()
   }, [target])
 
-  // Báo chiều cao thanh để nút nổi ở góc phải dưới nằm lên trên.
-  useEffect(() => {
-    if (!below) return
-    const root = document.documentElement.style
-    root.setProperty('--dock', '64px')
-    return () => void root.removeProperty('--dock')
-  }, [below])
-
-  if (!below) return null
+  if (!below || !slot) return null
   const go = () => {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     target.focus({ preventScroll: true })
     target.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
   }
-  return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white px-4 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] lg:hidden">
+  return createPortal(
+    <div className="border-t border-line bg-white px-4 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] lg:hidden">
       <button type="button" className="btn btn-pri w-full" onClick={go}>
         {label}
       </button>
-    </div>
+    </div>,
+    slot,
   )
 }
 

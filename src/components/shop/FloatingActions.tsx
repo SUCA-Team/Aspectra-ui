@@ -18,7 +18,7 @@ const SHOW_AFTER = 600
 
 /**
  * Góc phải dưới khu mua sắm: nút Liên hệ luôn có, nút Lên đầu hiện khi đã cuộn xuống. Màn hẹp chỉ
- * còn biểu tượng; có thanh dính đáy (--dock, xem RecommendPage) thì nằm trên thanh đó.
+ * còn biểu tượng và nằm trên các thanh dính đáy (--dock, xem BottomDock).
  */
 export function FloatingActions() {
   const [scrolled, setScrolled] = useState(false)

@@ -20,12 +20,14 @@ import {
   SearchIcon,
   UserIcon,
 } from '@/components/icons'
+import { BottomDock } from '@/components/shop/BottomDock'
 import { CategoryMenu } from '@/components/shop/CategoryMenu'
 import { FloatingActions } from '@/components/shop/FloatingActions'
 import { PHONES } from '@/config/categories'
 import { CONTACT, hotlineHref, zaloHref } from '@/config/contact'
 import { PHASE2 } from '@/config/features'
 import { isStaffRole, ROLE_HOME } from '@/constants/roles'
+import { DockContext } from '@/lib/dock'
 import { isSessionValid, useAuthStore } from '@/stores/auth-store'
 
 /** Hãng hiển thị khi API /brands chưa trả về (theo thiết kế MH-01). */
@@ -42,19 +44,23 @@ const FALLBACK_BRANDS = ['Samsung', 'Apple', 'Xiaomi', 'Oppo', 'Vsmart'].map((na
  * dòng nhắc thanh toán trực tuyến là giả lập; chi tiết ở trang Điều khoản sử dụng (/terms).
  */
 export function ShopLayout() {
+  const [slot, setSlot] = useState<HTMLElement | null>(null)
   return (
-    <div className="flex min-h-screen flex-col bg-page">
-      {/* Mở thẳng một địa chỉ thì key luôn là "default": nhớ theo đường dẫn để trang này không nhận vị
+    <DockContext value={slot}>
+      <div className="flex min-h-screen flex-col bg-page pb-[var(--dock,0px)]">
+        {/* Mở thẳng một địa chỉ thì key luôn là "default": nhớ theo đường dẫn để trang này không nhận vị
           trí cuộn của trang khác. */}
-      <ScrollRestoration getKey={(l) => (l.key === 'default' ? l.pathname + l.search : l.key)} />
-      <ShopHeader />
-      <CategoryNav />
-      <main className="ctn flex-1 pb-8">
-        <Outlet />
-      </main>
-      <ShopFooter />
-      <FloatingActions />
-    </div>
+        <ScrollRestoration getKey={(l) => (l.key === 'default' ? l.pathname + l.search : l.key)} />
+        <ShopHeader />
+        <CategoryNav />
+        <main className="ctn flex-1 pb-8">
+          <Outlet />
+        </main>
+        <ShopFooter />
+        <FloatingActions />
+        <BottomDock slotRef={setSlot} />
+      </div>
+    </DockContext>
   )
 }
 
