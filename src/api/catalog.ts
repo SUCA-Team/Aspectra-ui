@@ -62,12 +62,14 @@ export function useProduct(id: number) {
   return useQuery(productQuery(id))
 }
 
-export function useProductAspects(id: number, enabled = true) {
-  return useQuery({
+export const productAspectsQuery = (id: number) =>
+  queryOptions({
     queryKey: catalogKeys.productAspects(id),
     queryFn: () => catalogApi.getProductAspects(id),
-    enabled,
   })
+
+export function useProductAspects(id: number, enabled = true) {
+  return useQuery({ ...productAspectsQuery(id), enabled })
 }
 
 export function useProductReviews(id: number, params: ReviewListParams) {

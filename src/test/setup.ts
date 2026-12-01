@@ -3,6 +3,7 @@ import { setupServer } from 'msw/node'
 import { resetMockDb } from '@/mocks/db'
 import { handlers } from '@/mocks/handlers'
 import { useAuthStore } from '@/stores/auth-store'
+import { useCompareStore } from '@/stores/compare-store'
 import { useSavedStore } from '@/stores/saved-store'
 
 /**
@@ -21,5 +22,6 @@ afterEach(() => {
   server.resetHandlers()
   useAuthStore.getState().clear()
   useSavedStore.setState({ ids: [] })
+  useCompareStore.setState({ ids: [], collapsed: false, full: false })
 })
 afterAll(() => server.close())

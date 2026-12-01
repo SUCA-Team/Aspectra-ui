@@ -38,6 +38,8 @@ export type ScreenCode =
   | 'CONTACT'
   /** Sản phẩm đã lưu, chưa có trong Bảng 5.52 (BS-48). */
   | 'SAVED'
+  /** So sánh sản phẩm (UC05), Bảng 5.52 chưa có mã màn (BS-49). */
+  | 'COMPARE'
 
 export interface ScreenMeta {
   code: ScreenCode
@@ -189,6 +191,22 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     status: 'done',
   },
 
+  COMPARE: {
+    code: 'COMPARE',
+    title: 'So sánh sản phẩm',
+    path: '/compare',
+    area: 'shop',
+    phase: 2,
+    useCases: ['UC05'],
+    requirements: ['C5'],
+    endpoints: ['GET /products/{id}', 'GET /products/{id}/aspects', 'Dự kiến: GET /compare?ids='],
+    components:
+      'Tối đa ba máy trên đường dẫn; mười khía cạnh kèm điểm, tỉ lệ khen, số lượt nhắc, đánh dấu máy cao nhất; giá, sao, tồn kho; thông số, lọc chỗ khác nhau; ô thêm máy; khung chọn máy ở đáy màn hình',
+    states: ['Chưa chọn máy nào', 'Khía cạnh chưa đủ dữ liệu', 'Máy không còn trong danh mục'],
+    designNotes: ['Bảng 5.52 chưa có màn cho UC05; board chưa vẽ (BS-49)'],
+    designFile: null,
+    status: 'done',
+  },
   SAVED: {
     code: 'SAVED',
     title: 'Sản phẩm đã lưu',

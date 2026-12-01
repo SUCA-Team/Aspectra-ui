@@ -13,8 +13,8 @@ export const PHASE2 = {
   moderation: true,
   /** B4, S3 — cảnh báo bất thường và kết xuất trên MH-15. */
   dashboardAlerts: false,
-  /** C5 — so sánh sản phẩm. */
-  compare: false,
+  /** C5, UC05 — so sánh sản phẩm: nút trên thẻ và MH-02, trang /compare. Đã hiện thực 01/12. */
+  compare: true,
   /** S4 — xin đồng ý lưu tiêu chí ưu tiên trên MH-03. */
   savePreferences: false,
 } as const

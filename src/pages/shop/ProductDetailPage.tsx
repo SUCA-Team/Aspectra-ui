@@ -16,6 +16,7 @@ import { SearchEmptyIcon, ZoomIcon } from '@/components/icons'
 import { Commitments } from '@/components/product/Commitments'
 import { PhoneArt } from '@/components/product/PhoneArt'
 import { ProductCard } from '@/components/product/ProductCard'
+import { CompareButton } from '@/components/product/CompareButton'
 import { Lightbox } from '@/components/product/Lightbox'
 import { SaveButton } from '@/components/product/SaveButton'
 import { ServiceFeedback } from '@/components/product/ServiceFeedback'
@@ -121,6 +122,7 @@ function ProductView({ product }: { product: ProductDetail }) {
             </>
           )}
           <span className="ml-auto flex flex-wrap items-center gap-x-4">
+            <CompareButton product={product} variant="text" />
             <SaveButton product={product} variant="text" />
           </span>
         </div>

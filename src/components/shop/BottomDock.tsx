@@ -1,15 +1,13 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef } from 'react'
 import { BottomNav } from './BottomNav'
+import { CompareTray } from './CompareTray'
 
 /**
  * Khung đáy màn hình của khu mua sắm: xếp chồng các thanh dính đáy theo thứ tự nên chúng không che
  * nhau. Trang đặt thanh của mình vào ô `slot` (DockContext); ô có nội dung thì ẩn thanh điều hướng
  * điện thoại. Chiều cao khung ghi vào --dock để nút nổi và cuối trang chừa chỗ.
  */
-export function BottomDock(props: {
-  slotRef: (el: HTMLElement | null) => void
-  children?: ReactNode
-}) {
+export function BottomDock(props: { slotRef: (el: HTMLElement | null) => void }) {
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = root.current
@@ -28,7 +26,7 @@ export function BottomDock(props: {
       ref={root}
       className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex flex-col *:pointer-events-auto"
     >
-      {props.children}
+      <CompareTray />
       <div ref={props.slotRef} className="peer" />
       <div className="peer-[:not(:empty)]:hidden">
         <BottomNav />

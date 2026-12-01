@@ -42,6 +42,7 @@ export const routes: RouteObject[] = [
           { path: 'login', ...page(() => import('@/pages/shop/AuthPage')) }, // MH-05
           { path: 'register', ...page(() => import('@/pages/shop/AuthPage')) }, // MH-05
           { path: 'terms', ...page(() => import('@/pages/shop/TermsPage')) }, // Điều khoản (mục 4.1.4)
+          { path: 'compare', ...page(() => import('@/pages/shop/ComparePage')) }, // So sánh (UC05)
           { path: 'saved', ...page(() => import('@/pages/shop/SavedPage')) }, // Đã lưu
           { path: 'contact', ...page(() => import('@/pages/shop/ContactPage')) }, // Liên hệ (BS-47)
 
