@@ -68,6 +68,7 @@ Phần board còn lệch báo cáo, như tên người viết ở MH-02, τ = 0,
 | BS-43 | UC17, Bảng B.7, C.1, 5.52, 5.45 | Ba trạng thái xử lý của hàng đợi sàng lọc | Chặn |
 | BS-44 | Bảng 5.8, 5.51, 5.52, 5.3.6 | Mục phản hồi dịch vụ trên trang sản phẩm | Chặn |
 | BS-45 | UC24, UC25, Bảng 5.51 | Mua ngay không qua giỏ hàng | Chặn |
+| BS-46 | 5.3.8 | Nút Liên hệ và Lên đầu | Nhỏ |
 
 ### BS-28: Lưu lần đánh dấu đã hoàn tiền ở đâu [Nên có]
 - **Mâu thuẫn:**
@@ -234,6 +235,11 @@ Thứ tự mặc định: cần xử lý theo rủi ro cao trước, cùng mức
   - UC25: thêm luồng thay thế "1a. Người mua bấm Mua ngay: hệ thống mở trang đặt hàng với đúng sản phẩm đó, giỏ hàng giữ nguyên"; tiền điều kiện đổi thành "giỏ có sản phẩm còn hàng, hoặc mua ngay một sản phẩm còn hàng"; luồng 3b với Mua ngay thì đưa về trang sản phẩm.
   - Thêm test case: giỏ có sản phẩm khác, mua ngay một máy thì đơn chỉ có máy đó và giỏ không đổi.
 - **Frontend đang làm:** Mua ngay mở `/checkout?buy=12:2`. Nút "Đặt lại đơn hàng" (MH-09) cũng đi đường này nên chỉ đặt lại đúng đơn cũ. Backend chưa nhận `items` mà đã nối thì đơn sẽ thành cả giỏ, nên phải có trước khi nối MH-07.
+
+### BS-46: Nút Liên hệ và Lên đầu [Nhỏ]
+- Mục 5.3.8 tả khung trang khu mua sắm gồm thanh đầu trang, hàng danh mục và chân trang, chưa có hai nút nổi ở góc phải dưới.
+- **Đề xuất ghi thêm:** nút Lên đầu hiện khi cuộn quá 600 px; nút Liên hệ mở khung hỗ trợ gồm các kênh của cửa hàng và lối tắt tới đơn hàng, hướng dẫn mua hàng, đổi trả, bảo hành. Khi MH-14 (Giai đoạn 2) xong thì có thêm mục gửi yêu cầu hỗ trợ.
+- **Frontend đang làm:** kênh liên hệ lấy từ `src/config/contact.ts`, để trống thì không hiện.
 
 ## Chỗ báo cáo tự đánh dấu chưa xong
 

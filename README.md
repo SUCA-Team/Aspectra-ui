@@ -8,6 +8,7 @@ Website bán lẻ điện thoại có đủ chu trình mua bán: chọn hàng, �
 - Tiến độ, quyết định và việc đang chờ: [`docs/TIEN-DO.md`](docs/TIEN-DO.md)
 - Bản đồ màn hình (route, use case, API, trạng thái): [`docs/SCREENS.md`](docs/SCREENS.md)
 - Chỗ board thiết kế còn lệch báo cáo: [`docs/DESIGN-SYNC.md`](docs/DESIGN-SYNC.md)
+- So sánh với CellphoneS và tính năng nên thêm: [`docs/SO-SANH-CELLPHONES.md`](docs/SO-SANH-CELLPHONES.md)
 - Nguồn ảnh sản phẩm và lưu ý bản quyền: [`docs/ANH-SAN-PHAM.md`](docs/ANH-SAN-PHAM.md)
 
 ## Phạm vi
@@ -87,7 +88,8 @@ src/
   api/            client, kiểu dữ liệu (types.ts), hàm gọi API + hook React Query theo nhóm,
                   thông điệp theo mã lỗi (error-messages.ts)
   components/     component dùng chung (icons, ScreenPlaceholder…)
-  config/         biến môi trường, cờ tính năng Giai đoạn 2, ngành hàng của menu danh mục
+  config/         biến môi trường, cờ tính năng Giai đoạn 2, ngành hàng của menu danh mục,
+                  kênh liên hệ của nút Liên hệ
   constants/      khía cạnh, cực cảm xúc; vai trò, quyền vào khu; trạng thái đơn, thanh toán, tồn kho;
                   trạng thái và thao tác của hàng đợi sàng lọc
   layouts/        ShopLayout (mua sắm, tài khoản), StaffLayout (bốn khu nhân viên)
@@ -184,7 +186,7 @@ Test giao diện của từng màn nằm cạnh trang (ví dụ `src/pages/shop/
 - **Đã chốt: báo cáo là nguồn chuẩn**; board lệch thì board sửa. Từ bản 22:30 ngày 24/11, Bảng D.1 đã theo ngôn ngữ thiết kế của board. Phần board còn lệch, chủ yếu là nội dung vài màn và cỡ chữ khu quản trị, nằm ở [`docs/DESIGN-SYNC.md`](docs/DESIGN-SYNC.md).
 - **Chỗ báo cáo còn thiếu** nằm ở [`docs/report/can-bo-sung-bao-cao.md`](docs/report/can-bo-sung-bao-cao.md):
   - BS-01 → BS-27 đã được bổ sung trong bản 22:30.
-  - Còn BS-28 → BS-45. Phần backend cần làm trước khi nối: BS-38, BS-42, BS-43, BS-44, BS-45.
+  - Còn BS-28 → BS-46. Phần backend cần làm trước khi nối: BS-38, BS-42, BS-43, BS-44, BS-45.
 - Chỗ báo cáo chưa nói rõ cấu trúc được đánh dấu `[GIẢ ĐỊNH]` trong `src/api/types.ts`. Khi báo cáo chốt khác đi, sửa `types.ts`, `mocks/routes/*` và test.
 
 ## Docker

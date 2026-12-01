@@ -2,17 +2,26 @@
 
 Nhật ký công việc theo ngày, mới nhất ở trên. Mỗi phần việc xong thì commit và ghi vào đây ngay.
 
-**Hiện tại (30/11/2026):** 21/23 màn có giao diện thật. Còn MH-14 và MH-20 (yêu cầu hỗ trợ, Giai đoạn 2) là màn chờ. Mọi thứ chạy trên mock, chưa nối backend. 227 test tự động đều đạt. Nhánh làm việc: `theme-sao-vang`, chưa đẩy lên GitHub (chờ nối xong backend).
+**Hiện tại (01/12/2026):** 21/23 màn có giao diện thật. Còn MH-14 và MH-20 (yêu cầu hỗ trợ, Giai đoạn 2) là màn chờ. Mọi thứ chạy trên mock, chưa nối backend. 230 test tự động đều đạt. Nhánh làm việc: `theme-sao-vang`, chưa đẩy lên GitHub (chờ nối xong backend).
 
 ## Việc đang chờ
 
 | Việc | Chờ ai | Xem ở |
 |---|---|---|
-| Sửa báo cáo theo BS-28 → BS-45 | Người viết báo cáo | [`report/can-bo-sung-bao-cao.md`](report/can-bo-sung-bao-cao.md) |
+| Sửa báo cáo theo BS-28 → BS-46 | Người viết báo cáo | [`report/can-bo-sung-bao-cao.md`](report/can-bo-sung-bao-cao.md) |
 | `items` cho `POST /orders` (BS-45), API mới cho MH-19 (BS-43), `target` cho đánh giá (BS-44), `sort_by` và `order` (BS-42), `top_praise` và `top_complaint` (BS-38) | Backend | Như trên |
 | Công thức mức rủi ro của MH-19 | Chốt lại sau khi nối backend và tinh chỉnh mô hình | BS-43 |
 | Thay ảnh lấy từ CellphoneS trước khi công bố rộng rãi | Cả nhóm | [`ANH-SAN-PHAM.md`](ANH-SAN-PHAM.md) |
+| Chọn tính năng thêm sau khi so sánh với CellphoneS | Cả nhóm | [`SO-SANH-CELLPHONES.md`](SO-SANH-CELLPHONES.md) |
+| Số điện thoại, Zalo cho nút Liên hệ | Cả nhóm | `src/config/contact.ts` |
 | Chụp lại ảnh màn hình cho Phụ lục D | Sau khi giao diện chốt | [`DESIGN-SYNC.md`](DESIGN-SYNC.md) |
+
+## 01/12/2026
+
+| Commit | Việc | Tài liệu |
+|---|---|---|
+| `d807a54` | Nút Liên hệ và Lên đầu ở góc phải dưới khu mua sắm | BS-46, DESIGN-SYNC |
+| (tài liệu) | Khảo sát CellphoneS, so sánh và đề xuất tính năng | [`SO-SANH-CELLPHONES.md`](SO-SANH-CELLPHONES.md) |
 
 ## 30/11/2026
 
