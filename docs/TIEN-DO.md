@@ -2,7 +2,7 @@
 
 Nhật ký công việc theo ngày, mới nhất ở trên. Mỗi phần việc xong thì commit và ghi vào đây ngay.
 
-**Hiện tại (01/12/2026):** 21/23 màn của báo cáo có giao diện thật, thêm ba trang ngoài báo cáo (Liên hệ, Đã lưu, So sánh). Còn MH-14 và MH-20 (yêu cầu hỗ trợ, Giai đoạn 2) là màn chờ. Mọi thứ chạy trên mock, chưa nối backend. 261 test tự động đều đạt. Nhánh làm việc: `theme-sao-vang`, chưa đẩy lên GitHub (chờ nối xong backend).
+**Hiện tại (01/12/2026):** 21/23 màn của báo cáo có giao diện thật, thêm ba trang ngoài báo cáo (Liên hệ, Đã lưu, So sánh). Còn MH-14 và MH-20 (yêu cầu hỗ trợ, Giai đoạn 2) là màn chờ. Mọi thứ chạy trên mock, chưa nối backend. 261 test tự động đều đạt. Nhánh chính: `main`, đã gộp `theme-sao-vang` và đẩy lên [GitHub](https://github.com/AkiChiro/Aspectra-ui).
 
 ## Việc đang chờ
 
@@ -34,6 +34,7 @@ Nhật ký công việc theo ngày, mới nhất ở trên. Mỗi phần việc 
 
 - Làm A1 → A7 của bản so sánh CellphoneS.
 - Gửi email là một trang riêng, có hotline và Zalo; số hotline và Zalo là mô phỏng, công bố ở `/terms`, chỉ hiện dạng chữ để không gọi nhầm người khác.
+- Gộp `theme-sao-vang` vào `main` rồi đẩy `main` lên GitHub, không chờ nối backend như quyết định ngày 30/11.
 - Bật cờ `PHASE2.compare`: so sánh thuộc Giai đoạn 2 của báo cáo nhưng làm trước vì nằm trong mục tiêu 1.2.
 
 **Lỗi sửa kèm**
