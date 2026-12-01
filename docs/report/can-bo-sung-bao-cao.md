@@ -74,6 +74,10 @@ Phần board còn lệch báo cáo, như tên người viết ở MH-02, τ = 0,
 | BS-49 | UC05, Bảng 5.52, C.1 | Màn so sánh sản phẩm | Nên có |
 | BS-50 | 5.3.8, Bảng 5.52 | Chi tiết giao diện thêm ở khu mua sắm | Nhỏ |
 | BS-51 | UC03, 5.3.8, Bảng 5.52 | Biểu đồ mười khía cạnh ở MH-02 | Nhỏ |
+| BS-52 | 4.4, 5.1.1, 5.1.3, 5.3.2, Hình 5.9, 5.3.8, 8.2, Phụ lục D | Ba trang mới và các chức năng Giai đoạn 2 đã dựng giao diện | Nên có |
+| BS-53 | 4.1.4 | Dữ liệu lưu trên trình duyệt và dữ liệu gửi ở trang Liên hệ | Nên có |
+| BS-54 | 4.1.4, 5.3.8 | Chính sách bán hàng và nguồn ảnh sản phẩm trên giao diện | Nhỏ |
+| BS-55 | 5.3.9 | Test case cho phần làm thêm | Nhỏ |
 
 ### BS-28: Lưu lần đánh dấu đã hoàn tiền ở đâu [Nên có]
 - **Mâu thuẫn:**
@@ -174,6 +178,7 @@ Phần board còn lệch báo cáo, như tên người viết ở MH-02, τ = 0,
 
 - **Không cần đổi API:** ma trận MH-15, lịch sử tồn kho MH-17, bảng phiên bản MH-22, lịch sử lượt chạy MH-23. Các điểm cuối này trả trọn danh sách nên frontend tự sắp xếp và chia trang.
 - **Frontend đang làm:** gửi `sort_by`, `order` như trên, mock đã hỗ trợ. MH-12 sắp theo thời điểm đặt vẫn dùng `sort` của Bảng 5.51. Số dòng mỗi trang cho chọn 10, 20, 50 (trong giới hạn `size` tối đa 50).
+- **Khu mua sắm:** các danh sách cũng cho chọn số dòng mỗi trang (10, 20, 50); MH-03 chọn 5, 10, 20 và chia trang ở giao diện trên tối đa 20 kết quả của `GET /recommendations`. Ghi thêm vào Bảng 5.52.
 
 ### BS-43: Ba trạng thái xử lý của hàng đợi sàng lọc (UC17, MH-19) [Chặn]
 - Bảng B.7 và C.1 có hàng đợi và bốn thao tác, nhưng một mục chỉ có "chưa xử lý" hoặc "đã xử lý". Nhóm cần thêm **đang xử lý**, để nhiều chuyên viên cùng làm mà không trùng việc và biết ai đang giữ mục nào.
@@ -244,13 +249,13 @@ Thứ tự mặc định: cần xử lý theo rủi ro cao trước, cùng mức
 ### BS-46: Nút Liên hệ và Lên đầu [Nhỏ]
 - Mục 5.3.8 tả khung trang khu mua sắm gồm thanh đầu trang, hàng danh mục và chân trang, chưa có hai nút nổi ở góc phải dưới.
 - **Đề xuất ghi thêm:** nút Lên đầu hiện khi cuộn quá 600 px; nút Liên hệ mở khung hỗ trợ gồm các kênh của cửa hàng và lối tắt tới đơn hàng, hướng dẫn mua hàng, đổi trả, bảo hành. Khi MH-14 (Giai đoạn 2) xong thì có thêm mục gửi yêu cầu hỗ trợ.
-- **Frontend đang làm:** kênh liên hệ lấy từ `src/config/contact.ts`, để trống thì không hiện.
+- **Frontend đang làm:** kênh liên hệ lấy từ `src/config/contact.ts`, để trống thì không hiện. Khung hỗ trợ hiện có hotline, Zalo và lối tới trang Liên hệ (BS-47).
 
 ### BS-47: Trang liên hệ, gửi email [Nên có]
 - Nhóm thêm trang `/contact`: biểu mẫu gửi email cho cửa hàng, kèm hotline, Zalo, giờ làm việc. Báo cáo chưa có trang này; MH-14 (UC11) là yêu cầu hỗ trợ có mã theo dõi và phải đăng nhập, khác mục đích.
 - **Đề xuất:** `POST /contact` (công khai): `full_name`, `email`, `topic` (`order`, `product`, `warranty`, `feedback`, `other`), `order_code` tùy chọn, `content` 10–2.000 ký tự. 202 kèm `id`; 422 theo trường; 429 `RATE_LIMITED` quá 5 lần một phút theo địa chỉ IP. Máy chủ gửi email tới cửa hàng, đặt Reply-To là email người gửi, không hiện mã đơn có tồn tại hay không.
 - **Cần thống nhất:** báo cáo ghi Giai đoạn 1 chưa gửi email (UC19, Bảng 8.2). Backend chưa có máy chủ gửi thư thì lưu vào bảng `contact_messages` trước.
-- Hotline, Zalo, email là thông tin mô phỏng, công bố ở trang Điều khoản (mục 4.1.4).
+- Hotline, Zalo, email là thông tin mô phỏng, công bố ở trang Điều khoản (mục 4.1.4). Chân trang cũng hiện hotline và Zalo; số chỉ hiện dạng chữ, không bấm gọi được.
 
 ### BS-48: Sản phẩm đã lưu [Nhỏ]
 - Trái tim trên thẻ sản phẩm và MH-02, trang `/saved`. Lưu ở trình duyệt, không cần đăng nhập, không gửi về máy chủ nên không phải cá nhân hóa theo lịch sử (ngoài phạm vi, mục 1.3).
@@ -268,7 +273,51 @@ Thứ tự mặc định: cần xử lý theo rủi ro cao trước, cùng mức
 ### BS-51: Biểu đồ mười khía cạnh ở MH-02 [Nhỏ]
 - Bảng 5.52 chỉ ghi "biểu đồ mười khía cạnh kèm số lượt nhắc". Code giờ có thêm phần đọc kỹ khía cạnh đang chọn: vòng tỉ lệ khen, số lượt khen, trung tính, chê, hai câu đánh giá mới nhất. Chưa chọn thì máy tính đọc Đánh giá chung; màn hẹp hơn 1.024px thì phần này mở dưới hàng vừa bấm.
 - **Đề xuất ghi:** UC03 thêm bước "hệ thống trích một đánh giá khen và một đánh giá chê mới nhất của khía cạnh"; bấm số lượt khen, trung tính hoặc chê thì danh sách lọc đúng cực đó.
+- **Đoạn cần sửa ở 5.3.8:** nguyên tắc "Mọi con số truy vết được" ghi bấm vào khía cạnh thì dẫn tới các đánh giá. Giờ bấm khía cạnh thì hiện phần đọc kỹ và lọc sẵn danh sách bên dưới; bấm số lượt hoặc nút "Xem mọi đánh giá" mới cuộn xuống danh sách.
+- **Màu của tỉ lệ khen (MH-02 và ngăn xem nhanh trên thẻ), ghi vào 5.3.8 hoặc Bảng D.1:** khen từ 70% là xanh; lượt chê nhiều hơn lượt khen là cam; còn lại màu chữ thường. Tỉ lệ khen thấp vì nhiều lượt trung tính không tô màu chê.
 - Không cần API mới: trích bằng `GET /products/{id}/reviews?aspect=&polarity=&size=2`. Tổng số đánh giá trả về theo khía cạnh và cực cần khớp `n_pos`, `n_neu`, `n_neg` của `/aspects`, nếu lệch thì con số và danh sách không khớp nhau.
+
+### BS-52: Ba trang mới và các chức năng Giai đoạn 2 đã dựng giao diện [Nên có]
+- **Ba trang mới:** `/contact` (BS-47), `/saved` (BS-48), `/compare` (BS-49) chưa có trong sitemap. Cần thêm vào:
+  - 5.3.2 và Hình 5.9: hiện chỉ có sáu khu và trang Điều khoản sử dụng.
+  - 5.3.8, đoạn đầu: "Hai mươi ba màn hình … cùng trang tĩnh Điều khoản sử dụng".
+  - Phụ lục D: ảnh của ba trang này.
+- **Chức năng Giai đoạn 2 đã dựng trên mock:** C5 / UC05 so sánh (BS-49), B3 / UC17 hàng đợi sàng lọc (BS-43), phần hiển thị phản hồi dịch vụ của A3 (BS-44). Báo cáo vẫn xếp cả ba vào Giai đoạn 2 ở 4.4, 5.1.1 (QT-02), 5.1.3, 5.3.2, 5.3.8 và Bảng 8.2.
+- **Đề xuất, chọn một:**
+  - (a) Giữ Giai đoạn 2, thêm câu "giao diện đã dựng trên dữ liệu giả lập, phần máy chủ thực hiện ở Giai đoạn 2".
+  - (b) Chuyển UC05 sang Giai đoạn 1, vì `GET /products/{id}` và `/aspects` đã đủ; sửa số chức năng ở 4.4, danh sách use case ở 5.1.3, câu "UC05 và UC09 sẽ được đặc tả" ở Phụ lục B và Bảng 8.2. UC17 và A3 giữ như (a), vì cần điểm cuối mới.
+- **Frontend đang làm:** bật hai cờ `PHASE2.compare` và `PHASE2.moderation`; tắt cờ thì mọi lối vào tự ẩn.
+
+### BS-53: Dữ liệu lưu trên trình duyệt và dữ liệu gửi ở trang Liên hệ [Nên có]
+- Mục 4.1.4 ghi tiêu chí ưu tiên phải xin đồng ý trước khi lưu, không đồng ý thì chỉ giữ trong phiên. Phần làm thêm lưu ở trình duyệt (localStorage), còn lại sau khi đóng trang:
+
+| Dữ liệu | Giới hạn | Dùng để |
+|---|---|---|
+| Sản phẩm đã lưu | 50 máy | Trang `/saved` |
+| Máy đang so sánh | 3 máy | Trang `/compare` |
+| Từ khóa vừa tìm | 5 từ khóa | Gợi ý ở ô tìm kiếm |
+
+- **Đề xuất ghi vào 4.1.4:** ba loại này người dùng tự tạo, chỉ nằm trên máy của họ, không gửi về máy chủ và không dùng để xếp hạng, nên khác với tiêu chí ưu tiên của UC09. Người dùng tự xóa được.
+- **Đề xuất ghi vào 4.1.4:** họ tên, email, nội dung gửi ở trang Liên hệ là dữ liệu cá nhân, chỉ dùng để trả lời; cần nêu thời hạn lưu và ai xem được.
+- **Frontend đang làm:** trang Điều khoản đã nêu dữ liệu của trang Liên hệ, chưa nêu ba loại lưu trên trình duyệt.
+
+### BS-54: Chính sách bán hàng và nguồn ảnh sản phẩm trên giao diện [Nhỏ]
+- MH-01, MH-02 và trang Điều khoản hiện bốn cam kết theo board: hàng chính hãng (đủ hộp, có hóa đơn), bảo hành 12 tháng, đổi trả 7 ngày nếu lỗi nhà sản xuất, giao hàng toàn quốc được kiểm tra trước khi nhận. Báo cáo chỉ nhắc CSKH hướng dẫn bảo hành và đổi trả khi xử lý khiếu nại (QT-05), không nêu thời hạn hay điều kiện, và mục 1.3 đặt hóa đơn điện tử ra ngoài phạm vi.
+- **Đề xuất:** ghi bốn cam kết là chính sách mô phỏng vào 4.1.4 hoặc 5.3.8, hoặc bỏ khỏi giao diện. Đổi trả chưa có use case nào xử lý.
+- Ảnh thật của 23 máy lấy từ trang của hãng và CellphoneS, nguồn từng ảnh ở [`docs/ANH-SAN-PHAM.md`](../ANH-SAN-PHAM.md). **Đề xuất ghi vào 4.1.4:** ảnh thuộc về hãng và nguồn công bố, chỉ dùng minh họa trong đồ án. Ảnh màn hình ở Phụ lục D cần ghi nguồn; ảnh từ CellphoneS chưa xin phép.
+
+### BS-55: Test case cho phần làm thêm [Nhỏ]
+- Mục 5.3.9 dừng ở TC-59. Ngoài test case của Mua ngay (BS-45), các phần sau đã có test tự động ở frontend nhưng chưa có trong báo cáo. **Đề xuất thêm từ TC-60:**
+
+| Phần | Cần kiểm | Test hiện có |
+|---|---|---|
+| MH-19, UC17 | Ba trạng thái, hai người cùng nhận một mục, quá hạn 1 tiếng, bốn thao tác | `src/api/api.moderation.test.ts`, `src/pages/cs/moderation.test.tsx` |
+| Phản hồi dịch vụ | Không lẫn vào đánh giá sản phẩm, lọc theo loại | `src/pages/shop/ProductDetailPage.test.tsx` |
+| So sánh, UC05 | Tối đa ba máy, dưới 8 lượt không đem so, bằng điểm không đánh dấu | `src/pages/shop/compare.test.tsx` |
+| Liên hệ | 422 theo trường, 429 khi gửi quá nhiều | `src/pages/shop/contact.test.tsx` |
+| Sản phẩm đã lưu | Lưu, bỏ lưu, mới lưu đứng đầu, máy không còn trong danh mục tự bỏ | `src/pages/shop/saved.test.tsx` |
+| Sắp xếp theo cột | Hai chiều, giá trị trống ở cuối | `src/lib/sort.test.ts`, `src/pages/category/category.test.tsx` |
+| Biểu đồ khía cạnh | Câu trích đúng cực, dưới 8 lượt không có tỉ lệ, chưa ai nhắc thì không mở danh sách rỗng | `src/pages/shop/ProductDetailPage.test.tsx`, `src/lib/praise.test.ts` |
 
 ## Chỗ báo cáo tự đánh dấu chưa xong
 

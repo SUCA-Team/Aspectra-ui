@@ -8,7 +8,7 @@ Nhật ký công việc theo ngày, mới nhất ở trên. Mỗi phần việc 
 
 | Việc | Chờ ai | Xem ở |
 |---|---|---|
-| Sửa báo cáo theo BS-28 → BS-51 | Người viết báo cáo | [`report/can-bo-sung-bao-cao.md`](report/can-bo-sung-bao-cao.md) |
+| Sửa báo cáo theo BS-28 → BS-55 | Người viết báo cáo | [`report/can-bo-sung-bao-cao.md`](report/can-bo-sung-bao-cao.md) |
 | `items` cho `POST /orders` (BS-45), `POST /contact` (BS-47), API mới cho MH-19 (BS-43), `target` cho đánh giá (BS-44), `sort_by` và `order` (BS-42), `top_praise` và `top_complaint` (BS-38) | Backend | Như trên |
 | Công thức mức rủi ro của MH-19 | Chốt lại sau khi nối backend và tinh chỉnh mô hình | BS-43 |
 | Thay ảnh lấy từ CellphoneS trước khi công bố rộng rãi | Cả nhóm | [`ANH-SAN-PHAM.md`](ANH-SAN-PHAM.md) |
@@ -29,6 +29,7 @@ Nhật ký công việc theo ngày, mới nhất ở trên. Mỗi phần việc 
 | `5751225` | A1 so sánh tối đa ba máy theo mười khía cạnh `/compare` (UC05) | BS-49 |
 | `8dafe69` | Thanh dính không bỏ sót khi trang nhảy thẳng qua | |
 | `bc9e377` | MH-02: làm lại khối "Khen chê theo từng khía cạnh", có tấm kính đọc kỹ khía cạnh đang chọn | BS-51 |
+| (tài liệu) | Đối chiếu phần làm thêm với báo cáo, bổ sung chỗ còn sót | BS-42, BS-46, BS-47, BS-51 → BS-55 |
 
 **Quyết định trong ngày**
 
