@@ -3,6 +3,7 @@ import { setupServer } from 'msw/node'
 import { resetMockDb } from '@/mocks/db'
 import { handlers } from '@/mocks/handlers'
 import { useAuthStore } from '@/stores/auth-store'
+import { useSavedStore } from '@/stores/saved-store'
 
 /**
  * Test dùng chung bộ handler với lúc dev (src/mocks/handlers.ts) qua msw/node.
@@ -19,5 +20,6 @@ beforeEach(() => resetMockDb({ runDurationMs: 0 }))
 afterEach(() => {
   server.resetHandlers()
   useAuthStore.getState().clear()
+  useSavedStore.setState({ ids: [] })
 })
 afterAll(() => server.close())

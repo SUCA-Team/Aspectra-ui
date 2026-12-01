@@ -9,6 +9,7 @@ import { ChevronDownIcon } from '@/components/icons'
 import { AddToCartButton } from './AddToCartButton'
 import { AspectPeek } from './AspectPeek'
 import { PhoneArt } from './PhoneArt'
+import { SaveButton } from './SaveButton'
 
 /** Từ tỉ lệ này trở lên mới nêu "Hay bị chê" trên thẻ. */
 const COMPLAINT_MIN = 0.4
@@ -134,6 +135,9 @@ export function ProductCard({ product }: { product: ProductSummary }) {
           <ChevronDownIcon className={peek.open ? 'rotate-180' : ''} />
         </button>
       )}
+      <div className="absolute top-8 right-1.5 z-1 flex flex-col gap-1.5">
+        <SaveButton product={product} variant="icon" />
+      </div>
       <AddToCartButton product={product} className="relative z-1 mt-auto w-full" />
       {/* Đưa ra body để kệ lướt ngang không cắt mất; vẫn là con của thẻ trong cây React nên rê chuột
           từ thẻ sang không bị tính là rời thẻ. */}

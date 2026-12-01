@@ -15,6 +15,7 @@ import {
   ChatIcon,
   ChevronDownIcon,
   FlaskIcon,
+  HeartIcon,
   LogoMark,
   RecommendIcon,
   UserIcon,
@@ -29,6 +30,7 @@ import { PHASE2 } from '@/config/features'
 import { isStaffRole, ROLE_HOME } from '@/constants/roles'
 import { DockContext } from '@/lib/dock'
 import { isSessionValid, useAuthStore } from '@/stores/auth-store'
+import { useSavedStore } from '@/stores/saved-store'
 
 /** Hãng hiển thị khi API /brands chưa trả về (theo thiết kế MH-01). */
 const FALLBACK_BRANDS = ['Samsung', 'Apple', 'Xiaomi', 'Oppo', 'Vsmart'].map((name, i) => ({
@@ -233,6 +235,7 @@ function AccountMenu() {
 }
 
 function CategoryNav() {
+  const savedCount = useSavedStore((st) => st.ids.length)
   const { data: brands } = useBrands()
   const [searchParams] = useSearchParams()
   // Chỉ trang chủ và danh mục mới có mục đang chọn; trang khác không sáng "Điện thoại".
@@ -274,6 +277,16 @@ function CategoryNav() {
           <FlaskIcon />
           Phân tích tức thời
         </Link>
+        {isShopper && (
+          <Link to="/saved" className={linkClass(false)}>
+            <HeartIcon
+              size={16}
+              filled={savedCount > 0}
+              className={savedCount > 0 ? 'text-price' : ''}
+            />
+            Đã lưu{savedCount > 0 && ` (${savedCount})`}
+          </Link>
+        )}
         {isShopper && (
           <Link to="/account/orders" className={linkClass(false)}>
             Đơn hàng của tôi
@@ -359,6 +372,9 @@ function ShopFooter() {
           </Link>
           <Link to="/account/orders" className={link}>
             Đơn hàng của tôi
+          </Link>
+          <Link to="/saved" className={link}>
+            Sản phẩm đã lưu
           </Link>
         </div>
       </div>

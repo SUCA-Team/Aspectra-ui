@@ -36,6 +36,8 @@ export type ScreenCode =
   | 'TERMS'
   /** Trang liên hệ, chưa có trong Bảng 5.52 (BS-47). */
   | 'CONTACT'
+  /** Sản phẩm đã lưu, chưa có trong Bảng 5.52 (BS-48). */
+  | 'SAVED'
 
 export interface ScreenMeta {
   code: ScreenCode
@@ -187,6 +189,22 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     status: 'done',
   },
 
+  SAVED: {
+    code: 'SAVED',
+    title: 'Sản phẩm đã lưu',
+    path: '/saved',
+    area: 'shop',
+    phase: 1,
+    useCases: [],
+    requirements: [],
+    endpoints: ['GET /products/{id}'],
+    components:
+      'Lưới sản phẩm đã bấm trái tim, phân trang; lưu trên trình duyệt nên không cần đăng nhập',
+    states: ['Chưa lưu sản phẩm nào'],
+    designNotes: ['Báo cáo và board chưa có tính năng lưu sản phẩm (BS-48)'],
+    designFile: null,
+    status: 'done',
+  },
   CONTACT: {
     code: 'CONTACT',
     title: 'Liên hệ',

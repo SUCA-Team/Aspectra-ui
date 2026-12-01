@@ -12,10 +12,12 @@ import {
   type ProductDetail,
 } from '@/api'
 import { AspectBreakdown, AspectLegend } from '@/components/aspects/AspectBreakdown'
-import { SearchEmptyIcon } from '@/components/icons'
+import { SearchEmptyIcon, ZoomIcon } from '@/components/icons'
 import { Commitments } from '@/components/product/Commitments'
 import { PhoneArt } from '@/components/product/PhoneArt'
 import { ProductCard } from '@/components/product/ProductCard'
+import { Lightbox } from '@/components/product/Lightbox'
+import { SaveButton } from '@/components/product/SaveButton'
 import { ServiceFeedback } from '@/components/product/ServiceFeedback'
 import { StickyBuyBar } from '@/components/product/StickyBuyBar'
 import { ReviewItem } from '@/components/review/ReviewItem'
@@ -118,6 +120,9 @@ function ProductView({ product }: { product: ProductDetail }) {
               </a>
             </>
           )}
+          <span className="ml-auto flex flex-wrap items-center gap-x-4">
+            <SaveButton product={product} variant="text" />
+          </span>
         </div>
 
         <div className="grid gap-7 pt-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
@@ -169,6 +174,7 @@ const STAR = starPoints(200, 210, 200, 0.5)
 function Gallery({ product }: { product: ProductDetail }) {
   const images = product.images.length ? product.images : [null]
   const [current, setCurrent] = useState(0)
+  const [zoomed, setZoomed] = useState(false)
   return (
     <>
       <div className="relative flex h-[300px] items-center justify-center overflow-hidden rounded-blk bg-sun-soft md:h-[440px]">
@@ -185,7 +191,31 @@ function Gallery({ product }: { product: ProductDetail }) {
           imageUrl={images[current]}
           className="relative h-[240px] w-auto md:h-[340px]"
         />
+        {product.images.length > 0 && (
+          <button
+            type="button"
+            aria-label="Xem ảnh lớn"
+            onClick={() => setZoomed(true)}
+            className="group/zoom absolute inset-0 cursor-zoom-in border-0 bg-transparent"
+          >
+            <span className="absolute right-3 bottom-3 flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-ink shadow group-hover/zoom:bg-sun group-hover/zoom:text-on-sun">
+              <ZoomIcon size={16} />
+              Xem ảnh lớn
+            </span>
+          </button>
+        )}
       </div>
+      {zoomed && (
+        <Lightbox
+          images={product.images}
+          name={product.name}
+          start={current}
+          onClose={(i) => {
+            setCurrent(i)
+            setZoomed(false)
+          }}
+        />
+      )}
       {images.length > 1 && (
         <div className="flex gap-2">
           {images.map((src, i) => (

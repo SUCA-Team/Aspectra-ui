@@ -836,6 +836,56 @@
     }
   }
 
+  /* Nút tròn trên thẻ sản phẩm (lưu, so sánh): rê chuột hoặc tiêu điểm mới hiện, đang bật thì luôn
+     hiện; màn cảm ứng luôn hiện. */
+  .card-tool {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.94);
+    color: var(--color-ink-2);
+    cursor: pointer;
+    transition:
+      opacity 0.15s,
+      background-color 0.15s;
+  }
+  .card-tool:hover {
+    border-color: var(--color-sun-strong);
+    background: var(--color-sun);
+  }
+  @media (hover: hover) {
+    .card-tool[data-on='false'] {
+      opacity: 0;
+    }
+    .card:hover .card-tool,
+    .card:focus-within .card-tool {
+      opacity: 1;
+    }
+  }
+  /* Nút chữ nhỏ ở hàng thông tin trang chi tiết. */
+  .tool-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-primary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tool-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
   /* Kệ sản phẩm lướt ngang: thanh cuộn mảnh theo màu theme. */
   .shelf {
     overflow-x: auto;
