@@ -42,6 +42,49 @@ describe('MH-02 Chi tiết sản phẩm', () => {
     )
   })
 
+  it('tấm kính: chưa chọn thì đọc Đánh giá chung; bấm Pin hiện câu đánh giá thật, nút Chê mở đúng đánh giá chê; bấm Pin lần nữa thì bỏ chọn', async () => {
+    const router = await renderAt(A51)
+    await waitFor(() => aspectRows().length === 10)
+    const panel = () => view().querySelector('#khia-canh .aspect-spot')!
+    expect(panel().getAttribute('aria-label')).toBe('Chi tiết khía cạnh Đánh giá chung')
+    expect(aspectRows().some((r) => r.getAttribute('aria-pressed') === 'true')).toBe(false)
+
+    const battery = () => aspectRows().find((r) => r.textContent!.startsWith('Pin'))!
+    await act(async () => (battery() as HTMLButtonElement).click())
+    await waitFor(() => panel().querySelectorAll('blockquote').length === 2)
+    expect(battery().getAttribute('aria-pressed')).toBe('true')
+    expect(panel().textContent).toMatch(/\d+ trong \d+ lượt nhắc là khen/)
+    const captions = [...panel().querySelectorAll('figcaption')].map((c) => c.textContent)
+    expect(captions[0]).toContain('+ Khen')
+    expect(captions[1]).toContain('− Chê')
+
+    const complaints = panel().querySelector<HTMLButtonElement>('[aria-label$="lượt chê về Pin"]')!
+    await act(async () => complaints.click())
+    await waitFor(() => router.state.location.search === '?aspect=BATTERY&polarity=negative')
+
+    await act(async () => (battery() as HTMLButtonElement).click())
+    await waitFor(() => router.state.location.search === '')
+    expect(panel().getAttribute('aria-label')).toBe('Chi tiết khía cạnh Đánh giá chung')
+  })
+
+  it('tấm kính của khía cạnh dưới 8 lượt nhắc không có tỉ lệ; cực không có lượt nào thì nút tắt', async () => {
+    await renderAt(`${A51}?aspect=STORAGE`)
+    await waitFor(() => aspectRows().length === 10)
+    const panel = view().querySelector('#khia-canh .aspect-spot')!
+    expect(panel.textContent).toContain('mới có 2 lượt nhắc, cần ít nhất 8 lượt')
+    expect(panel.textContent).not.toContain('%')
+    const none = panel.querySelector<HTMLButtonElement>('[aria-label="Xem 0 lượt chê về Lưu trữ"]')
+    expect(none!.disabled).toBe(true)
+  })
+
+  it('khía cạnh chưa ai nhắc tới: nói rõ và không mở danh sách rỗng', async () => {
+    await renderAt('/products/1?aspect=FEATURES') // iPhone 11: 0 lượt nhắc Tính năng
+    await waitFor(() => aspectRows().length === 10)
+    const panel = view().querySelector('#khia-canh .aspect-spot')!
+    expect(panel.textContent).toContain('Chưa có đánh giá nào nhắc tới khía cạnh này')
+    expect([...panel.querySelectorAll('button')].every((b) => b.disabled)).toBe(true)
+  })
+
   it('phản hồi dịch vụ nằm ở mục riêng, không lẫn vào đánh giá sản phẩm; lọc theo loại giữ trên URL; không có thì ẩn mục', async () => {
     const router = await renderAt(A51)
     const service = () => [...view().querySelectorAll('#phan-hoi-dich-vu article')]

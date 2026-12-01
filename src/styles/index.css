@@ -440,6 +440,60 @@
     height: 100%;
   }
 
+  /* Biểu đồ mười khía cạnh (MH-02). Màu phẳng theo D.1, phủ một lớp bóng như ống kính. */
+  .aspect-bar {
+    position: relative;
+    display: flex;
+    gap: 2px;
+    height: 14px;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .aspect-bar > span {
+    flex: 0 1 0;
+    min-width: 3px;
+  }
+  .aspect-bar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(255 255 255 / 0.3), rgb(255 255 255 / 0) 55%);
+  }
+  .aspect-board[data-seen='true'] .aspect-bar {
+    animation: aspect-grow 0.7s calc(var(--i) * 45ms) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  @keyframes aspect-grow {
+    from {
+      clip-path: inset(0 100% 0 0 round 999px);
+    }
+    to {
+      clip-path: inset(0 0 0 0 round 999px);
+    }
+  }
+  .aspect-spot {
+    animation: aspect-spot 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes aspect-spot {
+    from {
+      opacity: 0.35;
+    }
+  }
+  .aspect-arc {
+    animation: aspect-arc 0.6s calc(var(--i) * 90ms) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  @keyframes aspect-arc {
+    from {
+      stroke-dasharray: 0 400;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .aspect-board .aspect-bar,
+    .aspect-spot,
+    .aspect-arc {
+      animation: none !important;
+    }
+  }
+
   /* Hộp thông báo */
   .note {
     display: flex;

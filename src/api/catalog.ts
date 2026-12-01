@@ -1,5 +1,6 @@
 /** UC01, UC02, UC03 — danh mục, chi tiết sản phẩm, thống kê khía cạnh, đánh giá. */
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
+import type { AspectCode, Polarity } from '@/constants/aspects'
 import { http } from './client'
 import type {
   AspectInfo,
@@ -77,6 +78,22 @@ export function useProductReviews(id: number, params: ReviewListParams) {
     queryKey: catalogKeys.productReviews(id, params),
     queryFn: () => catalogApi.listProductReviews(id, params),
     placeholderData: keepPreviousData,
+  })
+}
+
+/** Hai đánh giá mới nhất theo một khía cạnh và một cực để trích dẫn; cực không có lượt nào thì không gọi. */
+export function useReviewQuotes(
+  id: number,
+  aspect: AspectCode,
+  polarity: Polarity,
+  enabled: boolean,
+) {
+  const params: ReviewListParams = { aspect, polarity, page: 1, size: 2 }
+  return useQuery({
+    queryKey: catalogKeys.productReviews(id, params),
+    queryFn: () => catalogApi.listProductReviews(id, params),
+    select: (page) => page.items,
+    enabled,
   })
 }
 

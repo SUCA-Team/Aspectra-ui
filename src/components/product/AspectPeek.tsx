@@ -3,10 +3,7 @@ import { useProductAspects, type AspectStat } from '@/api'
 import { AspectIcon } from '@/components/aspects/AspectIcon'
 import { ASPECT_LABELS, ASPECT_SHORT_LABELS } from '@/constants/aspects'
 import { formatPercent } from '@/lib/format'
-
-/** Từ mức này là được khen rõ; dưới nửa là bị chê nhiều. Màu chỉ nhấn thêm cho con số. */
-const GOOD = 0.7
-const BAD = 0.5
+import { praiseRatio, praiseTone } from '@/lib/praise'
 
 /**
  * Ngăn kéo khía cạnh của thẻ sản phẩm: tỉ lệ khen xếp từ cao xuống thấp, kèm số lượt nhắc. Khía cạnh
@@ -15,10 +12,9 @@ const BAD = 0.5
  */
 export function AspectPeek(props: { productId: number; hasReviews: boolean }) {
   const stats = useProductAspects(props.productId, props.hasReviews)
-  const ratio = (s: AspectStat) => s.n_pos / s.n_total
   const rows = (stats.data ?? [])
     .filter((s) => s.enough_data)
-    .sort((a, b) => ratio(b) - ratio(a) || b.n_total - a.n_total)
+    .sort((a, b) => praiseRatio(b) - praiseRatio(a) || b.n_total - a.n_total)
   const thin = (stats.data ?? []).filter((s) => !s.enough_data)
 
   return (
@@ -68,8 +64,8 @@ export function AspectPeek(props: { productId: number; hasReviews: boolean }) {
 
 function PeekRow({ stat: s, index }: { stat: AspectStat; index: number }) {
   const w = (n: number) => `${(n / s.n_total) * 100}%`
-  const ratio = s.n_pos / s.n_total
-  const tone = ratio >= GOOD ? 'text-pos-fg' : ratio < BAD ? 'text-neg-fg' : 'text-ink'
+  const ratio = praiseRatio(s)
+  const tone = praiseTone(s)
   return (
     <li
       title={`${ASPECT_LABELS[s.aspect]}: ${s.n_pos} khen, ${s.n_neu} trung tính, ${s.n_neg} chê`}

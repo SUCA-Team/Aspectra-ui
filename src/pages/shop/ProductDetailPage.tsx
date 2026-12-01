@@ -556,15 +556,17 @@ function AspectAndReviews({
           <ErrorNote error={statsError} />
         ) : stats ? (
           <AspectBreakdown
+            productId={product.id}
             stats={stats}
             selected={aspect}
-            onSelect={(a) => {
-              setFilter({ aspect: a, polarity: null })
+            onSelect={(a) => setFilter({ aspect: a, polarity: null })}
+            onShowReviews={(a, p) => {
+              setFilter({ aspect: a, polarity: p })
               document.getElementById('danh-gia')?.scrollIntoView?.({ behavior: 'smooth' })
             }}
           />
         ) : (
-          <div className="h-[420px] animate-pulse rounded-ctl bg-page" aria-busy="true" />
+          <div className="h-[620px] animate-pulse rounded-ctl bg-page" aria-busy="true" />
         )}
         <p className="m-0 text-xs text-muted">
           Tỉ lệ = số lượt khen ÷ tổng lượt nhắc khía cạnh. Nhãn có độ tin cậy thấp ghi “chưa chắc
