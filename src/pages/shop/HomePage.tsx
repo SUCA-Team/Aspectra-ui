@@ -4,6 +4,7 @@ import { useBrands, useProducts, type ProductListParams, type ProductSort } from
 import { BudgetPicks } from '@/components/home/BudgetPicks'
 import { HomeBanner } from '@/components/home/HomeBanner'
 import { RankingBoard } from '@/components/home/RankingBoard'
+import { StickyFilters } from '@/components/home/StickyFilters'
 import { SearchEmptyIcon } from '@/components/icons'
 import { Commitments } from '@/components/product/Commitments'
 import { ProductCard, ProductCardSkeleton } from '@/components/product/ProductCard'
@@ -191,6 +192,42 @@ export default function HomePage() {
             </button>
           ))}
         </div>
+
+        <StickyFilters
+          total={total}
+          onClear={active.length > 0 ? clearAll : undefined}
+          selects={[
+            {
+              label: 'Hãng',
+              value: brandId ? String(brandId) : '',
+              active: brandId !== undefined,
+              options: [
+                ['', 'Tất cả hãng'],
+                ...(brands ?? []).map((b): [string, string] => [String(b.id), b.name]),
+              ],
+              onChange: (v) => update({ brand_id: v || undefined }),
+            },
+            {
+              label: 'Mức giá',
+              value: price ?? '',
+              active: price !== undefined,
+              options: [
+                ['', 'Mọi mức giá'],
+                ...(Object.keys(PRICE_RANGES) as PriceKey[]).map((k): [string, string] => [
+                  k,
+                  PRICE_RANGES[k].label,
+                ]),
+              ],
+              onChange: (v) => update({ price: v || undefined }),
+            },
+            {
+              label: 'Sắp xếp',
+              value: sort,
+              options: SORTS,
+              onChange: (v) => update({ sort: v }),
+            },
+          ]}
+        />
 
         {products.isError ? (
           <ErrorNote error={products.error} onRetry={() => void products.refetch()} />

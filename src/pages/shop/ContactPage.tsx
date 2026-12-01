@@ -298,11 +298,11 @@ function Channel(props: {
       <span className="min-w-0 flex-1">
         <span className="block text-xs font-semibold">{props.label}</span>
         {props.href ? (
-          <a href={props.href} className="block text-[17px] font-bold break-words">
+          <a href={props.href} className="block text-base font-bold break-words">
             {props.value}
           </a>
         ) : (
-          <span className="block text-[17px] font-bold break-words">{props.value}</span>
+          <span className="block text-base font-bold break-words">{props.value}</span>
         )}
       </span>
       {props.copy !== false && (

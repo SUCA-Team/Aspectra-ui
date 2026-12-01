@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   Link,
   NavLink,
@@ -17,12 +17,12 @@ import {
   FlaskIcon,
   LogoMark,
   RecommendIcon,
-  SearchIcon,
   UserIcon,
 } from '@/components/icons'
 import { BottomDock } from '@/components/shop/BottomDock'
 import { CategoryMenu } from '@/components/shop/CategoryMenu'
 import { FloatingActions } from '@/components/shop/FloatingActions'
+import { SearchBox } from '@/components/shop/SearchBox'
 import { PHONES } from '@/config/categories'
 import { CONTACT, hotlineHref, zaloHref } from '@/config/contact'
 import { PHASE2 } from '@/config/features'
@@ -71,47 +71,29 @@ function useIsShopper() {
 }
 
 function ShopHeader() {
-  const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
-  const [q, setQ] = useState(searchParams.get('q') ?? '')
+  const root = useRef<HTMLElement>(null)
+  // Chiều cao thanh đầu trang cho các phần dính ngay bên dưới (bộ lọc của MH-01).
+  useEffect(() => {
+    const el = root.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() =>
+      document.documentElement.style.setProperty('--header', `${el.offsetHeight}px`),
+    )
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   const isShopper = useIsShopper()
   const cartCount = useCartCount()
 
-  const onSearch = (event: FormEvent) => {
-    event.preventDefault()
-    const term = q.trim()
-    void navigate(term ? `/?q=${encodeURIComponent(term)}` : '/')
-  }
-
   return (
-    <header className="sticky top-0 z-50 bg-primary text-white">
+    <header ref={root} className="sticky top-0 z-50 bg-primary text-white">
       <div className="ctn flex min-h-16 flex-wrap items-center gap-x-1 gap-y-2 py-2 sm:gap-x-3">
         <Link to="/" className="mr-1 flex items-center gap-2 text-xl font-bold whitespace-nowrap">
           <LogoMark />
           Aspectra
         </Link>
         <CategoryMenu />
-        <form
-          role="search"
-          onSubmit={onSearch}
-          className="order-last flex h-ctl w-full min-w-0 items-center gap-2 rounded-ctl bg-white py-0 pr-1 pl-3 lg:order-none lg:w-auto lg:flex-1"
-        >
-          <SearchIcon size={18} className="text-muted" />
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={`Bạn tìm ${PHONES.label.toLowerCase()} gì? Ví dụ: Galaxy A51`}
-            aria-label="Tìm sản phẩm"
-            className="min-w-0 flex-1 border-0 bg-transparent text-ink outline-0"
-          />
-          <button
-            type="submit"
-            className="h-8 cursor-pointer rounded-md border-0 bg-sun px-3.5 font-semibold whitespace-nowrap text-on-sun hover:bg-sun-strong"
-          >
-            Tìm
-          </button>
-        </form>
+        <SearchBox />
         <span className="flex-1 lg:hidden" />
         <HeaderLink
           to="/recommend"
