@@ -7,8 +7,8 @@
  * để hai phía luôn khớp nhau như báo cáo yêu cầu.
  *
  * Báo cáo ghi tên trường bằng lời; tên trường tiếng Anh ở đây là cách frontend đặt, cần thống nhất
- * với backend. Chú thích [GIẢ ĐỊNH] đánh dấu chỗ báo cáo chưa nói rõ cấu trúc — danh sách ở
- * docs/report/can-bo-sung-bao-cao.md.
+ * với backend. Chú thích [GIẢ ĐỊNH] đánh dấu chỗ báo cáo chưa nói rõ cấu trúc; mã BS-xx là chỗ báo cáo
+ * cần bổ sung, danh sách ở THAY_DOI_CAN_DUA_VAO_BAO_CAO.md của repo Aspectra-ui-context.
  */
 import type { AnomalyFlagCode, AspectCode, DashboardPeriod, Polarity } from '@/constants/aspects'
 import type {

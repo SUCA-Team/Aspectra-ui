@@ -3,14 +3,13 @@
 Website bán lẻ điện thoại có đủ chu trình mua bán: chọn hàng, đặt hàng, thanh toán, nhận hàng, đánh giá. Cảm xúc của khách hàng ở từng khía cạnh (pin, camera, hiệu năng…) được trích tự động từ đánh giá tiếng Việt và dùng để gợi ý sản phẩm, kèm giải thích dẫn về đánh giá gốc.
 Đây là repo giao diện React của đồ án chuyên ngành (GVHD: PGS.TS Võ Thị Ngọc Châu). Backend dùng FastAPI và PostgreSQL, mô hình PhoBERT.
 
-- Báo cáo: `docs/report/` (file PDF không được commit, lấy từ nhóm)
+- **Ghi chép của nhóm** (tiến độ, quyết định, đối chiếu backend, chỗ báo cáo cần sửa): repo riêng `Aspectra-ui-context`, đặt ở `docs/context/Aspectra-ui-context` và không commit vào repo này. Đọc `README.md` và `FE_01_BOI_CANH.md` của repo đó trước.
+- Báo cáo gốc: v4.10.9, toàn văn ở `DACN_04_BAO_CAO.md` của [`Aspectra-context`](https://github.com/SUCA-Team/Aspectra-context) (clone vào `docs/context`). Bản PDF cũ ở `docs/report/` không được commit.
 - Thiết kế: `docs/design/aspectra-ui-board.html` (23 màn hình, 24 board)
-- Tiến độ, quyết định và việc đang chờ: [`docs/TIEN-DO.md`](docs/TIEN-DO.md)
 - Bản đồ màn hình (route, use case, API, trạng thái): [`docs/SCREENS.md`](docs/SCREENS.md)
 - Chỗ board thiết kế còn lệch báo cáo: [`docs/DESIGN-SYNC.md`](docs/DESIGN-SYNC.md)
 - So sánh với CellphoneS và tính năng nên thêm: [`docs/SO-SANH-CELLPHONES.md`](docs/SO-SANH-CELLPHONES.md)
 - Nguồn ảnh sản phẩm và lưu ý bản quyền: [`docs/ANH-SAN-PHAM.md`](docs/ANH-SAN-PHAM.md)
-- Backend: chạy thế nào, nối ra sao [`docs/backend/noi-backend.md`](docs/backend/noi-backend.md); bản gửi backend [`docs/backend/gui-backend.md`](docs/backend/gui-backend.md)
 
 ## Phạm vi
 
@@ -102,7 +101,8 @@ src/
   styles/         index.css: token và lớp component (.btn, .chip, .pill, .insufficient…)
   test/           setup và helper cho Vitest
 public/products/  ảnh sản phẩm
-docs/             thiết kế, báo cáo, TIEN-DO.md, SCREENS.md, DESIGN-SYNC.md, ANH-SAN-PHAM.md
+docs/             thiết kế, SCREENS.md, DESIGN-SYNC.md, ANH-SAN-PHAM.md, SO-SANH-CELLPHONES.md;
+                  context/ chứa hai repo ghi chép riêng, không commit ở đây
 docker/           cấu hình nginx cho container frontend
 ```
 
@@ -180,16 +180,14 @@ Riêng TC-21 → TC-23 và TC-47 kiểm thử mô hình và lượt batch, thu�
 
 Đổi hợp đồng API thì sửa đồng thời ba chỗ: `types.ts`, `mocks/routes/*` và test.
 
-**Cách làm việc:** xong phần nào thì commit phần đó, kèm cập nhật tài liệu trong cùng lần làm: [`docs/TIEN-DO.md`](docs/TIEN-DO.md) (luôn luôn), `src/app/screens.ts` rồi `npm run docs:screens` (đổi màn), `docs/DESIGN-SYNC.md` (lệch board), `docs/report/can-bo-sung-bao-cao.md` (báo cáo hoặc API còn thiếu), README (đổi cách chạy, cấu trúc, quy ước).
+**Cách làm việc:** xong phần nào thì commit phần đó, kèm cập nhật tài liệu trong cùng lần làm: `TIEN_DO.md` của `Aspectra-ui-context` (luôn luôn, commit ở repo đó), `src/app/screens.ts` rồi `npm run docs:screens` (đổi màn), `docs/DESIGN-SYNC.md` (lệch board), `THAY_DOI_CAN_DUA_VAO_BAO_CAO.md` và `DOI_CHIEU_BACKEND.md` của `Aspectra-ui-context` (báo cáo hoặc API còn thiếu), README (đổi cách chạy, cấu trúc, quy ước).
 
 Test giao diện của từng màn nằm cạnh trang (ví dụ `src/pages/shop/HomePage.test.tsx`). Các test này dựng cả app trên mock bằng `renderAt(path)` trong `src/test/render-app.tsx`, rồi bấm và kiểm tra như người dùng.
 
 ## Thiết kế và các chỗ báo cáo còn thiếu
 
-- **Đã chốt: báo cáo là nguồn chuẩn**; board lệch thì board sửa. Từ bản 22:30 ngày 24/11, Bảng D.1 đã theo ngôn ngữ thiết kế của board. Phần board còn lệch, chủ yếu là nội dung vài màn và cỡ chữ khu quản trị, nằm ở [`docs/DESIGN-SYNC.md`](docs/DESIGN-SYNC.md).
-- **Chỗ báo cáo còn thiếu** nằm ở [`docs/report/can-bo-sung-bao-cao.md`](docs/report/can-bo-sung-bao-cao.md):
-  - BS-01 → BS-27 đã được bổ sung trong bản 22:30.
-  - Còn BS-28 → BS-55. Phần backend cần làm trước khi nối: BS-38, BS-42, BS-43, BS-44, BS-45, BS-47.
+- **Báo cáo là nguồn chuẩn**, từ 02/12/2026 là bản v4.10.9; board lệch thì board sửa. Phần board còn lệch nằm ở [`docs/DESIGN-SYNC.md`](docs/DESIGN-SYNC.md).
+- **Chỗ báo cáo còn thiếu** (mã BS-xx dùng trong chú thích code) nằm ở `THAY_DOI_CAN_DUA_VAO_BAO_CAO.md` của `Aspectra-ui-context`; việc backend cần làm (BE-xx) ở `DOI_CHIEU_BACKEND.md` cùng repo.
 - Chỗ báo cáo chưa nói rõ cấu trúc được đánh dấu `[GIẢ ĐỊNH]` trong `src/api/types.ts`. Khi báo cáo chốt khác đi, sửa `types.ts`, `mocks/routes/*` và test.
 
 ## Docker

@@ -6,7 +6,9 @@ So sánh board thiết kế `docs/design/aspectra-ui-board.html` (bản chỉnh 
 
 **Ngoại lệ từ 30/11: theme "Sao vàng".** Giảng viên góp ý giao diện nhạt, nhóm chọn bộ màu xanh lam dịu và vàng sao. Code đi trước báo cáo ở phần màu và trang chủ; báo cáo cần sửa theo BS-38, BS-39.
 
-Chỗ báo cáo còn thiếu (API, mã lỗi, màn hình) nằm ở file riêng [`docs/report/can-bo-sung-bao-cao.md`](report/can-bo-sung-bao-cao.md).
+**Từ 02/12/2026 báo cáo gốc là v4.10.9.** Bảng D.1 của v4.10.9 vẫn là bản cũ (Raleway, `#1D4ED8`), chưa theo board như bản 22:30; đề xuất sửa D.1 theo code là BS-39, còn chờ chốt (Q7). Số bảng dưới đây vẫn theo bản 22:30: 5.52 nay là 5.57.
+
+Chỗ báo cáo còn thiếu (API, mã lỗi, màn hình) nằm ở `THAY_DOI_CAN_DUA_VAO_BAO_CAO.md` của repo `Aspectra-ui-context` (`docs/context/Aspectra-ui-context`).
 
 ## Phần đã khớp
 
