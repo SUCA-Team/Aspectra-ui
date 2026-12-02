@@ -380,12 +380,7 @@ function ShopFooter() {
       </div>
       <div className="ctn">
         <div className="flex flex-wrap gap-x-8 gap-y-3 border-t border-white/20 pt-3.5 pb-3.5 text-xs text-primary-tint max-lg:pb-20">
-          <span>
-            © 2026 Aspectra.{' '}
-            <Link to="/terms#thanh-toan" data-testid="payment-notice">
-              Thanh toán trực tuyến là giả lập, không có giao dịch tiền thật.
-            </Link>
-          </span>
+          <span>© 2026 Aspectra.</span>
           <span className="flex gap-5">
             <Link to="/terms">Điều khoản sử dụng</Link>
             <Link to="/terms#bao-mat">Chính sách bảo mật</Link>

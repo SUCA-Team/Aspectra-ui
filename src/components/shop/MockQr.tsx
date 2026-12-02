@@ -1,6 +1,6 @@
 /**
- * Mã QR minh họa cho trang thanh toán giả lập (MH-08). Chỉ là hình vẽ sinh từ nội dung chuyển
- * khoản, KHÔNG mã hóa dữ liệu thanh toán thật — trang có nhãn môi trường giả lập (mục 5.3.8).
+ * Mã QR của trang thanh toán (MH-08), vẽ từ `qr_content` backend trả. Chỉ là hình vẽ, KHÔNG mã hóa
+ * dữ liệu thanh toán thật; tính chất giả lập công bố ở trang Điều khoản (mục 4.1.4, Q4).
  */
 const N = 21
 
@@ -39,7 +39,7 @@ export function MockQr({ value, size = 148 }: { value: string; size?: number }) 
   return (
     <svg
       role="img"
-      aria-label="Mã QR minh họa"
+      aria-label="Mã QR thanh toán"
       width={size}
       height={size}
       viewBox={`-1 -1 ${N + 2} ${N + 2}`}

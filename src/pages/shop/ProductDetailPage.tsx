@@ -39,6 +39,7 @@ import { isStaffRole } from '@/constants/roles'
 import { formatPercent, formatStar, formatVnd } from '@/lib/format'
 import { PHONES } from '@/config/categories'
 import { starPoints } from '@/lib/star'
+import { BACKEND } from '@/config/backend'
 import { directCheckoutPath } from '@/lib/checkout'
 import { useListParams } from '@/lib/use-list'
 import { NotFoundPage } from '@/pages/StatusPages'
@@ -350,15 +351,20 @@ function BuyBox({ product }: { product: ProductDetail }) {
               }}
             />
           </div>
-          <div ref={setActions} className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              className="btn btn-sun btn-lg h-14 flex-col gap-0 leading-tight"
-              onClick={() => void buyNow()}
-            >
-              MUA NGAY
-              <span className="text-xs font-medium">Giao tận nơi hoặc COD</span>
-            </button>
+          <div
+            ref={setActions}
+            className={`grid gap-2.5 ${BACKEND.directOrder ? 'grid-cols-2' : 'grid-cols-1'}`}
+          >
+            {BACKEND.directOrder && (
+              <button
+                type="button"
+                className="btn btn-sun btn-lg h-14 flex-col gap-0 leading-tight"
+                onClick={() => void buyNow()}
+              >
+                MUA NGAY
+                <span className="text-xs font-medium">Giao tận nơi hoặc COD</span>
+              </button>
+            )}
             <button
               type="button"
               className="btn btn-out btn-lg h-14"
@@ -374,7 +380,7 @@ function BuyBox({ product }: { product: ProductDetail }) {
             anchor={actions}
             adding={addToCart.isPending}
             added={added}
-            onBuy={() => void buyNow()}
+            onBuy={BACKEND.directOrder ? () => void buyNow() : undefined}
             onAdd={submit}
           />
           {added && (

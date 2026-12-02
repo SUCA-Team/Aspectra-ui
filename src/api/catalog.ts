@@ -1,29 +1,40 @@
 /** UC01, UC02, UC03 — danh mục, chi tiết sản phẩm, thống kê khía cạnh, đánh giá. */
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
 import type { AspectCode, Polarity } from '@/constants/aspects'
+import {
+  toAspectInfo,
+  toAspectStats,
+  toPage,
+  toProductDetail,
+  toProductSummary,
+  toReview,
+} from './adapters'
 import { http } from './client'
+import type { Brand, ProductListParams, ReviewListParams } from './types'
 import type {
-  AspectInfo,
-  AspectStat,
-  Brand,
-  Page,
-  ProductDetail,
-  ProductListParams,
-  ProductSummary,
-  Review,
-  ReviewListParams,
-} from './types'
+  AspectOutWire,
+  PageWire,
+  ProductAspectsWire,
+  ProductCardWire,
+  ProductDetailWire,
+  ReviewOutWire,
+} from './wire'
 
 export const catalogApi = {
   listProducts: (params: ProductListParams) =>
-    http.get<Page<ProductSummary>>('/products', { params }).then((r) => r.data),
+    http
+      .get<PageWire<ProductCardWire>>('/products', { params })
+      .then((r) => toPage(r.data, toProductSummary)),
   listBrands: () => http.get<Brand[]>('/brands').then((r) => r.data),
-  getProduct: (id: number) => http.get<ProductDetail>(`/products/${id}`).then((r) => r.data),
+  getProduct: (id: number) =>
+    http.get<ProductDetailWire>(`/products/${id}`).then((r) => toProductDetail(r.data)),
   getProductAspects: (id: number) =>
-    http.get<AspectStat[]>(`/products/${id}/aspects`).then((r) => r.data),
+    http.get<ProductAspectsWire>(`/products/${id}/aspects`).then((r) => toAspectStats(r.data)),
   listProductReviews: (id: number, params: ReviewListParams) =>
-    http.get<Page<Review>>(`/products/${id}/reviews`, { params }).then((r) => r.data),
-  listAspects: () => http.get<AspectInfo[]>('/aspects').then((r) => r.data),
+    http
+      .get<PageWire<ReviewOutWire>>(`/products/${id}/reviews`, { params })
+      .then((r) => toPage(r.data, toReview)),
+  listAspects: () => http.get<AspectOutWire[]>('/aspects').then((r) => r.data.map(toAspectInfo)),
 }
 
 export const catalogKeys = {

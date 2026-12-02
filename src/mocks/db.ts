@@ -14,7 +14,6 @@ import type {
   RefundRecord,
   ReviewAspectLabel,
   RunDiffReport,
-  RunSchedule,
   ShippingInfo,
   StockMovement,
 } from '@/api/types'
@@ -101,8 +100,8 @@ function seedModels(): ModelVersion[] {
       },
       params: { temperature: 1.42, tau: 0.8, other_threshold: 0.5 },
       ops: {
-        analyze_latency_p95_ms: 210,
-        below_tau_ratio: 0.14,
+        analyze_latency_p95_ms: 121,
+        below_tau_ratio: 0.21,
         author_correction_ratio: 0.06,
       },
     },
@@ -198,9 +197,15 @@ function createState() {
     models: seedModels(),
     runs: seedRuns(),
     publishedRunId: BASE_RUN_ID,
-    /** Lịch chạy định kỳ hằng ngày (UC21); lượt theo lịch chỉ gồm đánh giá mới. */
-    schedule: { enabled: true, time: '02:00' } as RunSchedule,
-    /** Số nhãn đã hiệu chỉnh tích lũy cho chu kỳ kế tiếp (QT-04, mốc 400). */
+    /** Lịch chạy định kỳ (UC21), như bảng batch_schedule; lượt theo lịch chỉ gồm đánh giá mới. */
+    schedule: {
+      enabled: true,
+      interval_days: 1,
+      run_time: '02:00',
+      set_by: 4 as number | null,
+      updated_at: '2026-11-20T02:00:00Z',
+    },
+    /** Số đánh giá có phần người viết sửa, tích lũy cho chu kỳ kế tiếp (QT-04, mốc 780). */
     correctedLabels: 132,
     auditLogs: seedAuditLogs(),
     /** Hàng đợi sàng lọc (UC17). */

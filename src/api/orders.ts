@@ -3,6 +3,7 @@
  * Đơn của người khác trả 404 (không phải 403) để không lộ mã đơn có tồn tại (mục 5.3.7).
  */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { toMockPayment, toOrderDetail, toOrderSummary, toPage } from './adapters'
 import { cartKeys } from './cart'
 import { catalogKeys } from './catalog'
 import { http } from './client'
@@ -11,13 +12,10 @@ import type {
   CancelOrderRequest,
   CreateOrderRequest,
   CreateOrderResponse,
-  MockPayment,
   MockPayResponse,
   MyOrderListParams,
-  OrderDetail,
-  OrderSummary,
-  Page,
 } from './types'
+import type { MockPayPageWire, OrderDetailWire, OrderSummaryWire, PageWire } from './wire'
 
 /**
  * Khóa chống trùng cho POST /orders (tiêu đề Idempotency-Key, NF-07): tạo một lần cho mỗi lần
@@ -35,14 +33,17 @@ export const ordersApi = {
       })
       .then((r) => r.data),
   getMockPayment: (paymentId: number) =>
-    http.get<MockPayment>(`/mock-pay/${paymentId}`).then((r) => r.data),
+    http.get<MockPayPageWire>(`/mock-pay/${paymentId}`).then((r) => toMockPayment(r.data)),
   submitMockPayment: (paymentId: number, success: boolean) =>
     http.post<MockPayResponse>(`/mock-pay/${paymentId}`, { success }).then((r) => r.data),
   listMine: (params: MyOrderListParams) =>
-    http.get<Page<OrderSummary>>('/me/orders', { params }).then((r) => r.data),
-  getMine: (id: number) => http.get<OrderDetail>(`/me/orders/${id}`).then((r) => r.data),
+    http
+      .get<PageWire<OrderSummaryWire>>('/me/orders', { params })
+      .then((r) => toPage(r.data, toOrderSummary)),
+  getMine: (id: number) =>
+    http.get<OrderDetailWire>(`/me/orders/${id}`).then((r) => toOrderDetail(r.data)),
   cancelMine: (id: number, body: CancelOrderRequest) =>
-    http.post<OrderDetail>(`/me/orders/${id}/cancel`, body).then((r) => r.data),
+    http.post<OrderDetailWire>(`/me/orders/${id}/cancel`, body).then((r) => toOrderDetail(r.data)),
 }
 
 export const orderKeys = {

@@ -23,11 +23,13 @@ import { pageRows, useListParams } from '@/lib/use-list'
  * (theo khía cạnh, bảng aspect_priors); tiến độ dữ liệu cho chu kỳ kế tiếp (số nhãn đã hiệu chỉnh
  * so với mốc 400, QT-04); bảng phiên bản, khôi phục phiên bản cũ (về ứng viên rồi duyệt như mô hình
  * mới). Trạng thái riêng: chỉ số ngoài ngưỡng được đánh dấu (độ trễ vượt NF-03, tỉ lệ nhãn dưới
- * ngưỡng ngoài 10–20%).
+ * ngưỡng ngoài 17,73–27,73%; Bảng 5.55 của v4.10.9).
  */
 
-const LATENCY_LIMIT_MS = 500
-const BELOW_TAU_RANGE: [number, number] = [0.1, 0.2]
+/** NF-03: P95 suy luận dưới 150 ms. */
+const LATENCY_LIMIT_MS = 150
+/** Bảng 5.55: nền 22,73% (tập kiểm định, τ = 0,80), cờ khi ra ngoài 17,73–27,73%. */
+const BELOW_TAU_RANGE: [number, number] = [0.1773, 0.2773]
 const F1_WARN = 0.6
 
 const num = (n: number, digits = 2) => n.toFixed(digits).replace('.', ',')
@@ -84,7 +86,7 @@ function ModelsView({ data }: { data: ModelsOverview }) {
             <Kpi
               label="Nhãn dưới ngưỡng tin cậy"
               value={formatPercent(ops.below_tau_ratio)}
-              note="Khoảng mục tiêu 10–20%"
+              note="Khoảng mục tiêu 17,73–27,73%"
               outOfRange={
                 ops.below_tau_ratio < BELOW_TAU_RANGE[0] || ops.below_tau_ratio > BELOW_TAU_RANGE[1]
               }
@@ -98,9 +100,9 @@ function ModelsView({ data }: { data: ModelsOverview }) {
             />
           )}
           <Kpi
-            label="Nhãn đã hiệu chỉnh"
+            label="Đánh giá có phần người viết sửa"
             value={`${data.corrected_labels} / ${data.label_target}`}
-            note="Mốc cho phép bắt đầu chu kỳ kế tiếp"
+            note="Mốc đủ dữ liệu cho chu kỳ kế tiếp"
           />
         </div>
       )}
@@ -141,7 +143,7 @@ function ModelsView({ data }: { data: ModelsOverview }) {
             aria-valuemin={0}
             aria-valuemax={data.label_target}
             aria-valuenow={data.corrected_labels}
-            aria-label="Số nhãn đã hiệu chỉnh"
+            aria-label="Số đánh giá có phần người viết sửa"
           >
             <span
               className="bg-primary"
@@ -154,9 +156,10 @@ function ModelsView({ data }: { data: ModelsOverview }) {
             <strong>
               {data.corrected_labels} / {data.label_target}
             </strong>{' '}
-            nhãn đã hiệu chỉnh. Đủ {data.label_target} nhãn là điều kiện cho phép bắt đầu chu kỳ tái
-            huấn luyện (QT-04); chu kỳ được kích hoạt khi quản trị viên yêu cầu, quá 90 ngày từ lần
-            huấn luyện trước, hoặc PSI lớn hơn 0,2.
+            đánh giá có phần người viết sửa. Đủ khoảng {data.label_target} là điều kiện để bắt đầu
+            chu kỳ tinh chỉnh lại (QT-04); chu kỳ được kích hoạt khi quản trị viên yêu cầu, quá 90
+            ngày từ lần huấn luyện trước, số đánh giá có phần sửa đạt mốc, hoặc chỉ số theo dõi bật
+            cờ.
           </span>
         </section>
       </div>

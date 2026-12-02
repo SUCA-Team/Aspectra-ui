@@ -1,11 +1,15 @@
 /** UC04 — gợi ý theo khía cạnh ưu tiên (tính năng lõi). */
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { toRecommendations } from './adapters'
 import { http } from './client'
-import type { RecommendationParams, RecommendationResponse } from './types'
+import type { RecommendationParams } from './types'
+import type { RecommendationWire } from './wire'
 
 export const recommendationApi = {
   list: (params: RecommendationParams) =>
-    http.get<RecommendationResponse>('/recommendations', { params }).then((r) => r.data),
+    http
+      .get<RecommendationWire[]>('/recommendations', { params })
+      .then((r) => toRecommendations(r.data)),
 }
 
 export const recommendationKeys = {

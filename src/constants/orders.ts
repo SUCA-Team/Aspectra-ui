@@ -105,10 +105,11 @@ export type ProductStatus = keyof typeof PRODUCT_STATUS_LABELS
 // ───────── Chu kỳ cập nhật mô hình (QT-04) ─────────
 
 /**
- * Điều kiện cho phép bắt đầu chu kỳ tái huấn luyện: kho phản hồi có từ 400 nhãn đã hiệu chỉnh
- * (QT-04 bước 2, khoảng 5% tập huấn luyện 7.786 mẫu). MH-22 hiển thị số nhãn đã tích lũy so với mốc.
+ * Điều kiện đủ dữ liệu để bắt đầu chu kỳ tinh chỉnh lại: khoảng 780 đánh giá có phần người viết sửa,
+ * tức 10% tập huấn luyện 7.786 bình luận (v4.10.9: QT-04 bước 2, mục 5.3.6). MH-22 hiển thị số đã
+ * tích lũy so với mốc.
  */
-export const RETRAIN_LABEL_TARGET = 400
+export const RETRAIN_LABEL_TARGET = 780
 
 export const MODEL_STATUS_LABELS = {
   candidate: 'Ứng viên',

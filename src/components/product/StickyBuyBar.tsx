@@ -15,7 +15,8 @@ export function StickyBuyBar(props: {
   anchor: HTMLElement | null
   adding: boolean
   added: boolean
-  onBuy: () => void
+  /** Không có thì ẩn nút Mua ngay (backend chưa nhận `items`, BE-01). */
+  onBuy?: () => void
   onAdd: () => void
 }) {
   const { product, anchor } = props
@@ -52,9 +53,11 @@ export function StickyBuyBar(props: {
         <CartIcon size={20} />
         <span className="max-sm:sr-only">{props.added ? 'Đã thêm vào giỏ' : 'Thêm vào giỏ'}</span>
       </button>
-      <button type="button" className="btn btn-sun px-6" onClick={props.onBuy}>
-        Mua ngay
-      </button>
+      {props.onBuy && (
+        <button type="button" className="btn btn-sun px-6" onClick={props.onBuy}>
+          Mua ngay
+        </button>
+      )}
     </div>,
     slot,
   )

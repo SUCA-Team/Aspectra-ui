@@ -254,7 +254,7 @@ export default function RecommendPage() {
               )}
               {fresh.length > 0 && (
                 <div className="blk flex flex-col gap-2.5">
-                  <h2 className="h3">Máy mới, chưa đủ dữ liệu để xếp hạng</h2>
+                  <h2 className="h3">Chưa đủ dữ liệu để xếp hạng theo tiêu chí này</h2>
                   {fresh.map((r) => (
                     <div
                       key={r.product.id}
@@ -309,6 +309,9 @@ function ScoreHelp() {
           bình của khía cạnh đó, nên 100% khen chưa chắc được 100 điểm.
         </li>
         <li>Dưới 8 lượt nhắc là chưa đủ dữ liệu, trang không hiện tỉ lệ.</li>
+        <li>
+          Máy có khía cạnh nào bạn chọn chưa đủ dữ liệu thì chưa xếp hạng, nằm ở mục riêng bên dưới.
+        </li>
         <li>Bằng điểm thì máy có nhiều lượt nhắc hơn đứng trước.</li>
         <li>“Đánh giá chung” là nhận xét về cả chiếc máy, không nói riêng khía cạnh nào.</li>
       </ul>

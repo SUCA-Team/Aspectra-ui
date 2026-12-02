@@ -107,12 +107,12 @@ describe('MH-21 Tài khoản và phân quyền', () => {
 })
 
 describe('MH-22 Mô hình phân tích', () => {
-  it('tham số T, τ, C; số nhãn đã hiệu chỉnh so với mốc 400; khôi phục phiên bản cũ có xác nhận', async () => {
+  it('tham số T, τ, C; số đánh giá có phần người viết sửa so với mốc 780; khôi phục phiên bản cũ có xác nhận', async () => {
     await loginAs(ACCOUNTS.admin)
     await renderAt('/admin/models')
     await waitFor(() => text().includes('Tham số vận hành'))
     expect(text()).toContain('Đang hoạt động: v1.2')
-    expect(text()).toContain('132 / 400')
+    expect(text()).toContain('132 / 780')
     expect(text()).toContain('0,80')
     expect(text()).toContain('8 (mọi khía cạnh)')
     expect(text()).not.toContain('Ngoài ngưỡng')
@@ -126,11 +126,13 @@ describe('MH-22 Mô hình phân tích', () => {
     await waitFor(() => rowOf('v1.1').textContent!.includes('Ứng viên'))
   })
 
-  it('chỉ số vận hành ngoài ngưỡng được đánh dấu (tỉ lệ nhãn dưới ngưỡng ngoài 10–20%)', async () => {
-    db.models[1]!.ops!.below_tau_ratio = 0.27
+  it('chỉ số vận hành ngoài ngưỡng được đánh dấu (nhãn dưới τ ngoài 17,73–27,73%, P95 trên 150 ms)', async () => {
+    db.models[1]!.ops!.below_tau_ratio = 0.3
+    db.models[1]!.ops!.analyze_latency_p95_ms = 180
     await loginAs(ACCOUNTS.admin)
     await renderAt('/admin/models')
-    await waitFor(() => text().includes('⚠ Ngoài ngưỡng · Khoảng mục tiêu 10–20%'))
+    await waitFor(() => text().includes('⚠ Ngoài ngưỡng · Khoảng mục tiêu 17,73–27,73%'))
+    expect(text()).toContain('⚠ Ngoài ngưỡng · Phân vị 95 · mục tiêu dưới 150 ms (NF-03)')
   })
 })
 
@@ -157,14 +159,19 @@ describe('MH-23 Phân tích lại và phê duyệt', () => {
     await waitFor(() => text().includes('✓ Đã công bố lượt #15'))
   })
 
-  it('đổi lịch chạy hằng ngày; chạy phân tích đánh giá mới ngay', async () => {
+  it('đổi lịch chạy (chu kỳ theo ngày, giờ chạy); chạy phân tích đánh giá mới ngay', async () => {
     await loginAs(ACCOUNTS.admin)
     await renderAt('/admin/runs')
-    await waitFor(() => text().includes('Lịch tự động: 02:00 hằng ngày'))
+    await waitFor(() => text().includes('Lịch tự động: 02:00, hằng ngày'))
+    expect(text()).toContain('Lần kế tiếp:')
     await clickByText('Đổi lịch')
+    await typeInto(
+      view().querySelector<HTMLInputElement>('input[aria-label="Chu kỳ (ngày)"]')!,
+      '7',
+    )
     await typeInto(view().querySelector<HTMLInputElement>('input[type=time]')!, '03:30')
     await clickByText('Lưu lịch')
-    await waitFor(() => text().includes('Lịch tự động: 03:30 hằng ngày'))
+    await waitFor(() => text().includes('Lịch tự động: 03:30, 7 ngày một lần'))
 
     await clickByText('Chạy phân tích ngay')
     await waitFor(() => /Đã chạy và công bố lượt #\d+/.test(text()))

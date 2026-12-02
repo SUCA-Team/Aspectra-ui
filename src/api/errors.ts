@@ -1,5 +1,6 @@
 import { isAxiosError } from 'axios'
 import type { ApiErrorBody } from './types'
+import type { ErrorResponseWire } from './wire'
 
 /**
  * Lỗi API đã chuẩn hóa. Mọi lỗi từ backend đều được đổi về lớp này để component chỉ
@@ -48,6 +49,14 @@ interface FastApiValidationBody {
   detail: { loc: (string | number)[]; msg: string; type: string }[] | string
 }
 
+/** Cấu trúc lỗi của backend (core/errors.py): { error: { code, message, fields } }. */
+function isWireErrorBody(body: unknown): body is ErrorResponseWire {
+  if (typeof body !== 'object' || body === null || !('error' in body)) return false
+  const inner = (body as { error: unknown }).error
+  return typeof inner === 'object' && inner !== null && 'code' in inner && 'message' in inner
+}
+
+/** Cấu trúc cũ { code, message, details }, giữ để đọc được cả hai. */
 function isApiErrorBody(body: unknown): body is ApiErrorBody {
   return typeof body === 'object' && body !== null && 'code' in body && 'message' in body
 }
@@ -65,6 +74,16 @@ export function toApiError(error: unknown): ApiError {
     const retryHeader = error.response?.headers?.['retry-after']
     const retryAfter = retryHeader ? Number(retryHeader) : null
     const fallback = FALLBACK_MESSAGES[status] ?? FALLBACK_MESSAGES[500]!
+
+    if (isWireErrorBody(body)) {
+      return new ApiError({
+        status,
+        code: body.error.code,
+        message: body.error.message || fallback,
+        fieldErrors: body.error.fields ?? undefined,
+        retryAfter,
+      })
+    }
 
     if (isApiErrorBody(body)) {
       return new ApiError({

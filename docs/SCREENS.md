@@ -28,7 +28,7 @@ Xem từng màn thiết kế: `npm run design:extract` rồi mở `docs/design/s
 |---|---|---|---|---|---|---|
 | MH-06 | Giỏ hàng | `/cart` | 1 | UC24 (C8) | `GET /cart`<br>`PATCH /cart/items/{product_id}`<br>`DELETE /cart/items/{product_id}` | Giỏ rỗng · Dòng hết hàng hoặc ngừng bán, khóa nút Đặt hàng |
 | MH-07 | Đặt hàng | `/checkout` | 1 | UC25 (C9) | `POST /orders (tiêu đề Idempotency-Key)` | Lỗi theo trường · Hết hàng lúc đặt |
-| MH-08 | Thanh toán giả lập | `/payment/:paymentId` | 1 | UC26 (C10) | `GET /mock-pay/{payment_id}`<br>`POST /mock-pay/{payment_id}` | Đơn đã thanh toán |
+| MH-08 | Thanh toán trực tuyến | `/payment/:paymentId` | 1 | UC26 (C10) | `GET /mock-pay/{payment_id}`<br>`POST /mock-pay/{payment_id}` | Đơn đã thanh toán |
 | MH-09 | Kết quả đặt hàng | `/checkout/result/:orderId` | 1 | UC25, UC26 (C9, C10) | `GET /me/orders/{id}` | Thanh toán thất bại, đơn đã hủy |
 | MH-10 | Đơn hàng của tôi | `/account/orders`<br>`/account/orders/:orderId` | 1 | UC27 (C11) | `GET /me/orders`<br>`GET /me/orders/{id}`<br>`POST /me/orders/{id}/cancel` | Đơn không còn hủy được · Đơn đã hủy kèm lý do · Dòng đã đánh giá |
 | MH-11 | Viết đánh giá | `/account/order-items/:orderItemId/review` | 1 | UC10 (C6, A1) | `POST /order-items/{id}/review`<br>`PUT /reviews/{id}/aspect-feedback` | Không nhận ra khía cạnh nào · Hoàn tất |

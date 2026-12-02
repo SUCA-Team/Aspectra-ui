@@ -273,13 +273,13 @@ describe('Bổ sung của Bảng C.1: CSKH xem đơn, mật khẩu ban đầu, n
     await expectApiError(adminApi.listAuditLogs({}), 403)
   })
 
-  it('UC20: GET /admin/models trả C của từng khía cạnh và số nhãn đã hiệu chỉnh so với mốc 400', async () => {
+  it('UC20: GET /admin/models trả C của từng khía cạnh và số đánh giá có phần sửa so với mốc 780', async () => {
     await loginAs(ACCOUNTS.admin)
     const overview = await adminApi.listModels()
     expect(overview.items.map((m) => m.status)).toEqual(['retired', 'active', 'candidate'])
     expect(overview.aspect_priors).toHaveLength(10)
     expect(overview.aspect_priors.every((p) => p.c === 8)).toBe(true)
-    expect(overview.label_target).toBe(400)
+    expect(overview.label_target).toBe(780)
     expect(overview.corrected_labels).toBeLessThan(overview.label_target)
   })
 
@@ -290,15 +290,43 @@ describe('Bổ sung của Bảng C.1: CSKH xem đơn, mật khẩu ban đầu, n
     await expectApiError(adminApi.restoreModel(2, {}), 409, 'INVALID_TRANSITION')
   })
 
-  it('UC21: lịch chạy hằng ngày — đọc, đổi giờ, tắt; giờ sai định dạng → 422', async () => {
+  it('UC21: lịch chạy — đọc, đổi chu kỳ và giờ, tắt; TC-63 chu kỳ 0 ngày → 422', async () => {
     await loginAs(ACCOUNTS.admin)
-    expect(await adminApi.getSchedule()).toEqual({ enabled: true, time: '02:00' })
-    expect(await adminApi.updateSchedule({ enabled: true, time: '03:30' })).toEqual({
+    expect(await adminApi.getSchedule()).toMatchObject({
       enabled: true,
-      time: '03:30',
+      interval_days: 1,
+      run_time: '02:00',
     })
-    expect((await adminApi.updateSchedule({ enabled: false, time: '03:30' })).enabled).toBe(false)
-    await expectApiError(adminApi.updateSchedule({ enabled: true, time: '25:00' }), 422)
+    const updated = await adminApi.updateSchedule({
+      enabled: true,
+      interval_days: 7,
+      run_time: '03:30',
+    })
+    expect(updated).toMatchObject({ enabled: true, interval_days: 7, run_time: '03:30' })
+    expect(updated.next_run_at).toBeTruthy()
+    const off = await adminApi.updateSchedule({
+      enabled: false,
+      interval_days: 7,
+      run_time: '03:30',
+    })
+    expect(off.enabled).toBe(false)
+    expect(off.next_run_at).toBeNull()
+    await expectApiError(
+      adminApi.updateSchedule({ enabled: true, interval_days: 0, run_time: '03:30' }),
+      422,
+      'VALIDATION_ERROR',
+    )
+    await expectApiError(
+      adminApi.updateSchedule({ enabled: true, interval_days: 1, run_time: '25:00' }),
+      422,
+    )
+  })
+
+  it('UC21 luồng 1b, TC-62: còn lượt chờ công bố → chạy đánh giá mới bị 409 PUBLISH_PENDING', async () => {
+    await loginAs(ACCOUNTS.admin)
+    await adminApi.createRun({ scope: 'all' })
+    await adminApi.listRuns()
+    await expectApiError(adminApi.createRun({ scope: 'new' }), 409, 'PUBLISH_PENDING')
   })
 
   it('UC12: thẻ chỉ số, phân bố khen/chê/trung tính từng ô và trung vị điểm chê; period sai → 422', async () => {

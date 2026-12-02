@@ -3,7 +3,8 @@
  * ở MH-04 và MH-11. KHÔNG phản ánh chất lượng mô hình thật.
  */
 import type { AnalyzeAspect, AnalyzeResponse } from '@/api/types'
-import type { AspectCode, Polarity } from '@/constants/aspects'
+import type { AnalyzeResponseWire } from '@/api/wire'
+import { ASPECT_LABELS, type AspectCode, type Polarity } from '@/constants/aspects'
 
 /** Ngưỡng rà soát τ của phiên bản mô hình đầu tiên (báo cáo mục 5.3.6, Bảng 6.2). */
 export const MOCK_TAU = 0.8
@@ -40,4 +41,19 @@ export function fakeAnalyze(text: string): AnalyzeResponse {
     }
   }
   return { aspects: [...out.values()], truncated: text.length > 600, other_review: false }
+}
+
+/** Kết quả phân tích như `POST /analyze` của backend. */
+export function toAnalyzeWire(res: AnalyzeResponse): AnalyzeResponseWire {
+  return {
+    aspects: res.aspects.map((a) => ({
+      aspect_code: a.aspect,
+      name_vi: ASPECT_LABELS[a.aspect],
+      polarity: a.polarity,
+      confidence: a.confidence,
+      below_tau: a.below_tau,
+    })),
+    is_others: res.other_review,
+    truncated: res.truncated,
+  }
 }

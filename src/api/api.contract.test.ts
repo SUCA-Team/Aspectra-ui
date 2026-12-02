@@ -114,11 +114,22 @@ describe('Gợi ý theo khía cạnh (Bảng 5.54)', () => {
     expect(res.items[0]!.aspect_scores?.map((a) => a.aspect).sort()).toEqual(['BATTERY', 'CAMERA'])
   })
 
-  it('UC04 bước 5: xếp theo điểm giảm dần, vẫn dành chỗ cho sản phẩm chưa đủ dữ liệu', async () => {
+  it('UC04 bước 5: xếp theo điểm giảm dần; vị trí thứ 5 dành cho sản phẩm chưa đủ dữ liệu', async () => {
     const { items } = await recommendationApi.list({ aspects: ['BATTERY'], limit: 20 })
     const ranked = items.filter((i) => !i.insufficient_data).map((i) => Math.round(i.score * 100))
     expect(ranked).toEqual([...ranked].sort((a, b) => b - a))
-    expect(items.at(-1)!.insufficient_data).toBe(true)
+    expect(items[4]!.insufficient_data).toBe(true)
+  })
+
+  it('Q6: chọn nhiều khía cạnh, chỉ một khía cạnh thiếu dữ liệu là gắn cờ chưa đủ dữ liệu', async () => {
+    const { items } = await recommendationApi.list({ aspects: ['BATTERY', 'STORAGE'], limit: 20 })
+    for (const item of items) {
+      const someThin = item.aspect_scores.some((s) => !s.enough_data)
+      expect(item.insufficient_data).toBe(someThin)
+    }
+    expect(
+      items.some((i) => i.insufficient_data && i.aspect_scores.some((s) => s.enough_data)),
+    ).toBe(true)
   })
 
   it('BS-37: bằng điểm (0–100) thì sản phẩm nhiều lượt nhắc hơn đứng trước', async () => {
@@ -278,7 +289,7 @@ describe('Quy ước chung dưới Bảng 5.51 và danh mục mã lỗi Bảng C
     await expectApiError(recommendationApi.list({ aspects: [] }), 422, 'VALIDATION_ERROR')
   })
 
-  it('describeError có thông điệp và cách xử lý cho đủ 22 mã của Bảng C.2', () => {
+  it('describeError có thông điệp và cách xử lý cho mọi mã lỗi backend trả (Bảng C.2 đề xuất)', () => {
     const c2 = [
       'VALIDATION_ERROR',
       'TEXT_INVALID',
@@ -301,10 +312,20 @@ describe('Quy ước chung dưới Bảng 5.51 và danh mục mã lỗi Bảng C
       'NEGATIVE_STOCK',
       'RUN_IN_PROGRESS',
       'SAMPLE_CHECK_REQUIRED',
-      'RATE_LIMITED',
+      'TOO_MANY_REQUESTS',
+      'ROLE_NOT_ALLOWED',
+      'PUBLISH_PENDING',
+      'NO_ACTIVE_MODEL',
+      'INTERNAL_ERROR',
+      'CHECKOUT_RETRY',
     ]
     expect(Object.keys(ERROR_CATALOG).sort()).toEqual([...c2].sort())
-    const limited = new ApiError({ status: 429, code: 'RATE_LIMITED', message: '', retryAfter: 42 })
+    const limited = new ApiError({
+      status: 429,
+      code: 'TOO_MANY_REQUESTS',
+      message: '',
+      retryAfter: 42,
+    })
     expect(describeError(limited)).toEqual({
       message: 'Bạn đã thao tác quá nhiều lần. Vui lòng thử lại sau 42 giây.',
       action: 'retry_later',

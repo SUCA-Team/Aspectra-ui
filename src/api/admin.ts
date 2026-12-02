@@ -5,6 +5,7 @@
  * Endpoint Giai đoạn 2 (UC11, UC13, UC14, UC17, UC18, UC05, UC09) chưa khai báo ở đây.
  */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { toAdminUser, toDiff, toPage, toRun, toSchedule, toScheduleIn } from './adapters'
 import { catalogKeys } from './catalog'
 import { http } from './client'
 import type {
@@ -33,6 +34,7 @@ import type {
   UpdateUserRequest,
   UpsertProductRequest,
 } from './types'
+import type { DiffOutWire, PageWire, RunOutWire, ScheduleOutWire, UserOutWire } from './wire'
 
 export const adminApi = {
   // UC12
@@ -56,11 +58,13 @@ export const adminApi = {
       .then((r) => r.data),
   // UC19
   listUsers: (params: AdminUserListParams) =>
-    http.get<Page<AdminUser>>('/admin/users', { params }).then((r) => r.data),
+    http
+      .get<PageWire<UserOutWire>>('/admin/users', { params })
+      .then((r): Page<AdminUser> => toPage(r.data, toAdminUser)),
   createStaff: (body: CreateStaffRequest) =>
-    http.post<AdminUser>('/admin/users', body).then((r) => r.data),
+    http.post<UserOutWire>('/admin/users', body).then((r) => toAdminUser(r.data)),
   updateUser: (id: number, body: UpdateUserRequest) =>
-    http.patch<AdminUser>(`/admin/users/${id}`, body).then((r) => r.data),
+    http.patch<UserOutWire>(`/admin/users/${id}`, body).then((r) => toAdminUser(r.data)),
   listAuditLogs: (params: AuditLogListParams) =>
     http.get<Page<AuditLog>>('/admin/audit-logs', { params }).then((r) => r.data),
   // UC20, UC22
@@ -75,17 +79,25 @@ export const adminApi = {
   restoreModel: (id: number, body: ModelDecisionRequest) =>
     http.post<{ models: ModelVersion[] }>(`/admin/models/${id}/restore`, body).then((r) => r.data),
   // UC21, UC23
-  listRuns: () => http.get<AnalysisRun[]>('/admin/runs').then((r) => r.data),
+  /** Backend phân trang, tối đa 50 lượt mỗi trang; lịch sử ở MH-23 lấy 50 lượt mới nhất. */
+  listRuns: (): Promise<AnalysisRun[]> =>
+    http
+      .get<PageWire<RunOutWire>>('/admin/runs', { params: { size: 50 } })
+      .then((r) => r.data.items.map(toRun)),
   createRun: (body: CreateRunRequest) =>
-    http.post<AnalysisRun>('/admin/runs', body).then((r) => r.data),
-  getRunDiff: (id: number) => http.get<RunDiffReport>(`/admin/runs/${id}/diff`).then((r) => r.data),
+    http.post<RunOutWire>('/admin/runs', body).then((r) => toRun(r.data)),
+  getRunDiff: (id: number): Promise<RunDiffReport> =>
+    http.get<DiffOutWire>(`/admin/runs/${id}/diff`).then((r) => toDiff(r.data)),
   publishRun: (id: number, body: PublishRunRequest) =>
-    http.post<AnalysisRun>(`/admin/runs/${id}/publish`, body).then((r) => r.data),
+    http.post<RunOutWire>(`/admin/runs/${id}/publish`, body).then((r) => toRun(r.data)),
   rejectRun: (id: number, body: ModelDecisionRequest) =>
-    http.post<AnalysisRun>(`/admin/runs/${id}/reject`, body).then((r) => r.data),
-  getSchedule: () => http.get<RunSchedule>('/admin/runs/schedule').then((r) => r.data),
+    http.post<RunOutWire>(`/admin/runs/${id}/reject`, body).then((r) => toRun(r.data)),
+  getSchedule: (): Promise<RunSchedule> =>
+    http.get<ScheduleOutWire>('/admin/runs/schedule').then((r) => toSchedule(r.data)),
   updateSchedule: (body: RunSchedule) =>
-    http.put<RunSchedule>('/admin/runs/schedule', body).then((r) => r.data),
+    http
+      .put<ScheduleOutWire>('/admin/runs/schedule', toScheduleIn(body))
+      .then((r) => toSchedule(r.data)),
 }
 
 export const adminKeys = {
@@ -211,8 +223,9 @@ export function useAuditLogs(params: AuditLogListParams) {
 }
 
 // ───── UC20–UC23 ─────
-export function useModels() {
-  return useQuery({ queryKey: adminKeys.models, queryFn: adminApi.listModels })
+/** `enabled = false` khi backend chưa có GET /admin/models (BE-23). */
+export function useModels(enabled = true) {
+  return useQuery({ queryKey: adminKeys.models, queryFn: adminApi.listModels, enabled })
 }
 
 /** Đang có lượt chạy thì tự tải lại để cập nhật tiến độ (MH-23). */
@@ -237,7 +250,7 @@ export function useRunSchedule() {
   return useQuery({ queryKey: adminKeys.schedule, queryFn: adminApi.getSchedule })
 }
 
-/** Bật, tắt hoặc đổi giờ chạy hằng ngày (UC21). */
+/** Bật, tắt, đổi chu kỳ (ngày) hoặc giờ chạy (UC21). 422 khi chu kỳ ngoài 1–365. */
 export function useUpdateRunSchedule() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -255,7 +268,10 @@ function useInvalidateModelCycle() {
   }
 }
 
-/** 409 RUN_IN_PROGRESS khi đang có lượt khác chạy (UC21 luồng 1a). */
+/**
+ * 409 RUN_IN_PROGRESS khi đang có lượt khác chạy (UC21 luồng 1a); 409 PUBLISH_PENDING khi chạy
+ * đánh giá mới lúc còn lượt chờ công bố (luồng 1b).
+ */
 export function useCreateRun() {
   const onSuccess = useInvalidateModelCycle()
   return useMutation({ mutationFn: adminApi.createRun, onSuccess })

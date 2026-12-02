@@ -36,7 +36,10 @@ export interface ErrorDescription {
   action: ErrorAction
 }
 
-/** Bảng C.2 — giữ đúng thứ tự trong báo cáo để dễ đối chiếu. */
+/**
+ * Bảng C.2 đề xuất (BS-10), mã đúng như backend trả (core/errors.py và các service). Giữ thứ tự
+ * theo mã trạng thái để dễ đối chiếu.
+ */
 export const ERROR_CATALOG: Record<string, ErrorDescription & { status: number }> = {
   VALIDATION_ERROR: {
     status: 422,
@@ -52,6 +55,11 @@ export const ERROR_CATALOG: Record<string, ErrorDescription & { status: number }
     status: 422,
     message: 'Bạn không được tự khóa hoặc tự đổi vai trò của chính mình.',
     action: 'none',
+  },
+  ROLE_NOT_ALLOWED: {
+    status: 422,
+    message: 'Người mua tự đăng ký; quản trị viên chỉ tạo tài khoản nhân viên.',
+    action: 'fix_fields',
   },
   UNAUTHORIZED: {
     status: 401,
@@ -76,7 +84,7 @@ export const ERROR_CATALOG: Record<string, ErrorDescription & { status: number }
   },
   NOT_FOUND: { status: 404, message: 'Không tìm thấy nội dung bạn cần.', action: 'not_found' },
   PRODUCT_UNAVAILABLE: {
-    status: 404,
+    status: 409,
     message: 'Sản phẩm đã ngừng bán.',
     action: 'disable_action',
   },
@@ -123,15 +131,36 @@ export const ERROR_CATALOG: Record<string, ErrorDescription & { status: number }
     message: 'Đang có một lượt phân tích chạy. Vui lòng chờ lượt đó xong.',
     action: 'reload',
   },
+  PUBLISH_PENDING: {
+    status: 409,
+    message:
+      'Đang có lượt chạy lại toàn bộ chờ duyệt công bố. Hãy duyệt hoặc từ chối lượt đó trước.',
+    action: 'reload',
+  },
+  NO_ACTIVE_MODEL: {
+    status: 409,
+    message: 'Chưa có mô hình đang hoạt động.',
+    action: 'none',
+  },
   SAMPLE_CHECK_REQUIRED: {
     status: 409,
     message: 'Cần kiểm mẫu và xác nhận đã kiểm trước khi duyệt công bố.',
     action: 'none',
   },
-  RATE_LIMITED: {
+  TOO_MANY_REQUESTS: {
     status: 429,
     message: 'Bạn đã thao tác quá nhiều lần.',
     action: 'retry_later',
+  },
+  INTERNAL_ERROR: {
+    status: 500,
+    message: 'Hệ thống đang gặp sự cố. Vui lòng thử lại sau.',
+    action: 'none',
+  },
+  CHECKOUT_RETRY: {
+    status: 503,
+    message: 'Chưa tạo được đơn hàng. Vui lòng bấm đặt hàng lại; bạn sẽ không bị đặt trùng.',
+    action: 'none',
   },
 }
 
@@ -143,7 +172,7 @@ const BY_STATUS: Record<number, ErrorDescription> = {
   404: ERROR_CATALOG.NOT_FOUND!,
   409: { message: 'Dữ liệu vừa thay đổi. Vui lòng tải lại.', action: 'reload' },
   422: ERROR_CATALOG.VALIDATION_ERROR!,
-  429: ERROR_CATALOG.RATE_LIMITED!,
+  429: ERROR_CATALOG.TOO_MANY_REQUESTS!,
 }
 
 const FALLBACK: ErrorDescription = {
@@ -157,7 +186,7 @@ export function describeError(error: unknown): ErrorDescription {
   const base: ErrorDescription = known
     ? { message: known.message, action: known.action }
     : (BY_STATUS[error.status] ?? FALLBACK)
-  // RATE_LIMITED: báo thử lại sau số giây trong Retry-After.
+  // TOO_MANY_REQUESTS: báo thử lại sau số giây trong Retry-After.
   if (base.action === 'retry_later' && error.retryAfter) {
     return { ...base, message: `${base.message} Vui lòng thử lại sau ${error.retryAfter} giây.` }
   }

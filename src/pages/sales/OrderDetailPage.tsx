@@ -1,3 +1,4 @@
+import { BACKEND } from '@/config/backend'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import {
@@ -252,7 +253,8 @@ function StaffOrderView({ order, onReload }: { order: OrderDetail; onReload: () 
                           : ORDER_STATUS_LABELS[h.to_status]}
                     </strong>
                     <span className="text-sm text-muted">
-                      {formatDayTime(h.created_at)} · {h.actor}
+                      {formatDayTime(h.created_at)}
+                      {h.actor ? ` · ${h.actor}` : ''}
                       {h.note ? ` · ${h.note}` : ''}
                     </span>
                   </span>
@@ -308,7 +310,7 @@ function PaymentPanel({ order }: { order: OrderDetail }) {
           Đã hoàn tiền ngày {formatDate(order.refund.refunded_at)} bởi {order.refund.actor}.
         </p>
       )}
-      {needsRefund && !open && (
+      {needsRefund && !open && BACKEND.refund && (
         <button type="button" className="btn btn-out mt-1 self-start" onClick={() => setOpen(true)}>
           Đánh dấu đã hoàn tiền
         </button>

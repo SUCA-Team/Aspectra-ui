@@ -68,7 +68,7 @@ export default function AnalyzePage() {
       { text },
       {
         onError: (e) => {
-          if (e instanceof ApiError && e.code === 'RATE_LIMITED') {
+          if (e instanceof ApiError && e.code === 'TOO_MANY_REQUESTS') {
             const t = Date.now()
             setNow(t)
             setRetryUntil(t + (e.retryAfter ?? 60) * 1000)
@@ -83,7 +83,7 @@ export default function AnalyzePage() {
     analyze.error &&
     !(
       analyze.error instanceof ApiError &&
-      ['RATE_LIMITED', 'TEXT_INVALID'].includes(analyze.error.code)
+      ['TOO_MANY_REQUESTS', 'TEXT_INVALID'].includes(analyze.error.code)
     )
 
   return (

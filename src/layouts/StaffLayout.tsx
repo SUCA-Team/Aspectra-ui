@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useCurrentUser, useLogout, usePendingCommentCount, usePendingOrderCount } from '@/api'
 import { LogoMark, StoreIcon } from '@/components/icons'
+import { BACKEND } from '@/config/backend'
 import { PHASE2 } from '@/config/features'
 import { ROLE_LABELS, type StaffAreaId } from '@/constants/roles'
 import { STAFF_AREAS, type StaffNavItem } from './staff-nav'
@@ -11,7 +12,9 @@ import { STAFF_AREAS, type StaffNavItem } from './staff-nav'
  */
 export function StaffLayout({ area }: { area: StaffAreaId }) {
   const config = STAFF_AREAS[area]
-  const items = config.items.filter((item) => !item.feature || PHASE2[item.feature])
+  const items = config.items.filter(
+    (item) => (!item.feature || PHASE2[item.feature]) && (!item.needs || BACKEND[item.needs]),
+  )
   const { data: user } = useCurrentUser()
   const logout = useLogout()
   const navigate = useNavigate()

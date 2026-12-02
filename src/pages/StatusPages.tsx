@@ -33,6 +33,17 @@ export function ForbiddenPage() {
   )
 }
 
+/** Trang của chức năng mà backend thật chưa có API (src/config/backend.ts). Chạy mock không gặp. */
+export function BackendPendingPage() {
+  return (
+    <StatusBlock
+      code="Sắp có"
+      title="Chức năng đang được hoàn thiện"
+      text="Phần máy chủ của chức năng này chưa sẵn sàng. Vui lòng quay lại sau."
+    />
+  )
+}
+
 /** errorElement gốc của router — bắt lỗi render / lỗi tải route. */
 export function RouteErrorPage() {
   const error = useRouteError()

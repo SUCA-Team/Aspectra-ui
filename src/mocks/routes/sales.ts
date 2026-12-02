@@ -1,11 +1,7 @@
 /** Mock UC28 — xử lý đơn hàng của nhân viên bán hàng (Bảng 5.51). */
 import { http, HttpResponse } from 'msw'
-import type {
-  StaffOrderCounts,
-  StaffOrderSummary,
-  UpdateOrderStatusRequest,
-  UpdatePaymentRequest,
-} from '@/api/types'
+import type { StaffOrderCounts, UpdateOrderStatusRequest, UpdatePaymentRequest } from '@/api/types'
+import type { StaffOrderSummaryWire } from '@/api/wire'
 import {
   ORDER_STATUSES,
   PAYMENT_STATUSES,
@@ -45,7 +41,7 @@ export const salesHandlers = [
     const q = url.searchParams.get('q')?.trim().toUpperCase()
     // Đơn chờ thanh toán không hiện trong danh sách cần xử lý (UC28, quy tắc nghiệp vụ).
     const visible = db.orders.filter((o) => o.status !== 'pending_payment')
-    const list: StaffOrderSummary[] = visible
+    const list: StaffOrderSummaryWire[] = visible
       .filter((o) => (!status || o.status === status) && (!q || o.code.includes(q)))
       // waiting_longest: chờ lâu nhất trước; newest: mới nhất trước.
       .sort((a, b) =>
@@ -69,7 +65,7 @@ export const salesHandlers = [
       total: (o) => o.total,
       // Theo tiến trình xử lý đơn, không theo chữ cái.
       status: (o) => ORDER_STATUSES.indexOf(o.status),
-      payment: (o) => PAYMENT_STATUSES.indexOf(o.payment_status),
+      payment: (o) => PAYMENT_STATUSES.indexOf(o.payment_status ?? 'pending'),
     })
     if (invalidSort) return invalidSort
     return HttpResponse.json({ ...paginate(sorted, url), counts })

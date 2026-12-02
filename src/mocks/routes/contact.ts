@@ -23,7 +23,7 @@ export const contactHandlers = [
     db.contactHits = db.contactHits.filter((t) => now - t < 60_000)
     if (db.contactHits.length >= PER_MINUTE) {
       const retry = Math.ceil((60_000 - (now - db.contactHits[0]!)) / 1000)
-      return fail(429, 'RATE_LIMITED', 'Bạn đã gửi quá nhiều lần.', undefined, {
+      return fail(429, 'TOO_MANY_REQUESTS', 'Bạn đã gửi quá nhiều lần.', undefined, {
         'Retry-After': String(retry),
       })
     }

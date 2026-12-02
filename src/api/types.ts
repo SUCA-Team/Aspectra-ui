@@ -97,9 +97,11 @@ export interface ProductSummary {
   brand: Brand
   price: number
   image_url: string | null
+  /** 0 khi chưa có đánh giá (backend trả null). */
   avg_star: number
   review_count: number
-  stock: number
+  /** Danh sách sản phẩm của backend chưa trả tồn kho (BE-03); không có thì không hiện "Tạm hết hàng". */
+  stock?: number
   /** Chưa có khía cạnh nào đạt 8 lượt nhắc — trạng thái sản phẩm mới ở QT-03b. */
   is_new: boolean
   /**
@@ -118,6 +120,7 @@ export interface AspectHighlight {
 }
 
 export interface ProductDetail extends ProductSummary {
+  stock: number
   images: string[]
   description: string | null
   /** Thông số kỹ thuật, lưu JSONB — cấu trúc khác nhau giữa các dòng máy. */
@@ -275,8 +278,13 @@ export interface CurrentUser {
 
 // ───────────────────────── Giỏ hàng (UC24) ─────────────────────────
 
+/** Sản phẩm trong dòng giỏ: backend trả phẳng trên dòng, `brand.name` có thể rỗng. */
+export type CartProduct = Pick<ProductSummary, 'id' | 'name' | 'brand' | 'price' | 'image_url'> & {
+  stock: number
+}
+
 export interface CartLine {
-  product: ProductSummary
+  product: CartProduct
   quantity: number
   /** Đơn giá hiện hành (UC24 bước 5). */
   unit_price: number
@@ -334,7 +342,10 @@ export interface MockPayment {
   order_id: number
   order_code: string
   amount: number
+  /** Nội dung chuyển khoản hiển thị cho người mua: mã đơn. */
   transfer_content: string
+  /** Chuỗi mã hóa trong mã QR (backend: `qr_content`). */
+  qr_content: string
   status: PaymentStatus
 }
 
@@ -371,6 +382,8 @@ export interface OrderItem {
   image_url?: string | null
   /** Có quyền viết đánh giá (đơn đã giao, dòng chưa có đánh giá). */
   can_review: boolean
+  reviewed: boolean
+  /** Backend chưa trả (BE-07). */
   review_id: number | null
 }
 
@@ -381,7 +394,8 @@ export interface OrderItem {
 export interface OrderStatusEvent {
   from_status: OrderStatus | null
   to_status: OrderStatus
-  actor: string
+  /** Backend chưa trả người thực hiện (BE-07). */
+  actor?: string | null
   note?: string | null
   created_at: string
 }
@@ -404,9 +418,11 @@ export interface OrderSummary {
   status: OrderStatus
   payment_method: PaymentMethod
   payment_status: PaymentStatus
-  /** [GIẢ ĐỊNH] MH-10 hiện tên sản phẩm đầu và số dòng ở danh sách. */
-  item_count?: number
+  /** Tổng số máy trong đơn (cộng số lượng các dòng). */
+  item_count: number
+  /** MH-10 hiện tên sản phẩm đầu và số dòng; backend chưa trả (BE-08). */
   first_item_name?: string
+  line_count?: number
 }
 
 /** GET /me/orders/{id} và GET /admin/orders/{id}. */
@@ -418,10 +434,10 @@ export interface OrderDetail extends OrderSummary {
   cancel_reason: string | null
   history: OrderStatusEvent[]
   /**
-   * [GIẢ ĐỊNH] Mã thanh toán của đơn, để người mua thanh toán lại đơn đang chờ thanh toán
-   * (UC26 luồng 7b) — Bảng 5.51 chưa trả trường này (BS-36).
+   * Mã thanh toán của đơn, để người mua thanh toán lại đơn đang chờ thanh toán (UC26 luồng 7b,
+   * BS-36). Backend đã trả; null khi đơn chưa có thanh toán.
    */
-  payment_id: number
+  payment_id: number | null
   /** Chỉ có sau khi nhân viên đánh dấu đã hoàn tiền. */
   refund: RefundRecord | null
 }
@@ -775,6 +791,7 @@ export interface AdminUser {
   full_name: string
   role: UserRole
   is_locked: boolean
+  created_at?: string
   last_login_at?: string | null
 }
 
@@ -863,6 +880,8 @@ export interface ModelDecisionRequest {
 export interface AnalysisRun {
   id: number
   model_id: number
+  /** Backend chưa trả (BE-13); không có thì giao diện tra trong danh sách phiên bản. */
+  model_name?: string | null
   status: RunStatus
   /** Lượt chạy lại toàn bộ dữ liệu (đi qua hai điểm duyệt) hay lượt chỉ gồm đánh giá mới. */
   full_rerun: boolean
@@ -896,8 +915,8 @@ export interface RunDiffReport {
     before: Polarity
     after: Polarity
   }[]
-  /** Sản phẩm vào (entered = true) hoặc ra khỏi trạng thái chưa đủ dữ liệu. */
-  enough_data_changes: { product_id: number; name: string; entered: boolean }[]
+  /** Ô (sản phẩm, khía cạnh) vào (entered = true) hoặc ra khỏi trạng thái chưa đủ dữ liệu. */
+  enough_data_changes: { name: string; aspect?: AspectCode; entered: boolean }[]
 }
 
 export interface PublishRunRequest {
@@ -905,9 +924,13 @@ export interface PublishRunRequest {
   note?: string
 }
 
-/** GET, PUT /admin/runs/schedule: chạy hằng ngày vào một giờ cố định; lượt theo lịch scope = new. */
+/** GET, PUT /admin/runs/schedule: chạy mỗi `interval_days` ngày vào một giờ; lượt theo lịch scope = new. */
 export interface RunSchedule {
   enabled: boolean
-  /** "HH:mm". */
-  time: string
+  /** 1–365; 1 là hằng ngày. */
+  interval_days: number
+  /** "HH:mm", giờ Việt Nam. */
+  run_time: string
+  /** Máy chủ tính; null khi lịch tắt. */
+  next_run_at?: string | null
 }

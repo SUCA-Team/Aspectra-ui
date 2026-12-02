@@ -1,6 +1,7 @@
 /** Mock UC01–UC04, UC06: danh mục, chi tiết, thống kê khía cạnh, đánh giá, gợi ý, phân tích tức thời. */
 import { delay, http, HttpResponse } from 'msw'
-import type { AnalyzeRequest, AspectStat, ProductSort, Recommendation, Review } from '@/api/types'
+import type { AnalyzeRequest, AspectStat, ProductSort, Review } from '@/api/types'
+import type { AspectOutWire, RecommendationWire, ReviewOutWire } from '@/api/wire'
 import {
   ANALYZE_MAX_LENGTH,
   ASPECT_CODES,
@@ -9,7 +10,7 @@ import {
   type Polarity,
 } from '@/constants/aspects'
 import { isServiceTarget, SERVICE_TARGETS } from '@/constants/moderation'
-import { fakeAnalyze } from '../analyzer'
+import { fakeAnalyze, toAnalyzeWire } from '../analyzer'
 import { BRANDS } from '../data/catalog'
 import { db } from '../db'
 import {
@@ -21,6 +22,7 @@ import {
   paginate,
   publishedStats,
   readJson,
+  toAspectsWire,
   toDetail,
   toSummary,
 } from '../http'
@@ -44,6 +46,24 @@ function reviewsOf(productId: number, target: string): Review[] {
     )
     .map(({ product_id: _p, order_item_id: _o, ...review }): Review => review)
     .sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''))
+}
+
+/**
+ * Đánh giá như backend (`ReviewOut`): ngày đăng, nhãn chỉ gồm các nhãn đạt ngưỡng τ (giống thống kê),
+ * kèm `source` (BE-06) và `feedback_target` (Giai đoạn 2).
+ */
+function toReviewWire(r: Review): ReviewOutWire {
+  return {
+    id: r.id,
+    content: r.content,
+    star: r.star,
+    posted_at: r.created_at ? r.created_at.slice(0, 10) : null,
+    labels: r.aspects
+      .filter((a) => !a.below_tau)
+      .map((a) => ({ aspect_code: a.aspect, polarity: a.polarity })),
+    source: r.source,
+    feedback_target: r.feedback_target ?? null,
+  }
 }
 
 /** Chỉ các hạng đầu được ghi "Được xếp cao", và không lấn xuống nửa dưới bảng (BS-37). */
@@ -126,7 +146,7 @@ export const catalogHandlers = [
   http.get(api('/products/:id/aspects'), ({ params }) => {
     const product = findProduct(Number(params.id))
     if (!product) return notFound()
-    return HttpResponse.json(publishedStats(product))
+    return HttpResponse.json(toAspectsWire(product))
   }),
 
   http.get(api('/products/:id/reviews'), async ({ params, request }) => {
@@ -151,17 +171,22 @@ export const catalogHandlers = [
     const filtered =
       aspect || polarity
         ? pool.filter((r) =>
+            // Như backend: chỉ lọc theo nhãn đạt ngưỡng τ, cùng tập nhãn với thống kê.
             r.aspects.some(
-              (t) => (!aspect || t.aspect === aspect) && (!polarity || t.polarity === polarity),
+              (t) =>
+                !t.below_tau &&
+                (!aspect || t.aspect === aspect) &&
+                (!polarity || t.polarity === polarity),
             ),
           )
         : pool
-    return HttpResponse.json(paginate(filtered, url, 10))
+    const page = paginate(filtered, url, 10)
+    return HttpResponse.json({ ...page, items: page.items.map(toReviewWire) })
   }),
 
   http.get(api('/aspects'), () =>
-    HttpResponse.json(
-      ASPECT_CODES.map((code, i) => ({ code, name: ASPECT_LABELS[code], display_order: i + 1 })),
+    HttpResponse.json<AspectOutWire[]>(
+      ASPECT_CODES.map((code, i) => ({ code, name_vi: ASPECT_LABELS[code], sort_order: i + 1 })),
     ),
   ),
 
@@ -189,19 +214,20 @@ export const catalogHandlers = [
           stats,
           score,
           mentions: stats.reduce((sum, s) => sum + s.n_total, 0),
-          insufficient: stats.every((s) => !s.enough_data),
+          // Chưa đủ dữ liệu khi ít nhất một khía cạnh đã chọn dưới 8 lượt nhắc, như backend (Q6).
+          insufficient: stats.some((s) => !s.enough_data),
         }
       })
     type Item = (typeof items)[number]
-    const toRecommendation = (item: Item, inTopGroup: boolean): Recommendation => ({
+    const toRecommendation = (item: Item, inTopGroup: boolean): RecommendationWire => ({
       product: item.product,
       score: item.score,
-      insufficient_data: item.insufficient,
+      enough_data: !item.insufficient,
       explanation: explain(item.stats, inTopGroup),
-      aspect_scores: item.stats.map((s) => ({
-        aspect: s.aspect,
+      aspects: item.stats.map((s) => ({
+        code: s.aspect,
         smoothed_score: s.smoothed_score,
-        n_pos: s.n_pos,
+        positive_rate: s.n_total > 0 ? s.n_pos / s.n_total : null,
         n_total: s.n_total,
         enough_data: s.enough_data,
       })),
@@ -214,17 +240,21 @@ export const catalogHandlers = [
       .filter((i) => !i.insufficient)
       .sort((a, b) => shownScore(b) - shownScore(a) || b.mentions - a.mentions || b.score - a.score)
     const topCount = Math.min(TOP_RANKS, Math.ceil(ranked.length / 2))
-    // Vị trí dành cho sản phẩm mới (Bảng 5.52): ưu tiên sản phẩm mới về trước.
+    // Sản phẩm chưa đủ dữ liệu: ưu tiên sản phẩm mới về trước.
     const fresh = items
       .filter((i) => i.insufficient)
       .sort((a, b) => Number(b.product.is_new) - Number(a.product.is_new))
-    const reserved = Math.min(fresh.length, Math.max(1, Math.floor(limit * 0.2)))
-    return HttpResponse.json({
-      items: [
-        ...ranked.slice(0, limit - reserved).map((i, idx) => toRecommendation(i, idx < topCount)),
-        ...fresh.slice(0, reserved).map((i) => toRecommendation(i, false)),
-      ],
-    })
+    // Như backend (UC04 bước 5, RECOMMEND_EXPLORE_EVERY = 5): cứ vị trí thứ 5, 10… dành cho sản
+    // phẩm chưa đủ dữ liệu; hết loại nào thì lấp bằng loại còn lại.
+    const out: RecommendationWire[] = []
+    let r = 0
+    let f = 0
+    while (out.length < limit && (r < ranked.length || f < fresh.length)) {
+      const explore = f < fresh.length && (r >= ranked.length || (out.length + 1) % 5 === 0)
+      if (explore) out.push(toRecommendation(fresh[f++]!, false))
+      else out.push(toRecommendation(ranked[r]!, r++ < topCount))
+    }
+    return HttpResponse.json(out)
   }),
 
   http.post(api('/analyze'), async ({ request }) => {
@@ -242,12 +272,18 @@ export const catalogHandlers = [
     while (db.analyzeHits.length && now - db.analyzeHits[0]! > 60_000) db.analyzeHits.shift()
     if (db.analyzeHits.length >= 10) {
       const retry = Math.ceil((60_000 - (now - db.analyzeHits[0]!)) / 1000)
-      return fail(429, 'RATE_LIMITED', 'Bạn đã phân tích quá 10 lần trong một phút.', undefined, {
-        'Retry-After': String(retry),
-      })
+      return fail(
+        429,
+        'TOO_MANY_REQUESTS',
+        'Bạn đã phân tích quá 10 lần trong một phút.',
+        undefined,
+        {
+          'Retry-After': String(retry),
+        },
+      )
     }
     db.analyzeHits.push(now)
     await delay(350)
-    return HttpResponse.json(fakeAnalyze(text))
+    return HttpResponse.json(toAnalyzeWire(fakeAnalyze(text)))
   }),
 ]

@@ -1,3 +1,4 @@
+import { BACKEND } from '@/config/backend'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import {
@@ -291,7 +292,9 @@ function ResultItem({ review, highlight }: { review: ReviewSearchItem; highlight
           {open && <OrderSummaryBox reviewId={review.id} />}
         </div>
       )}
-      {PHASE2.moderation && user?.role === 'cs_agent' && <QueueRow review={review} />}
+      {PHASE2.moderation && BACKEND.moderation && user?.role === 'cs_agent' && (
+        <QueueRow review={review} />
+      )}
     </article>
   )
 }

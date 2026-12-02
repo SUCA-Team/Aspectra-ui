@@ -1,3 +1,4 @@
+import { BACKEND } from '@/config/backend'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
@@ -123,6 +124,18 @@ function EmailForm() {
         >
           Gửi email khác
         </button>
+      </section>
+    )
+  }
+
+  // Backend chưa có POST /contact (BE-26): chỉ hiện các kênh liên hệ.
+  if (!BACKEND.contact) {
+    return (
+      <section className="blk flex flex-col gap-2 p-6">
+        <h2 className="h2">Gửi email</h2>
+        <p className="m-0 text-ink-2">
+          Biểu mẫu gửi email đang được hoàn thiện. Bạn liên hệ cửa hàng qua hotline hoặc Zalo.
+        </p>
       </section>
     )
   }

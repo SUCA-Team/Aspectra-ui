@@ -7,7 +7,7 @@ export const contactApi = {
   send: (body: ContactRequest) => http.post<ContactResponse>('/contact', body).then((r) => r.data),
 }
 
-/** 422 theo từng trường; 429 RATE_LIMITED khi gửi quá nhiều trong một phút. */
+/** 422 theo từng trường; 429 TOO_MANY_REQUESTS khi gửi quá nhiều trong một phút. */
 export function useSendContact() {
   return useMutation({ mutationFn: contactApi.send })
 }

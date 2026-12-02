@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { ApiError, useMyOrder, type OrderDetail } from '@/api'
 import { OrderStatusBadge, PaymentStatusBadge } from '@/components/orders/StatusBadge'
 import { ErrorNote } from '@/components/ui/ErrorNote'
+import { BACKEND } from '@/config/backend'
 import { directCheckoutPath } from '@/lib/checkout'
 import { formatVnd } from '@/lib/format'
 import { NotFoundPage } from '@/pages/StatusPages'
@@ -93,7 +94,7 @@ function Result({ order }: { order: OrderDetail }) {
               Xem đơn đã hủy
             </Link>
           </>
-        ) : waiting ? (
+        ) : waiting && order.payment_id !== null ? (
           <>
             <Link to={`/payment/${order.payment_id}`} className="btn btn-sun btn-lg">
               Thanh toán ngay
@@ -130,6 +131,7 @@ function Row(props: { label: string; children: ReactNode; last?: boolean }) {
 
 /** Đặt lại đúng các sản phẩm của đơn đã hủy, không kèm hàng đang có trong giỏ. */
 function ReorderButton({ order }: { order: OrderDetail }) {
+  if (!BACKEND.directOrder) return null
   return (
     <Link to={directCheckoutPath(order.items)} className="btn btn-pri btn-lg">
       Đặt lại đơn hàng

@@ -1,3 +1,4 @@
+import { BACKEND } from '@/config/backend'
 import { useSearchParams } from 'react-router'
 import { useProductReviews } from '@/api'
 import { ReviewItem } from '@/components/review/ReviewItem'
@@ -13,7 +14,7 @@ import { useListParams } from '@/lib/use-list'
  * nào thì không hiện mục này.
  */
 export function ServiceFeedback({ productId }: { productId: number }) {
-  return PHASE2.moderation ? <Section productId={productId} /> : null
+  return PHASE2.moderation && BACKEND.serviceFeedback ? <Section productId={productId} /> : null
 }
 
 function Section({ productId }: { productId: number }) {

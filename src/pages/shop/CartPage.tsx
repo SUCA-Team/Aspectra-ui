@@ -202,9 +202,11 @@ function CartLineRow({ line }: { line: CartLine }) {
         />
       </Link>
       <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-2.5">
-        <span className="text-[13px] tracking-[0.1em] text-muted uppercase">
-          {product.brand.name}
-        </span>
+        {product.brand.name && (
+          <span className="text-[13px] tracking-[0.1em] text-muted uppercase">
+            {product.brand.name}
+          </span>
+        )}
         <h2 className="-mt-1 mb-0 text-lg leading-tight font-bold">
           <Link to={`/products/${product.id}`}>{product.name}</Link>
         </h2>

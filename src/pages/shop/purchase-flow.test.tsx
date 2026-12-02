@@ -110,7 +110,7 @@ describe('MH-06 → MH-09 Luồng đặt hàng', () => {
     expect(text()).toContain('12.610.000 ₫') // 2 × 6.290.000 + 30.000
   })
 
-  it('trực tuyến: đặt hàng → trang thanh toán có nhãn môi trường giả lập → thành công', async () => {
+  it('trực tuyến: đặt hàng → trang thanh toán (không ghi giả lập) → xác nhận đã thanh toán', async () => {
     await buyerWithCart([[A51, 1]])
     const router = await renderAt('/checkout')
     await waitFor(() => text().includes('Thông tin đặt hàng'))
@@ -118,11 +118,12 @@ describe('MH-06 → MH-09 Luồng đặt hàng', () => {
     await act(async () => input('input[value=mock_online]').click())
     await submit('Đặt hàng và thanh toán')
     await waitFor(() => router.state.location.pathname.startsWith('/payment/'))
-    await waitFor(() => text().includes('MÔI TRƯỜNG GIẢ LẬP.'))
-    expect(view().querySelector('[aria-label="Mã QR minh họa"]')).not.toBeNull()
+    await waitFor(() => text().includes('Quét mã để thanh toán'))
+    expect(text()).not.toMatch(/giả lập|mô phỏng/)
+    expect(view().querySelector('[aria-label="Mã QR thanh toán"]')).not.toBeNull()
     expect(text()).toContain('6.320.000 ₫')
 
-    await submit('✓ Thanh toán thành công')
+    await submit('Xác nhận đã thanh toán')
     await waitFor(() => text().includes('Đặt hàng thành công'))
     expect(text()).toContain('✓ Đã thanh toán')
   })
@@ -135,8 +136,8 @@ describe('MH-06 → MH-09 Luồng đặt hàng', () => {
       { headers: { 'Idempotency-Key': 'fail-1' } },
     )
     const router = await renderAt(order.redirect_url)
-    await waitFor(() => text().includes('✕ Thanh toán thất bại'))
-    await submit('✕ Thanh toán thất bại')
+    await waitFor(() => text().includes('Hủy giao dịch'))
+    await submit('Hủy giao dịch')
     await waitFor(() => text().includes('Thanh toán không thành công'))
     expect(text()).toContain('Đã hủy')
 
@@ -181,7 +182,7 @@ describe('MH-06 → MH-09 Luồng đặt hàng', () => {
     await http.post(`/mock-pay/${order.redirect_url.split('/').at(-1)}`, { success: true })
     await renderAt(order.redirect_url)
     await waitFor(() => text().includes('đã được thanh toán'))
-    expect(text()).not.toContain('✓ Thanh toán thành công')
+    expect(text()).not.toContain('Xác nhận đã thanh toán')
   })
 
   it('đặt hàng đúng lúc người khác mua chiếc cuối → 409: báo chưa tạo đơn, về giỏ thấy dòng bị đánh dấu', async () => {

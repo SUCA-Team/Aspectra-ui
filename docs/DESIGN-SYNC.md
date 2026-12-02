@@ -22,7 +22,7 @@ Bản 22:30 sửa mục 5.3.8 và Bảng D.1 theo board, nên phần lớn ngôn
   - Lưới danh mục 5 cột, 20 sản phẩm mỗi trang, phân trang theo số.
   - Giá màu đỏ `#D92D20`.
 - **Màu sắc:** khớp D.1 gồm màu chủ đạo, chữ, nền, sidebar quản trị, ba màu cảm xúc. Kiểu "chưa đủ dữ liệu" dùng viền nét đứt và nền sọc chéo.
-- **Ghi chú giả lập:** chân trang có một dòng nhắc thanh toán trực tuyến là giả lập. MH-08 mang nhãn môi trường giả lập, mã QR minh họa, hai nút "Thanh toán thành công" và "Thanh toán thất bại".
+- **Ghi chú giả lập:** từ 02/12 (Q4, theo v4.10.9) không còn ghi giả lập trên màn nào: chân trang bỏ dòng nhắc, MH-08 bỏ nhãn môi trường giả lập, hai nút đổi thành "Xác nhận đã thanh toán" và "Hủy giao dịch". Board vẫn vẽ theo bản cũ, cần sửa.
 - **Danh sách màn:** đủ 23 màn MH-01 → MH-23, cùng tên và cùng phân vai.
 - **Khu quản trị:** dùng chung một bố cục, menu chỉ hiện mục của vai trò kèm số đang chờ. MH-15 tách bản GĐ1 và GĐ2. MH-23 có hai điểm duyệt và bước xác nhận đã kiểm mẫu.
 
@@ -64,7 +64,7 @@ Giữ nguyên theo D.1: phông Be Vietnam Pro, bo góc, cỡ nút và vùng ch�
 | Khu mua sắm | Khung trang gồm đầu trang, danh mục, chân trang (mục 5.3.8). | Không có nút nổi. Code (01/12): nút Liên hệ và Lên đầu ở góc phải dưới; hàng cuối chân trang dồn trái để không bị che (BS-46). |
 | Mọi danh sách | Phân trang 20 sản phẩm ở MH-01; `size` tối đa 50. | Phân trang không cho đổi số dòng. Code (30/11): chọn số dòng mỗi trang (10, 20, 50; MH-03 là 5, 10, 20). |
 | MH-12, MH-15 → MH-18, MH-21 → MH-23 | Chỉ MH-12 có sắp xếp theo thời gian chờ. | Tiêu đề cột không bấm được. Code (30/11): bấm tiêu đề cột hoặc dùng ô "Sắp xếp" để xếp hai chiều theo mọi cột (BS-42). |
-| Chân trang | Một dòng nhắc thanh toán trực tuyến là giả lập (mục 5.3.8). | "Sản phẩm học thuật, thanh toán trực tuyến là giả lập." Phần "Sản phẩm học thuật" là ghi chú trình diễn, nằm ngoài ngoại lệ duy nhất. |
+| Chân trang | Không ghi giả lập (v4.10.9 mục 4.1.4, Q4). | "Sản phẩm học thuật, thanh toán trực tuyến là giả lập." Cần bỏ cả câu. |
 | MH-02 | Không hiện tên người viết; đánh giá của người mua trên hệ thống có nhãn **Đã mua hàng** (Bảng 5.52). | Hiện tên viết tắt, ví dụ "Trần Minh K."; nhãn ghi "✓ Đã mua tại Aspectra". |
 | MH-02 | Biểu đồ mười khía cạnh kèm số lượt nhắc (Bảng 5.52). | Mười thanh ngang cùng kiểu, số lượt ghi một cột. Code (01/12): mỗi khía cạnh có biểu tượng, tỉ lệ khen lớn, số lượt ở hai đầu thanh; bên phải là tấm kính đọc kỹ khía cạnh đang chọn, kèm câu đánh giá thật (BS-51). Màu khen, chê, trung tính và kiểu chưa đủ dữ liệu giữ theo D.1. |
 | MH-02 | Bảng 5.8: phản hồi về người bán, vận chuyển, nền tảng hiển thị ở mục riêng. | Chưa vẽ. Code (30/11): mục "Phản hồi về dịch vụ" dưới danh sách đánh giá (BS-44). |
@@ -77,7 +77,7 @@ Giữ nguyên theo D.1: phông Be Vietnam Pro, bo góc, cỡ nút và vùng ch�
 | MH-06 | Đánh dấu dòng *hết hàng hoặc ngừng bán*. | Chỉ vẽ dòng hết hàng. |
 | MH-07 | `POST /orders` nhận họ tên, số điện thoại, địa chỉ (một chuỗi), ghi chú, phương thức thanh toán. | Có thêm danh xưng Anh/Chị, email, chọn phường/xã từ danh sách, "Lưu địa chỉ cho lần sau". Code bỏ các ô không có trong API; phường/xã nhập dạng chữ rồi ghép thành địa chỉ. |
 | MH-07 | UC25 đặt cả giỏ; chưa có Mua ngay. | Mua ngay dẫn tới trang đặt hàng chung. Code (30/11): `/checkout?buy=…` chỉ đặt sản phẩm được chọn, bước đầu ghi "Chọn sản phẩm", có dòng nhắc giỏ hàng giữ nguyên (BS-45). |
-| MH-07 | Chỉ chân trang và MH-08 được ghi giả lập (mục 5.3.8). | Phương thức thanh toán trực tuyến gắn nhãn "Giả lập" và câu "Ở đồ án đây là cổng giả lập, không trừ tiền thật". |
+| MH-07 | Không màn nào ghi giả lập (v4.10.9 mục 4.1.4, Q4). | Phương thức thanh toán trực tuyến gắn nhãn "Giả lập" và câu "Ở đồ án đây là cổng giả lập, không trừ tiền thật". |
 | MH-08 | Rời trang thì đơn giữ trạng thái chờ thanh toán, không có thời hạn (UC26 luồng 7b). | "Giữ hàng đến 22:56 (15 phút)". |
 | MH-09 | GĐ1 chưa có chức năng gửi email (UC19, Bảng 8.2). | "Chúng tôi sẽ xác nhận đơn … và gửi thông báo qua email." Code ghi "theo dõi trạng thái ở Đơn hàng của tôi". |
 | MH-10 | `order_status` có 6 giá trị. | Tab lọc thiếu "Chờ thanh toán" và "Đã xác nhận". |
@@ -92,7 +92,7 @@ Giữ nguyên theo D.1: phông Be Vietnam Pro, bo góc, cỡ nút và vùng ch�
 | MH-19 | Ba nhóm, bốn thao tác; chưa có trạng thái đang xử lý. | Ba tab theo nhóm, xử lý ngay không cần nhận. Code (30/11): ba trạng thái cần xử lý, đang xử lý, đã xử lý làm tab chính, nhóm thành bộ lọc; phải nhận rồi mới xử lý; có trả lại, nhận thay, lịch sử (BS-43). |
 | MH-21 | Tạo tài khoản nhân viên **với mật khẩu ban đầu**; lời mời qua email là GĐ2 (UC19). | Nút "Tạo và gửi lời mời". |
 | MH-21 | `GET /admin/users` lọc theo một vai trò, chưa có tìm kiếm. | Ô tìm theo tên hoặc email, tab "Nhân viên" gộp bốn vai trò. Code bỏ hai phần này. |
-| MH-22 | τ = 0,80; chỉ số ngoài ngưỡng được đánh dấu; số nhãn đã hiệu chỉnh so với **mốc 400** (QT-04). | Ghi τ = 0,70; chưa vẽ trạng thái đánh dấu; chưa có mốc 400. |
+| MH-22 | τ = 0,80; chỉ số ngoài ngưỡng được đánh dấu; số đánh giá có phần người viết sửa so với **mốc 780** (v4.10.9, Q5). | Ghi τ = 0,70; chưa vẽ trạng thái đánh dấu; chưa có mốc 780. |
 | MH-22 | `GET /admin/models` trả chỉ số, tham số, C, số nhãn đã hiệu chỉnh. | Cột "Dữ liệu huấn luyện", thẻ "Đánh giá mới chờ phân tích"; mốc ghi "412 / 500". |
 | MH-23 | **Đặt lịch** chạy hằng ngày: bật, tắt hoặc đổi giờ (UC21). | Chỉ hiển thị dòng "Lịch tự động: 02:00 hằng ngày", chưa có thao tác bật, tắt, đổi giờ. |
 | MH-23 | `GET /admin/runs` không trả người duyệt. | Cột "Người duyệt" trong lịch sử lượt chạy. Code bỏ cột này; người duyệt xem ở nhật ký thao tác (MH-21). |

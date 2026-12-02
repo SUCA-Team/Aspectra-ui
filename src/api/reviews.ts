@@ -3,6 +3,7 @@
  * UC16 — tra cứu đánh giá (CSKH, quản lý ngành hàng).
  */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { toWriteReview } from './adapters'
 import { http } from './client'
 import { orderKeys } from './orders'
 import type {
@@ -13,12 +14,14 @@ import type {
   ReviewSearchItem,
   ReviewSearchParams,
   WriteReviewRequest,
-  WriteReviewResponse,
 } from './types'
+import type { WriteReviewResponseWire } from './wire'
 
 export const reviewsApi = {
   write: (orderItemId: number, body: WriteReviewRequest) =>
-    http.post<WriteReviewResponse>(`/order-items/${orderItemId}/review`, body).then((r) => r.data),
+    http
+      .post<WriteReviewResponseWire>(`/order-items/${orderItemId}/review`, body)
+      .then((r) => toWriteReview(r.data)),
   submitAspectFeedback: (reviewId: number, body: AspectFeedbackRequest) =>
     http
       .put<AspectFeedbackResponse>(`/reviews/${reviewId}/aspect-feedback`, body)

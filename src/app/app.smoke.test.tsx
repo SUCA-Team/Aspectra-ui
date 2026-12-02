@@ -18,16 +18,13 @@ const EMAIL_BY_ROLE: Record<UserRole, string> = {
 }
 
 describe('App smoke test', () => {
-  it('trang chủ: layout mua sắm, hãng từ GET /brands; ghi chú duy nhất là dòng nhắc thanh toán giả lập ở chân trang (mục 5.3.8)', async () => {
+  it('trang chủ: layout mua sắm, hãng từ GET /brands; không có ghi chú giả lập nào (mục 4.1.4, Q4)', async () => {
     await renderAt('/')
     await waitFor(() => hasScreen('MH-01'))
     expect(text()).toContain('Aspectra')
     expect(text()).toContain('Điều khoản sử dụng')
-    const notice = view().querySelector('[data-testid="payment-notice"]')!
-    expect(notice.textContent).toMatch(/Thanh toán trực tuyến là giả lập/)
-    expect(notice.getAttribute('href')).toBe('/terms#thanh-toan')
-    // Ngoài dòng nhắc ở chân trang, màn hình không có ghi chú trình diễn nào khác.
-    expect(text().replace(notice.textContent!, '')).not.toMatch(/mô phỏng|giả lập/)
+    // Tính chất mô phỏng, giả lập chỉ công bố ở trang Điều khoản (v4.10.9 mục 4.1.4).
+    expect(text()).not.toMatch(/mô phỏng|giả lập/)
     await waitFor(() => text().includes('Vsmart'))
   })
 

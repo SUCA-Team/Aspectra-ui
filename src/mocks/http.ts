@@ -1,13 +1,18 @@
-/** Tiện ích dùng chung cho các handler mock: đường dẫn, lỗi chuẩn, phân trang, xác thực vai trò. */
+/**
+ * Tiện ích dùng chung cho các handler mock: đường dẫn, lỗi chuẩn, phân trang, xác thực vai trò.
+ * Phản hồi theo đúng cấu trúc của backend (`src/api/wire.ts`), kể cả phần backend chưa có.
+ */
 import { HttpResponse } from 'msw'
+import type { AspectStat, ProductDetail } from '@/api/types'
 import type {
-  ApiErrorBody,
-  AspectHighlight,
-  AspectStat,
-  ProductDetail,
-  ProductSummary,
-} from '@/api/types'
+  AspectHighlightWire,
+  ErrorResponseWire,
+  ProductAspectsWire,
+  ProductCardWire,
+  ProductDetailWire,
+} from '@/api/wire'
 import { env } from '@/config/env'
+import { ASPECT_LABELS } from '@/constants/aspects'
 import type { UserRole } from '@/constants/roles'
 import { sortRows, type SortValue } from '@/lib/sort'
 import { aspectStatsFor, smoothed } from './data/catalog'
@@ -16,14 +21,18 @@ import { BASE_RUN_ID, db } from './db'
 
 export const api = (path: string) => `${env.apiBaseUrl}${path}`
 
-/** Lỗi theo cấu trúc chung của mục 5.3.7: { code, message, details }. */
+/** Lỗi theo cấu trúc của backend (core/errors.py): { error: { code, message, fields } }. */
 export const fail = (
   status: number,
   code: string,
   message: string,
   details?: Record<string, string>,
   headers?: HeadersInit,
-) => HttpResponse.json<ApiErrorBody>({ code, message, details }, { status, headers })
+) =>
+  HttpResponse.json<ErrorResponseWire>(
+    { error: { code, message, fields: details ?? null } },
+    { status, headers },
+  )
 
 export const num = (v: string | null) => (v === null || v === '' ? undefined : Number(v))
 
@@ -135,25 +144,29 @@ export function isNewProduct(p: ProductDetail): boolean {
   return !publishedStats(p).some((s) => s.n_total >= 8)
 }
 
-/** Khía cạnh có tỉ lệ khen (hoặc chê) cao nhất, đủ dữ liệu, không tính Đánh giá chung (BS-38). */
-function topAspect(p: ProductDetail, count: 'n_pos' | 'n_neg'): AspectHighlight | null {
+/** Khía cạnh có tỉ lệ khen (hoặc chê) cao nhất, đủ dữ liệu, không tính Đánh giá chung (BE-04). */
+function topAspect(p: ProductDetail, count: 'n_pos' | 'n_neg'): AspectHighlightWire | null {
   const best = publishedStats(p)
     .filter((s) => s.enough_data && s.aspect !== 'GENERAL' && s[count] > 0)
     .sort((a, b) => b[count] / b.n_total - a[count] / a.n_total || b.n_total - a.n_total)[0]
   return best
-    ? { aspect: best.aspect, ratio: best[count] / best.n_total, n_total: best.n_total }
+    ? { aspect_code: best.aspect, ratio: best[count] / best.n_total, n_total: best.n_total }
     : null
 }
 
-/** Bản rút gọn sản phẩm cho danh sách, giỏ hàng, gợi ý (Bảng 5.51, GET /products). */
-export function toSummary(p: (typeof db.products)[number]): ProductSummary {
+/**
+ * Thẻ sản phẩm như `GET /products` của backend (`ProductCard`), kèm các trường đề xuất BE-03,
+ * BE-04 (`brand_id`, `stock`, `is_new`, `top_praise`, `top_complaint`).
+ */
+export function toSummary(p: (typeof db.products)[number]): ProductCardWire {
   return {
     id: p.id,
     name: p.name,
-    brand: p.brand,
+    brand: p.brand.name,
+    brand_id: p.brand.id,
     price: p.price,
     image_url: p.image_url,
-    avg_star: p.avg_star,
+    avg_star: p.review_count > 0 ? p.avg_star : null,
     review_count: p.review_count,
     stock: p.stock,
     is_new: isNewProduct(p),
@@ -162,14 +175,36 @@ export function toSummary(p: (typeof db.products)[number]): ProductSummary {
   }
 }
 
-/** Chi tiết sản phẩm công khai (GET /products/{id}) — không lộ sku. */
-export function toDetail(p: (typeof db.products)[number]): ProductDetail {
+/** Chi tiết sản phẩm công khai như backend (`ProductDetail`), kèm `images`, `description` (BE-05). */
+export function toDetail(p: (typeof db.products)[number]): ProductDetailWire {
   return {
     ...toSummary(p),
+    brand_id: p.brand.id,
+    specs: p.specs,
+    data_group: 'A',
+    stock: p.stock,
+    status: p.status,
     images: p.images,
     description: p.description,
-    specs: p.specs,
-    status: p.status,
+  }
+}
+
+/** Thống kê khía cạnh như `GET /products/{id}/aspects` của backend. */
+export function toAspectsWire(p: (typeof db.products)[number]): ProductAspectsWire {
+  return {
+    product_id: p.id,
+    run_id: db.publishedRunId,
+    aspects: publishedStats(p).map((s) => ({
+      code: s.aspect,
+      name_vi: ASPECT_LABELS[s.aspect],
+      n_pos: s.n_pos,
+      n_neg: s.n_neg,
+      n_neu: s.n_neu,
+      n_total: s.n_total,
+      smoothed_score: s.smoothed_score,
+      enough_data: s.enough_data,
+      anomaly: s.anomaly,
+    })),
   }
 }
 

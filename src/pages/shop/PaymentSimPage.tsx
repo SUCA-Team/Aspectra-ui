@@ -52,20 +52,13 @@ export default function PaymentSimPage() {
       <CheckoutSteps current={3} direct={direct} />
       <div className="mt-3 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <section className="blk flex flex-col gap-4 p-5">
-          <div className="note warn items-center">
-            <span>
-              <b>MÔI TRƯỜNG GIẢ LẬP.</b> Đây là cổng thanh toán mô phỏng: không có giao dịch thật và
-              không trừ tiền.
-            </span>
-          </div>
-
           {p.status === 'pending' ? (
             <>
-              <h1 className="h1">Thanh toán trực tuyến (giả lập)</h1>
+              <h1 className="h1">Thanh toán trực tuyến</h1>
               <div className="grid items-center gap-6 sm:grid-cols-[auto_minmax(0,1fr)]">
                 <div className="flex flex-col items-center gap-1.5 justify-self-start rounded-blk border border-line p-2.5">
-                  <MockQr value={p.transfer_content} />
-                  <span className="text-xs text-muted">Mã QR minh họa</span>
+                  <MockQr value={p.qr_content} />
+                  <span className="text-xs text-muted">Quét mã để thanh toán</span>
                 </div>
                 <dl className="m-0 grid grid-cols-[120px_minmax(0,1fr)] gap-x-3 gap-y-2 text-[13px]">
                   <dt className="text-muted">Mã đơn</dt>
@@ -78,7 +71,7 @@ export default function PaymentSimPage() {
               </div>
               <hr className="m-0 h-px border-0 bg-line" />
               <div className="flex flex-col gap-2">
-                <b className="text-[13px]">Chọn kết quả giao dịch giả lập</b>
+                <b className="text-[13px]">Sau khi chuyển khoản</b>
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   <button
                     type="button"
@@ -86,7 +79,7 @@ export default function PaymentSimPage() {
                     disabled={submit.isPending}
                     onClick={() => pay(true)}
                   >
-                    ✓ Thanh toán thành công
+                    Xác nhận đã thanh toán
                   </button>
                   <button
                     type="button"
@@ -94,12 +87,12 @@ export default function PaymentSimPage() {
                     disabled={submit.isPending}
                     onClick={() => pay(false)}
                   >
-                    ✕ Thanh toán thất bại
+                    Hủy giao dịch
                   </button>
                 </div>
                 <span className="text-xs text-muted">
-                  Thành công: đơn chuyển sang Chờ xác nhận. Thất bại: đơn bị hủy, máy được trả lại
-                  kho và bạn có thể đặt lại.
+                  Xác nhận: đơn chuyển sang Chờ xác nhận. Hủy giao dịch: đơn bị hủy và bạn có thể
+                  đặt lại.
                 </span>
                 {submit.isError && <ErrorNote error={submit.error} />}
               </div>

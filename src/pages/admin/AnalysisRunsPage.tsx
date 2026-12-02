@@ -1,3 +1,4 @@
+import { BACKEND } from '@/config/backend'
 import { useState } from 'react'
 import {
   ApiError,
@@ -39,21 +40,22 @@ const num = (n: number, digits = 2) => n.toFixed(digits).replace('.', ',')
 type Step = 0 | 1 | 2 | 3
 
 export default function AnalysisRunsPage() {
-  const models = useModels()
+  // Backend chưa có danh sách phiên bản (BE-23): bỏ điểm duyệt 1, tên mô hình lấy từ lượt chạy.
+  const models = useModels(BACKEND.models)
   const runs = useRuns()
 
-  if (models.isError || runs.isError) {
+  if ((BACKEND.models && models.isError) || runs.isError) {
     return (
       <div data-screen="MH-23">
         <ErrorNote error={models.error ?? runs.error} onRetry={() => void runs.refetch()} />
       </div>
     )
   }
-  if (!models.data || !runs.data) {
+  if ((BACKEND.models && !models.data) || !runs.data) {
     return <div data-screen="MH-23" className="blk h-96 animate-pulse" aria-busy="true" />
   }
 
-  const items = models.data.items
+  const items = models.data?.items ?? []
   const active = items.find((m) => m.status === 'active')
   const candidate = items.find((m) => m.status === 'candidate')
   const running = runs.data.find((r) => r.status === 'running')
@@ -69,7 +71,10 @@ export default function AnalysisRunsPage() {
           ? 3
           : null
   const cycleRun = running ?? pending ?? latestFull
-  const modelName = (id: number) => items.find((m) => m.id === id)?.name ?? `#${id}`
+  const modelName = (id: number) =>
+    items.find((m) => m.id === id)?.name ??
+    runs.data.find((r) => r.model_id === id && r.model_name)?.model_name ??
+    `#${id}`
 
   return (
     <div data-screen="MH-23" className="flex flex-col gap-5.5">
@@ -175,7 +180,9 @@ function Header({ running }: { running?: AnalysisRun }) {
   )
 }
 
-/** Lịch chạy hằng ngày (UC21): bật, tắt hoặc đổi giờ; lượt theo lịch chỉ gồm đánh giá mới. */
+const cycleText = (days: number) => (days === 1 ? 'hằng ngày' : `${days} ngày một lần`)
+
+/** Lịch chạy (UC21): bật, tắt, chu kỳ theo ngày, giờ chạy; lượt theo lịch chỉ gồm đánh giá mới. */
 function ScheduleEditor() {
   const schedule = useRunSchedule()
   const save = useUpdateRunSchedule()
@@ -186,7 +193,7 @@ function ScheduleEditor() {
     return (
       <p className="mt-0.5 mb-0 text-sm text-muted">
         {s.enabled
-          ? `Lịch tự động: ${s.time} hằng ngày, phân tích đánh giá mới bằng mô hình đang hoạt động.`
+          ? `Lịch tự động: ${s.run_time}, ${cycleText(s.interval_days)}, phân tích đánh giá mới bằng mô hình đang hoạt động.${s.next_run_at ? ` Lần kế tiếp: ${formatDateTime(s.next_run_at)}.` : ''}`
           : 'Lịch tự động đang tắt.'}{' '}
         <button
           type="button"
@@ -207,15 +214,26 @@ function ScheduleEditor() {
           checked={editing.enabled}
           onChange={(e) => setEditing({ ...editing, enabled: e.target.checked })}
         />
-        Chạy tự động hằng ngày lúc
+        Chạy tự động, cứ
       </label>
+      <input
+        type="number"
+        min={1}
+        max={365}
+        aria-label="Chu kỳ (ngày)"
+        className="inp w-20"
+        value={editing.interval_days}
+        disabled={!editing.enabled}
+        onChange={(e) => setEditing({ ...editing, interval_days: Number(e.target.value) })}
+      />
+      <span>ngày một lần, lúc</span>
       <input
         type="time"
         aria-label="Giờ chạy"
         className="inp w-auto"
-        value={editing.time}
+        value={editing.run_time}
         disabled={!editing.enabled}
-        onChange={(e) => setEditing({ ...editing, time: e.target.value })}
+        onChange={(e) => setEditing({ ...editing, run_time: e.target.value })}
       />
       <button
         type="button"

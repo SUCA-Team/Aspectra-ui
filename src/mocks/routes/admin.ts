@@ -14,10 +14,17 @@ import type {
   PublishRunRequest,
   ReviewOrderSummary,
   ReviewSearchItem,
-  RunSchedule,
+  RunDiffReport,
   UpdateUserRequest,
   UpsertProductRequest,
 } from '@/api/types'
+import type {
+  DiffOutWire,
+  RunOutWire,
+  ScheduleInWire,
+  ScheduleOutWire,
+  UserOutWire,
+} from '@/api/wire'
 import {
   ASPECT_CODES,
   DASHBOARD_PERIODS,
@@ -33,6 +40,7 @@ import {
 } from '@/constants/orders'
 import { ROLE_LABELS, STAFF_ROLES, USER_ROLES, type UserRole } from '@/constants/roles'
 import { BRANDS, P_GLOBAL, REVIEWS, SMOOTHING_C } from '../data/catalog'
+import type { MockUser } from '../data/users'
 import { db, FLIP_CHECK_THRESHOLD, nextId, nowIso, type MockRun } from '../db'
 import {
   api,
@@ -102,6 +110,97 @@ function validateProduct(body: Partial<UpsertProductRequest>, selfId?: number) {
   return null
 }
 
+/** Tài khoản như backend (`UserOut`), kèm `last_login_at` (đề xuất BE-12); không lộ mật khẩu. */
+function toUserOut({ password: _p, ...u }: MockUser): UserOutWire {
+  return { ...u, created_at: u.created_at ?? '2026-11-01T00:00:00Z' }
+}
+
+/** Số đánh giá giả định của một lượt chạy lại toàn bộ, để báo tiến độ dạng đã xử lý / tổng. */
+const RUN_TOTAL = 8812
+
+/** Lượt chạy như backend (`RunOut`), kèm `scheduled`, `model_name` (đề xuất BE-13). */
+function toRunOut({ diff: _d, ...run }: MockRun): RunOutWire {
+  const running = run.status === 'running'
+  return {
+    id: run.id,
+    model_version_id: run.model_id,
+    scope: run.full_rerun ? 'all' : 'new',
+    status: run.status,
+    triggered_by: null,
+    started_at: run.started_at,
+    finished_at: run.finished_at ?? null,
+    published_at:
+      run.status === 'published' || run.status === 'superseded'
+        ? (run.finished_at ?? run.started_at)
+        : null,
+    processed: running ? Math.round(run.progress * RUN_TOTAL) : null,
+    total: running ? RUN_TOTAL : null,
+    scheduled: run.scheduled ?? false,
+    model_name: db.models.find((m) => m.id === run.model_id)?.name ?? null,
+  }
+}
+
+/** Báo cáo khác biệt như backend (`DiffOut`): mẫu đảo cực gom theo bình luận. */
+function toDiffOut(d: RunDiffReport): DiffOutWire {
+  const byReview = new Map<number, DiffOutWire['flip_samples'][number]>()
+  for (const f of d.flip_samples) {
+    const sample = byReview.get(f.review_id) ?? {
+      review_id: f.review_id,
+      content: f.content,
+      changes: [],
+    }
+    sample.changes.push({ aspect_code: f.aspect, old: f.before, new: f.after })
+    byReview.set(f.review_id, sample)
+  }
+  const cells = (entered: boolean) =>
+    d.enough_data_changes
+      .filter((c) => c.entered === entered)
+      .map((c) => ({ product: c.name, aspect_code: c.aspect ?? 'GENERAL' }))
+  return {
+    run_id: d.run_id,
+    compared_with_run_id: db.publishedRunId,
+    products_rank_changed: d.rank_changes,
+    max_rank_change: d.max_rank_shift,
+    mean_rank_change: d.rank_changes > 0 ? d.max_rank_shift / 2 : 0,
+    top_changes: d.top_changes.map((c) => ({
+      aspect_code: c.aspect,
+      old_top: c.before,
+      new_top: c.after,
+    })),
+    entered_enough_data: cells(true),
+    left_enough_data: cells(false),
+    reviews_compared:
+      d.polarity_flip_ratio > 0 ? Math.round(byReview.size / d.polarity_flip_ratio) : 0,
+    reviews_flipped: byReview.size,
+    flip_rate: d.polarity_flip_ratio,
+    flip_threshold: FLIP_CHECK_THRESHOLD,
+    flip_samples: [...byReview.values()],
+  }
+}
+
+/** Lần chạy kế tiếp của lịch: lần đầu tiên sau bây giờ, theo giờ Việt Nam (UTC+7). */
+function nextRunAt(runTime: string): string {
+  const [h, m] = runTime.split(':').map(Number)
+  const now = Date.now()
+  const day = new Date(now + 7 * 3_600_000)
+  let next = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), h! - 7, m!)
+  if (next <= now) next += 86_400_000
+  return new Date(next).toISOString()
+}
+
+/** Lịch chạy như backend (`ScheduleOut`); giờ dạng HH:MM:SS. */
+function toScheduleOut(): ScheduleOutWire {
+  const s = db.schedule
+  return {
+    enabled: s.enabled,
+    interval_days: s.interval_days,
+    run_time: `${s.run_time}:00`,
+    next_run_at: s.enabled ? nextRunAt(s.run_time) : null,
+    set_by: s.set_by,
+    updated_at: s.updated_at,
+  }
+}
+
 /** Lượt chạy lại toàn bộ "chạy" trong db.runDurationMs rồi sang chờ công bố kèm báo cáo khác biệt. */
 function refreshRuns() {
   for (const run of db.runs) {
@@ -131,7 +230,7 @@ function refreshRuns() {
           after: 'negative',
         },
       ],
-      enough_data_changes: [{ product_id: 23, name: 'Samsung Galaxy A31', entered: false }],
+      enough_data_changes: [{ name: 'Samsung Galaxy A31', aspect: 'BATTERY', entered: false }],
     }
   }
 }
@@ -428,7 +527,7 @@ export const adminHandlers = [
     const invalidPage = pageError(url)
     if (invalidPage) return invalidPage
     const role = url.searchParams.get('role') as UserRole | null
-    const list = db.users.filter((u) => !role || u.role === role).map(({ password: _p, ...u }) => u)
+    const list = db.users.filter((u) => !role || u.role === role).map(toUserOut)
     const [sorted, invalidSort] = sortByQuery(list, url, {
       full_name: (u) => u.full_name,
       role: (u) => USER_ROLES.indexOf(u.role),
@@ -457,19 +556,19 @@ export const adminHandlers = [
       return fail(409, 'EMAIL_EXISTS', 'Email đã được sử dụng.', { email: 'Email đã được sử dụng' })
     }
     // Quản trị viên trao mật khẩu ban đầu trực tiếp cho nhân viên; lời mời qua email là GĐ2.
-    const user = {
+    const user: MockUser = {
       id: nextId('user'),
       email: body.email!,
       full_name: body.full_name!.trim(),
       role: body.role!,
       is_locked: false,
+      created_at: nowIso(),
       last_login_at: null,
       password: body.password!,
     }
     db.users.push(user)
     audit(admin.full_name, 'user.create', `Tài khoản ${user.email} (${ROLE_LABELS[user.role]})`)
-    const { password: _p, ...publicUser } = user
-    return HttpResponse.json(publicUser, { status: 201 })
+    return HttpResponse.json(toUserOut(user), { status: 201 })
   }),
 
   http.patch(api('/admin/users/:id'), async ({ request, params }) => {
@@ -499,8 +598,7 @@ export const adminHandlers = [
         `Tài khoản ${target.email}`,
       )
     }
-    const { password: _p, ...publicUser } = target
-    return HttpResponse.json(publicUser)
+    return HttpResponse.json(toUserOut(target))
   }),
 
   http.get(api('/admin/audit-logs'), ({ request }) => {
@@ -592,32 +690,48 @@ export const adminHandlers = [
     const [, denied] = authorize(request, ADMIN)
     if (denied) return denied
     refreshRuns()
-    return HttpResponse.json(
-      [...db.runs].sort((a, b) => b.id - a.id).map(({ diff: _d, ...run }) => run),
-    )
+    const url = new URL(request.url)
+    const invalidPage = pageError(url)
+    if (invalidPage) return invalidPage
+    return HttpResponse.json(paginate([...db.runs].sort((a, b) => b.id - a.id).map(toRunOut), url))
   }),
 
   http.get(api('/admin/runs/schedule'), ({ request }) => {
     const [, denied] = authorize(request, ADMIN)
     if (denied) return denied
-    return HttpResponse.json(db.schedule)
+    return HttpResponse.json(toScheduleOut())
   }),
 
-  // Lịch chạy là một giờ cố định trong ngày; bật, tắt hoặc đổi giờ (UC21).
+  // Lịch chạy: bật hoặc tắt, chu kỳ theo ngày (1–365), giờ chạy theo giờ Việt Nam (UC21, TC-63).
   http.put(api('/admin/runs/schedule'), async ({ request }) => {
     const [admin, denied] = authorize(request, ADMIN)
     if (denied) return denied
-    const body = await readJson<RunSchedule>(request)
-    if (typeof body.enabled !== 'boolean' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(body.time ?? '')) {
-      return fail(422, 'VALIDATION_ERROR', 'Lịch chạy không hợp lệ.', { time: 'Dạng HH:mm' })
+    const body = await readJson<ScheduleInWire>(request)
+    const details: Record<string, string> = {}
+    if (typeof body.enabled !== 'boolean') details.enabled = 'Bắt buộc'
+    const days = body.interval_days
+    if (!Number.isInteger(days) || days! < 1 || days! > 365) details.interval_days = 'Từ 1 đến 365'
+    if (!/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(body.run_time ?? '')) {
+      details.run_time = 'Dạng HH:mm'
     }
-    db.schedule = { enabled: body.enabled, time: body.time! }
+    if (Object.keys(details).length) {
+      return fail(422, 'VALIDATION_ERROR', 'Lịch chạy không hợp lệ.', details)
+    }
+    db.schedule = {
+      enabled: body.enabled!,
+      interval_days: days!,
+      run_time: body.run_time!.slice(0, 5),
+      set_by: admin.id,
+      updated_at: nowIso(),
+    }
     audit(
       admin.full_name,
-      'run.schedule',
-      db.schedule.enabled ? `Lịch chạy ${db.schedule.time} hằng ngày` : 'Tắt lịch chạy',
+      'batch.schedule_update',
+      db.schedule.enabled
+        ? `Lịch chạy ${db.schedule.run_time}, ${db.schedule.interval_days === 1 ? 'hằng ngày' : `${db.schedule.interval_days} ngày một lần`}`
+        : 'Tắt lịch chạy',
     )
-    return HttpResponse.json(db.schedule)
+    return HttpResponse.json(toScheduleOut())
   }),
 
   http.post(api('/admin/runs'), async ({ request }) => {
@@ -630,6 +744,14 @@ export const adminHandlers = [
     const { scope } = await readJson<CreateRunRequest>(request)
     if (scope !== 'new' && scope !== 'all') {
       return fail(422, 'VALIDATION_ERROR', 'Phạm vi không hợp lệ.', { scope: 'new hoặc all' })
+    }
+    // Còn lượt chạy lại toàn bộ chờ công bố: không chạy lượt đánh giá mới (UC21 luồng 1b, TC-62).
+    if (scope === 'new' && db.runs.some((r) => r.status === 'pending_publish')) {
+      return fail(
+        409,
+        'PUBLISH_PENDING',
+        'Đang có lượt chạy lại toàn bộ chờ duyệt công bố; hãy duyệt hoặc từ chối trước.',
+      )
     }
     const active = db.models.find((m) => m.status === 'active')!
     const run: MockRun = {
@@ -644,13 +766,12 @@ export const adminHandlers = [
     db.runs.push(run)
     audit(
       admin.full_name,
-      'run.create',
+      'run.start',
       `Lượt phân tích #${run.id} (${scope === 'all' ? 'toàn bộ dữ liệu' : 'đánh giá mới'})`,
     )
     // Lượt chỉ gồm đánh giá mới, dùng mô hình đang hoạt động: công bố ngay (UC21 bước 4).
     if (scope === 'new') publish(run)
-    const { diff: _d, ...view } = run
-    return HttpResponse.json(view, { status: 202 })
+    return HttpResponse.json(toRunOut(run), { status: 202 })
   }),
 
   http.get(api('/admin/runs/:id/diff'), ({ request, params }) => {
@@ -659,7 +780,7 @@ export const adminHandlers = [
     refreshRuns()
     const run = db.runs.find((r) => r.id === Number(params.id))
     if (!run?.diff) return fail(404, 'NOT_FOUND', 'Lượt này chưa có báo cáo khác biệt.')
-    return HttpResponse.json(run.diff)
+    return HttpResponse.json(toDiffOut(run.diff))
   }),
 
   http.post(api('/admin/runs/:id/publish'), async ({ request, params }) => {
@@ -677,8 +798,7 @@ export const adminHandlers = [
     }
     publish(run)
     audit(admin.full_name, 'run.publish', `Lượt phân tích #${run.id}`)
-    const { diff: _d, ...view } = run
-    return HttpResponse.json(view)
+    return HttpResponse.json(toRunOut(run))
   }),
 
   http.post(api('/admin/runs/:id/reject'), ({ request, params }) => {
@@ -692,7 +812,6 @@ export const adminHandlers = [
     // Từ chối: số liệu công khai giữ nguyên lượt đang công bố (UC23 luồng 4a).
     run.status = 'rejected'
     audit(admin.full_name, 'run.reject', `Lượt phân tích #${run.id}`)
-    const { diff: _d, ...view } = run
-    return HttpResponse.json(view)
+    return HttpResponse.json(toRunOut(run))
   }),
 ]

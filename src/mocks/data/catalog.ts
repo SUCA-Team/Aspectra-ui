@@ -442,6 +442,14 @@ const RAW_REVIEWS: [number, 'user' | 'visfd', string | null, string, RawTag[]][]
       ['PERFORMANCE', 'pos'],
     ],
   ],
+  // Nhãn Pin chê đạt ngưỡng τ: danh sách công khai chỉ lọc theo nhãn đạt ngưỡng, như backend.
+  [
+    2,
+    'visfd',
+    null,
+    'Pin tụt nhanh quá, sáng sạc đầy tới chiều đã phải cắm sạc tiếp, sạc cũng lâu.',
+    [['BATTERY', 'neg']],
+  ],
 ]
 
 /** Mock dùng chung một kho đánh giá mẫu cho mọi sản phẩm có đánh giá. */

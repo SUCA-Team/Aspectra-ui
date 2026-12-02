@@ -2,7 +2,7 @@
  * Logic đơn hàng và tồn kho dùng chung của mock — tương ứng OrderService / InventoryService trong
  * báo cáo (mục 5.3.4: chỉ OrderService đổi trạng thái đơn, chỉ InventoryService đổi tồn kho).
  */
-import type { OrderDetail, OrderSummary } from '@/api/types'
+import type { OrderDetailWire, OrderSummaryWire } from '@/api/wire'
 import type { OrderStatus, StockReason } from '@/constants/orders'
 import { db, nextId, nowIso, type MockOrder, type MockPayment } from './db'
 import type { MockUser } from './data/users'
@@ -85,7 +85,11 @@ export function orderCode(id: number) {
   return `AS-${yymmdd}-${String(id).padStart(4, '0')}`
 }
 
-export function toOrderSummary(order: MockOrder): OrderSummary {
+/**
+ * Đơn tóm tắt như `GET /me/orders` của backend: `item_count` là tổng số máy. Thêm
+ * `first_item_name`, `line_count` (đề xuất BE-08).
+ */
+export function toOrderSummary(order: MockOrder): OrderSummaryWire {
   return {
     id: order.id,
     code: order.code,
@@ -94,33 +98,54 @@ export function toOrderSummary(order: MockOrder): OrderSummary {
     status: order.status,
     payment_method: order.payment_method,
     payment_status: paymentOf(order).status,
-    item_count: order.items.length,
+    item_count: order.items.reduce((sum, i) => sum + i.quantity, 0),
     first_item_name: order.items[0]?.product_name,
+    line_count: order.items.length,
   }
 }
 
-export function toOrderDetail(order: MockOrder): OrderDetail {
+/**
+ * Chi tiết đơn như `GET /me/orders/{id}` của backend (thông tin nhận hàng nằm phẳng trên đơn). Thêm
+ * ảnh và mã đánh giá của dòng, người thực hiện ở lịch sử (BE-07), thông tin hoàn tiền (BE-29).
+ */
+export function toOrderDetail(order: MockOrder): OrderDetailWire {
   return {
     ...toOrderSummary(order),
+    subtotal: order.subtotal,
+    shipping_fee: order.shipping_fee,
+    recipient_name: order.shipping.recipient_name,
+    phone: order.shipping.phone,
+    address: order.shipping.address,
+    note: order.shipping.note ?? null,
+    cancel_reason: order.cancel_reason,
+    payment_id: paymentOf(order).id,
     items: order.items.map((i) => ({
       id: i.id,
       product_id: i.product_id,
       product_name: i.product_name,
-      image_url: db.products.find((p) => p.id === i.product_id)?.image_url ?? null,
       unit_price: i.unit_price,
       quantity: i.quantity,
       line_total: i.unit_price * i.quantity,
+      reviewed: i.review_id !== null,
       // Chỉ đơn đã giao mới mở quyền viết đánh giá, mỗi dòng một lần.
       can_review: order.status === 'delivered' && i.review_id === null,
+      image_url: db.products.find((p) => p.id === i.product_id)?.image_url ?? null,
       review_id: i.review_id,
     })),
-    shipping: order.shipping,
-    subtotal: order.subtotal,
-    shipping_fee: order.shipping_fee,
-    cancel_reason: order.cancel_reason,
-    history: order.history,
-    payment_id: paymentOf(order).id,
-    refund: order.refund,
+    history: order.history.map((h) => ({
+      from_status: h.from_status,
+      to_status: h.to_status,
+      note: h.note ?? null,
+      created_at: h.created_at,
+      actor_name: h.actor ?? null,
+    })),
+    refund: order.refund
+      ? {
+          actor_name: order.refund.actor,
+          note: order.refund.note,
+          refunded_at: order.refund.refunded_at,
+        }
+      : null,
   }
 }
 

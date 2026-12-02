@@ -189,8 +189,14 @@ export default function CheckoutPage() {
       {shortage && (
         <div role="alert" className="note err mb-3 flex-wrap items-center justify-between">
           <span>
-            <b>{Object.values(shortage).join('; ') || 'Một số sản phẩm không còn đủ hàng'}.</b> Đơn
-            chưa được tạo và bạn chưa bị trừ tiền.
+            <b>
+              {(createOrder.error?.message || 'Một số sản phẩm không còn đủ hàng').replace(
+                /\.$/,
+                '',
+              )}
+              .
+            </b>{' '}
+            Đơn chưa được tạo và bạn chưa bị trừ tiền.
           </span>
           <button
             type="button"

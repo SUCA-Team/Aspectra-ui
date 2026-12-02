@@ -1,3 +1,4 @@
+import { BACKEND } from '@/config/backend'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import {
@@ -168,10 +169,10 @@ function OrderCard({ order, selected }: { order: OrderSummary; selected: boolean
         <OrderStatusBadge status={order.status} />
       </span>
       <span className="text-sm text-ink-2">
-        {formatDate(order.created_at)} · {order.first_item_name}
-        {order.item_count && order.item_count > 1
-          ? ` và ${order.item_count - 1} sản phẩm khác`
-          : ''}
+        {formatDate(order.created_at)} ·{' '}
+        {order.first_item_name
+          ? `${order.first_item_name}${(order.line_count ?? 1) > 1 ? ` và ${order.line_count! - 1} sản phẩm khác` : ''}`
+          : `${order.item_count} sản phẩm`}
       </span>
       <strong className="price text-[15px]">{formatVnd(order.total)}</strong>
     </Link>
@@ -229,7 +230,7 @@ function OrderDetailView({ order }: { order: OrderDetail }) {
 
       {order.status !== 'pending_payment' && <OrderTimeline order={order} />}
 
-      {order.status === 'pending_payment' && (
+      {order.status === 'pending_payment' && order.payment_id !== null && (
         <div className="note warn flex-wrap items-center justify-between">
           <span>Đơn đang chờ thanh toán trực tuyến. Bạn có thể thanh toán tiếp hoặc hủy đơn.</span>
           <Link to={`/payment/${order.payment_id}`} className="btn btn-sun btn-sm">
@@ -287,7 +288,7 @@ function OrderDetailView({ order }: { order: OrderDetail }) {
                 {item.quantity} × {formatVnd(item.unit_price)}
               </p>
             </div>
-            {item.can_review && (
+            {item.can_review && BACKEND.writeReview && (
               <Link
                 to={`/account/order-items/${item.id}/review?order=${order.id}`}
                 className="btn btn-pri"
@@ -295,7 +296,7 @@ function OrderDetailView({ order }: { order: OrderDetail }) {
                 Viết đánh giá
               </Link>
             )}
-            {item.review_id !== null && (
+            {item.reviewed && (
               <span className="flex flex-col items-end gap-0.5">
                 <span className="font-bold text-pos-fg">✓ Đã đánh giá</span>
                 <Link to={`/products/${item.product_id}#danh-gia`} className="link text-sm">

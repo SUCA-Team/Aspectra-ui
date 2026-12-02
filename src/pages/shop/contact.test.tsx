@@ -66,6 +66,6 @@ describe('Trang liên hệ', () => {
     await act(async () => {
       for (let i = 0; i < 5; i++) await contactApi.send(MESSAGE)
     })
-    await expectApiError(contactApi.send(MESSAGE), 429, 'RATE_LIMITED')
+    await expectApiError(contactApi.send(MESSAGE), 429, 'TOO_MANY_REQUESTS')
   })
 })

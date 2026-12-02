@@ -39,6 +39,15 @@ Khi `VITE_ENABLE_MOCKS=true`, app không cần backend. Mọi lệnh gọi `/api
 
 Mục lục mọi màn hình (chỉ có khi dev): http://localhost:5173/dev/screens
 
+### Nối backend thật
+
+1. Chạy backend `Aspectra-core` (hướng dẫn ở `NOI_BACKEND.md` của repo `Aspectra-ui-context`).
+2. `.env.local` đặt `VITE_ENABLE_MOCKS=false`; proxy `/api` của Vite chuyển tới `VITE_API_PROXY_TARGET` (mặc định `http://localhost:8000`). Đăng nhập bằng tài khoản của backend (`@aspectra.vn`), không dùng tài khoản mock.
+3. Phần backend chưa có tự ẩn khỏi giao diện theo `src/config/backend.ts`. Backend làm xong mã BE nào thì đổi dòng tương ứng thành `true`.
+4. Backend đổi API thì chạy `npm run gen:api` (backend đang chạy) để sinh lại `src/api/schema.gen.ts`, rồi `npx tsc -b` chỉ ra chỗ phải sửa trong `src/api/adapters.ts`.
+
+Tầng API gồm ba lớp: `schema.gen.ts` (sinh từ OpenAPI của backend), `wire.ts` (dữ liệu đúng như backend gửi, kèm trường đề xuất BE-xx backend chưa có) và `adapters.ts` (đổi sang kiểu của giao diện trong `types.ts`). Mock trong `src/mocks` trả đúng cấu trúc của `wire.ts`, nên test kiểm luôn hợp đồng với backend.
+
 Tài khoản mẫu, dùng chung mật khẩu `matkhau123`:
 
 | Email                   | Vai trò             | Vào được                                          |
@@ -141,7 +150,7 @@ Muốn thử viết đánh giá thì đơn phải ở trạng thái "đã giao":
   - Khung nội dung 1.200px (`.ctn`), giá màu đỏ (`.price`).
   - Màu theo theme Sao vàng (khác D.1, xem mục A của `docs/DESIGN-SYNC.md`): vàng chỉ làm nền, chữ trên vàng dùng `on-sun`.
   - Không viết thẳng mã màu vào component.
-- **Ghi chú giả lập**: màn nghiệp vụ không ghi "giả lập" hay "mô phỏng". Ngoại lệ duy nhất là dòng nhắc thanh toán ở chân trang và nhãn môi trường giả lập trên MH-08 (mục 5.3.8). Chi tiết nằm ở trang `/terms` (mục 4.1.4).
+- **Ghi chú giả lập**: màn nghiệp vụ, kể cả MH-08 và chân trang, không ghi "giả lập" hay "mô phỏng" (v4.10.9 mục 4.1.4, chốt 02/12). Tính chất mô phỏng chỉ công bố ở trang `/terms`.
 - **Mỗi màn gắn `data-screen="MH-xx"`** ở phần tử gốc. Smoke test dựa vào thuộc tính này để kiểm tra route và phân quyền.
 - **Chỉ hiện thao tác hợp lệ**: dùng `BUYER_CANCELLABLE`, `STAFF_NEXT_STATUS`, `can_review`… Các bước có hậu quả lớn luôn có bước xác nhận: hủy đơn, ngừng kinh doanh, khóa tài khoản, duyệt mô hình, duyệt công bố. Hủy đơn bắt buộc nêu lý do.
 - **Thông báo lỗi** lấy từ `describeError(error)` theo Bảng C.2, gồm thông điệp và `action` (sửa trường, về giỏ, tải lại…). Không tự viết chữ trong component.

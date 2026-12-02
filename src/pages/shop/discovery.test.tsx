@@ -27,7 +27,7 @@ describe('MH-03 Gợi ý theo khía cạnh', () => {
 
   it('sản phẩm mới chưa đủ dữ liệu nằm ở khu riêng, không xếp hạng chung', async () => {
     await renderAt('/recommend?aspects=CAMERA')
-    await waitFor(() => text().includes('Máy mới, chưa đủ dữ liệu để xếp hạng'))
+    await waitFor(() => text().includes('Chưa đủ dữ liệu để xếp hạng theo tiêu chí này'))
     const fresh = view().querySelector('h2.h3')!.parentElement!
     expect(fresh.textContent).toContain('Samsung Galaxy A31')
     expect(cards().some((c) => c.textContent!.includes('Galaxy A31'))).toBe(false)
@@ -69,26 +69,19 @@ describe('MH-03 Gợi ý theo khía cạnh', () => {
         .some((t) => t.includes('Được xếp cao')),
     ).toBe(false)
 
-    const seen: Element[] = []
-    for (let page = 1; page <= 4; page++) {
-      if (page > 1) {
-        await clickByText(String(page), '.pg button')
-        await waitFor(() => cards()[0]!.textContent!.includes(`#${(page - 1) * 5 + 1}`))
-      }
-      for (const card of cards()) {
-        const p = card.querySelector('p')!.textContent!
-        for (const row of card.querySelectorAll('.rc-body .grid')) {
-          const thin = /^(.+)Chưa đủ dữ liệu · (\d+) lượt$/.exec(row.textContent!)
-          if (!thin) continue
-          seen.push(row)
-          const name = thin[1]!.toLowerCase()
-          expect(p).toContain('Chưa đủ dữ liệu ở')
-          expect(p).toContain(`${name} (${thin[2]} lượt nhắc)`)
-          expect(p).not.toContain(`khen ${name}`)
-        }
-      }
+    // Q6: máy có khía cạnh đã chọn dưới 8 lượt nhắc không vào danh sách xếp hạng mà nằm ở mục
+    // riêng; câu giải thích nêu khía cạnh thiếu dữ liệu kèm số lượt nhắc (luồng 6a).
+    expect(cards().some((c) => /Chưa đủ dữ liệu · \d+ lượt/.test(c.textContent!))).toBe(false)
+    const heading = [...view().querySelectorAll('h2.h3')].find((h) =>
+      h.textContent!.startsWith('Chưa đủ dữ liệu để xếp hạng'),
+    )!
+    const notes = [...heading.parentElement!.querySelectorAll('.text-muted')].map(
+      (n) => n.textContent!,
+    )
+    expect(notes.length).toBeGreaterThan(0)
+    for (const note of notes) {
+      expect(note).toMatch(/Chưa đủ dữ liệu ở .+\(\d+ lượt nhắc\)/)
     }
-    expect(seen.length).toBeGreaterThan(0)
   })
 
   it('ô khoảng giá: gõ thiếu số 0, giá từ lớn hơn giá đến → báo lỗi tại ô, không đổi tiêu chí', async () => {

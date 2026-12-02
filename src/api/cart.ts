@@ -1,14 +1,17 @@
 /** UC24 — giỏ hàng. Chỉ người mua đã đăng nhập (chưa đăng nhập → 401, luồng 1a). */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '@/stores/auth-store'
+import { toCart } from './adapters'
 import { http } from './client'
 import type { AddCartItemRequest, Cart } from './types'
+import type { CartOutWire } from './wire'
 
 export const cartApi = {
-  get: () => http.get<Cart>('/cart').then((r) => r.data),
-  add: (body: AddCartItemRequest) => http.post<Cart>('/cart/items', body).then((r) => r.data),
+  get: () => http.get<CartOutWire>('/cart').then((r) => toCart(r.data)),
+  add: (body: AddCartItemRequest) =>
+    http.post<CartOutWire>('/cart/items', body).then((r) => toCart(r.data)),
   update: (productId: number, quantity: number) =>
-    http.patch<Cart>(`/cart/items/${productId}`, { quantity }).then((r) => r.data),
+    http.patch<CartOutWire>(`/cart/items/${productId}`, { quantity }).then((r) => toCart(r.data)),
   remove: (productId: number) =>
     http.delete<void>(`/cart/items/${productId}`).then(() => undefined),
 }
@@ -37,7 +40,7 @@ function useCartMutation<TVars>(fn: (vars: TVars) => Promise<Cart | void>) {
   })
 }
 
-/** Lỗi 409 khi tổng số lượng vượt tồn kho (luồng 2a), 404 khi sản phẩm không còn bán. */
+/** 409 OUT_OF_STOCK khi tổng số lượng vượt tồn kho (luồng 2a), 409 PRODUCT_UNAVAILABLE khi ngừng bán. */
 export function useAddToCart() {
   return useCartMutation(cartApi.add)
 }

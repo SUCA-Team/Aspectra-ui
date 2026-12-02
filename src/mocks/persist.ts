@@ -6,7 +6,8 @@
 import { db, loadMockDb, resetMockDb, type MockState } from './db'
 import { seedDemoData } from './demo'
 
-const KEY = 'aspectra-mock-db'
+/** Đổi số phiên bản khi cấu trúc kho mock đổi (v2: lịch chạy theo chu kỳ ngày), để bỏ dữ liệu cũ. */
+const KEY = 'aspectra-mock-db-v2'
 let skipSave = false
 
 /** JSON không giữ được Map → đổi sang { __map: [...] } khi lưu, đổi lại khi nạp. */

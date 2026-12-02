@@ -1,3 +1,4 @@
+import { BACKEND } from '@/config/backend'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -78,8 +79,9 @@ export default function AccountsPage() {
   const paging = useListParams({ defaultSize: 20, columns: COLUMNS })
   const users = useAdminUsers({
     role,
-    sort_by: paging.sort?.key,
-    order: paging.sort?.order,
+    // Backend chưa sắp xếp theo cột (BE-12) thì không gửi, tiêu đề cột không bấm được.
+    sort_by: BACKEND.columnSort ? paging.sort?.key : undefined,
+    order: BACKEND.columnSort ? paging.sort?.order : undefined,
     page: paging.page,
     size: paging.size,
   })
@@ -177,9 +179,15 @@ export default function AccountsPage() {
             <table className="w-full min-w-[880px] border-collapse">
               <thead>
                 <tr className="bg-page text-left text-ink-2">
-                  {COLUMNS.map((c) => (
-                    <SortableTh key={c.key} list={paging} column={c} />
-                  ))}
+                  {COLUMNS.map((c) =>
+                    BACKEND.columnSort ? (
+                      <SortableTh key={c.key} list={paging} column={c} />
+                    ) : (
+                      <th key={c.key} scope="col" className="px-3 py-3 font-semibold">
+                        {c.label}
+                      </th>
+                    ),
+                  )}
                   <th scope="col" className="px-3 py-3">
                     <span className="sr-only">Thao tác</span>
                   </th>
@@ -203,7 +211,7 @@ export default function AccountsPage() {
         )}
       </div>
 
-      <AuditLogSection />
+      {BACKEND.auditLogs && <AuditLogSection />}
     </div>
   )
 }

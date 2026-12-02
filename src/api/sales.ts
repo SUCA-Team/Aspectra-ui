@@ -3,23 +3,35 @@
  * Gồm cả bước đánh dấu đã hoàn tiền cho đơn đã thanh toán rồi bị hủy (luồng 3b).
  */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { toOrderDetail, toStaffOrderSummary } from './adapters'
 import { http } from './client'
 import type {
-  OrderDetail,
+  StaffOrderCounts,
   StaffOrderListParams,
   StaffOrderPage,
   UpdateOrderStatusRequest,
   UpdatePaymentRequest,
 } from './types'
+import type { OrderDetailWire, PageWire, StaffOrderSummaryWire } from './wire'
+
+/** Đề xuất BE-16: danh sách đơn của nhân viên kèm `counts`. */
+type StaffOrderPageWire = PageWire<StaffOrderSummaryWire> & { counts: StaffOrderCounts }
 
 export const salesApi = {
   list: (params: StaffOrderListParams) =>
-    http.get<StaffOrderPage>('/admin/orders', { params }).then((r) => r.data),
-  get: (id: number) => http.get<OrderDetail>(`/admin/orders/${id}`).then((r) => r.data),
+    http
+      .get<StaffOrderPageWire>('/admin/orders', { params })
+      .then((r): StaffOrderPage => ({ ...r.data, items: r.data.items.map(toStaffOrderSummary) })),
+  get: (id: number) =>
+    http.get<OrderDetailWire>(`/admin/orders/${id}`).then((r) => toOrderDetail(r.data)),
   updateStatus: (id: number, body: UpdateOrderStatusRequest) =>
-    http.patch<OrderDetail>(`/admin/orders/${id}/status`, body).then((r) => r.data),
+    http
+      .patch<OrderDetailWire>(`/admin/orders/${id}/status`, body)
+      .then((r) => toOrderDetail(r.data)),
   updatePayment: (id: number, body: UpdatePaymentRequest) =>
-    http.patch<OrderDetail>(`/admin/orders/${id}/payment`, body).then((r) => r.data),
+    http
+      .patch<OrderDetailWire>(`/admin/orders/${id}/payment`, body)
+      .then((r) => toOrderDetail(r.data)),
 }
 
 export const salesKeys = {

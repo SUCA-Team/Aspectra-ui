@@ -6,12 +6,17 @@ import { delay, http, HttpResponse } from 'msw'
 import type {
   AddCartItemRequest,
   AspectFeedbackRequest,
-  Cart,
   CancelOrderRequest,
   CreateOrderRequest,
   MockPayRequest,
   WriteReviewRequest,
 } from '@/api/types'
+import type {
+  CartOutWire,
+  CheckoutOutWire,
+  MockPayPageWire,
+  WriteReviewResponseWire,
+} from '@/api/wire'
 import { isAspectCode, POLARITIES, REVIEW_MAX_LENGTH } from '@/constants/aspects'
 import {
   BUYER_CANCELLABLE,
@@ -19,18 +24,9 @@ import {
   PAYMENT_METHODS,
   type OrderStatus,
 } from '@/constants/orders'
-import { fakeAnalyze } from '../analyzer'
+import { fakeAnalyze, toAnalyzeWire } from '../analyzer'
 import { db, nextId, nowIso, SHIPPING_FEE, type MockOrder } from '../db'
-import {
-  api,
-  authorize,
-  fail,
-  findProduct,
-  pageError,
-  paginate,
-  readJson,
-  toSummary,
-} from '../http'
+import { api, authorize, fail, findProduct, pageError, paginate, readJson } from '../http'
 import { allReviews, enqueue } from '../moderation'
 import {
   actorName,
@@ -53,21 +49,27 @@ function cartOf(userId: number) {
   return cart
 }
 
-function cartView(userId: number): Cart {
+/** Giỏ hàng như `GET /cart` của backend: dòng phẳng; `brand` là đề xuất thêm. */
+function cartView(userId: number): CartOutWire {
   const lines = [...cartOf(userId)].map(([productId, quantity]) => {
     const p = findProduct(productId)!
     // Dòng hết hàng / ngừng bán: đánh dấu, không tính tạm tính, không cho đặt (UC24 luồng 5a).
     const available = p.status === 'active' && p.stock >= quantity
     return {
-      product: toSummary(p),
-      quantity,
+      product_id: p.id,
+      name: p.name,
+      brand: p.brand.name,
+      image_url: p.image_url,
       unit_price: p.price,
+      quantity,
       line_total: p.price * quantity,
+      stock: p.stock,
       available,
     }
   })
   return {
     lines,
+    item_count: lines.reduce((sum, l) => sum + l.quantity, 0),
     subtotal: lines.filter((l) => l.available).reduce((sum, l) => sum + l.line_total, 0),
   }
 }
@@ -96,8 +98,9 @@ export const shopHandlers = [
       return fail(422, 'VALIDATION_ERROR', 'Số lượng phải từ 1.', { quantity: 'Tối thiểu 1' })
     }
     const product = findProduct(Number(product_id))
-    if (!product || product.status !== 'active') {
-      return fail(404, 'PRODUCT_UNAVAILABLE', 'Sản phẩm không còn kinh doanh.')
+    if (!product) return fail(404, 'NOT_FOUND', 'Không tìm thấy sản phẩm.')
+    if (product.status !== 'active') {
+      return fail(409, 'PRODUCT_UNAVAILABLE', `${product.name} đã ngừng kinh doanh.`)
     }
     const cart = cartOf(user.id)
     const next = (cart.get(product.id) ?? 0) + quantity!
@@ -255,13 +258,14 @@ export const shopHandlers = [
     const payment = db.payments.find((p) => p.id === Number(params.paymentId))
     const order = payment && myOrder(user.id, payment.order_id)
     if (!payment || !order) return fail(404, 'NOT_FOUND', 'Không tìm thấy giao dịch.')
-    return HttpResponse.json({
+    return HttpResponse.json<MockPayPageWire>({
       payment_id: payment.id,
       order_id: order.id,
       order_code: order.code,
       amount: payment.amount,
-      transfer_content: order.code.replaceAll('-', ''),
-      status: payment.status,
+      payment_status: payment.status === 'refunded' ? 'refund_pending' : payment.status,
+      order_status: order.status,
+      qr_content: `ASPECTRA|${order.code}|${payment.amount}`,
     })
   }),
 
@@ -383,17 +387,20 @@ export const shopHandlers = [
         null,
       )
     }
-    return HttpResponse.json(
+    // Đề xuất BE-17: đánh giá như danh sách đánh giá, kết quả phân tích như POST /analyze.
+    return HttpResponse.json<WriteReviewResponseWire>(
       {
         review: {
           id: review.id,
           star: review.star,
           content: review.content,
+          posted_at: review.created_at.slice(0, 10),
+          labels: review.aspects
+            .filter((a) => !a.below_tau)
+            .map((a) => ({ aspect_code: a.aspect, polarity: a.polarity })),
           source: 'user',
-          created_at: review.created_at,
-          aspects: review.aspects,
         },
-        analysis,
+        analysis: toAnalyzeWire(analysis),
       },
       { status: 201 },
     )
@@ -445,13 +452,18 @@ export const shopHandlers = [
   }),
 ]
 
-function createdBody(order: MockOrder) {
+/** Phản hồi 201 như `POST /orders` của backend (`CheckoutOut`). */
+function createdBody(order: MockOrder): CheckoutOutWire {
   const payment = paymentOf(order)
   return {
     id: order.id,
     code: order.code,
     status: order.status,
+    payment_method: order.payment_method,
+    subtotal: order.subtotal,
+    shipping_fee: order.shipping_fee,
     total: order.total,
+    payment_id: payment.id,
     redirect_url: order.payment_method === 'mock_online' ? `/payment/${payment.id}` : null,
   }
 }

@@ -88,7 +88,7 @@ export default function WriteReviewPage() {
       {item && !item.can_review && step.kind === 'write' ? (
         <div className="blk flex flex-col items-start gap-3">
           <p className="m-0">
-            {item.review_id !== null
+            {item.reviewed
               ? 'Bạn đã đánh giá sản phẩm này.'
               : 'Bạn chỉ đánh giá được sau khi đã nhận hàng.'}
           </p>
