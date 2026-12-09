@@ -1,7 +1,8 @@
-/** Trang liên hệ: gửi email, kênh liên hệ, chân trang (BS-47). */
+/** MH-26 Liên hệ: kênh liên hệ, chân trang; biểu mẫu gửi email là Giai đoạn 2 (BS-47, BE-26). */
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { contactApi } from '@/api'
+import { PHASE2 } from '@/config/features'
 import { ACCOUNTS, expectApiError, loginAs } from '@/test/helpers'
 import { clickByText, renderAt, text, typeInto, view, waitFor } from '@/test/render-app'
 
@@ -17,7 +18,16 @@ const MESSAGE = {
 }
 
 describe('Trang liên hệ', () => {
-  it('khách gửi email: thiếu thông tin báo tại ô; đủ thì báo đã gửi và cho gửi tiếp', async () => {
+  it('Giai đoạn 1: chỉ hiện hotline, Zalo, email, không có biểu mẫu gửi email', async () => {
+    await renderAt('/contact')
+    await waitFor(() => text().includes('Gọi hoặc nhắn trực tiếp'))
+    expect(PHASE2.contactForm).toBe(false)
+    expect(text()).not.toContain('Gửi email')
+    // Ô tìm kiếm ở thanh đầu trang cũng là một form (role="search").
+    expect(view().querySelector('form:not([role="search"])')).toBeNull()
+  })
+
+  it.runIf(PHASE2.contactForm)('khách gửi email: thiếu thông tin báo tại ô; đủ thì báo đã gửi và cho gửi tiếp', async () => {
     await renderAt('/contact')
     await waitFor(() => text().includes('Gửi email cho cửa hàng'))
     await clickByText('Gửi email', 'button[type=submit]')
@@ -34,7 +44,7 @@ describe('Trang liên hệ', () => {
     expect(byLabel('Nội dung').value).toBe('')
   })
 
-  it('đã đăng nhập thì điền sẵn họ tên, email; đi từ đơn hàng thì có mã đơn và chủ đề', async () => {
+  it.runIf(PHASE2.contactForm)('đã đăng nhập thì điền sẵn họ tên, email; đi từ đơn hàng thì có mã đơn và chủ đề', async () => {
     await loginAs(ACCOUNTS.buyer)
     await renderAt('/contact?order=AS-261130-0001')
     await waitFor(() => byLabel('Email của bạn').value === ACCOUNTS.buyer)
@@ -56,6 +66,7 @@ describe('Trang liên hệ', () => {
     expect(footer.querySelector('a[href="/contact"]')).not.toBeNull()
   })
 
+  // Hợp đồng POST /contact giữ sẵn cho Giai đoạn 2 (BE-26).
   it('API: sai dữ liệu → 422 theo trường; gửi quá 5 lần một phút → 429', async () => {
     const error = await expectApiError(
       contactApi.send({ ...MESSAGE, email: 'abc', content: 'ngắn' }),

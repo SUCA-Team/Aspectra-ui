@@ -35,7 +35,7 @@ describe('Nối backend thật: phần backend chưa có thì ẩn', () => {
 
   it('trang Liên hệ chỉ hiện kênh liên hệ khi backend chưa có POST /contact (BE-26)', async () => {
     await renderAt('/contact')
-    await waitFor(() => text().includes('Biểu mẫu gửi email đang được hoàn thiện'))
+    await waitFor(() => text().includes('Gọi hoặc nhắn trực tiếp'))
     // Ô tìm kiếm ở thanh đầu trang cũng là một form (role="search").
     expect(view().querySelector('form:not([role="search"])')).toBeNull()
   })

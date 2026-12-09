@@ -17,4 +17,9 @@ export const PHASE2 = {
   compare: true,
   /** S4 — xin đồng ý lưu tiêu chí ưu tiên trên MH-03. */
   savePreferences: false,
+  /**
+   * Biểu mẫu gửi email ở trang Liên hệ (MH-26, `POST /contact`, BE-26). Nhóm chốt 02/12 không làm ở
+   * Giai đoạn 1: trang chỉ hiện đường dây nóng, Zalo, email.
+   */
+  contactForm: false,
 } as const

@@ -9,14 +9,16 @@ import { CallIcon, ChatIcon, MailIcon, ShieldCheckIcon } from '@/components/icon
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { Field } from '@/components/ui/Field'
 import { CONTACT, hotlineHref, zaloHref } from '@/config/contact'
+import { PHASE2 } from '@/config/features'
 import { applyFieldErrors } from '@/lib/form'
 import { trackGlare } from '@/lib/glare'
 import { starPoints } from '@/lib/star'
 
 /**
- * Trang liên hệ: gửi email cho cửa hàng, kèm hotline và Zalo (BS-47). Khách chưa đăng nhập cũng gửi
- * được; đã đăng nhập thì điền sẵn họ tên và email. Yêu cầu có mã theo dõi là MH-14 (Giai đoạn 2).
- * ?order=AS-… điền sẵn mã đơn khi đi từ một đơn hàng.
+ * MH-26 Liên hệ (BS-47). Giai đoạn 1 chỉ hiện đường dây nóng, Zalo, email, giờ làm việc
+ * (PHASE2.contactForm = false, nhóm chốt 02/12). Biểu mẫu gửi email giữ sẵn cho Giai đoạn 2: khách
+ * chưa đăng nhập cũng gửi được; đã đăng nhập thì điền sẵn họ tên và email; ?order=AS-… điền sẵn mã
+ * đơn. Yêu cầu có mã theo dõi là MH-14 (Giai đoạn 2).
  */
 
 const TOPICS: [ContactTopic, string][] = [
@@ -47,10 +49,17 @@ export default function ContactPage() {
   return (
     <div data-screen="CONTACT" className="flex flex-col gap-4 pt-4 pb-6">
       <h1 className="title-page">Liên hệ</h1>
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <EmailForm />
-        <Channels />
-      </div>
+      {PHASE2.contactForm ? (
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <EmailForm />
+          <Channels />
+        </div>
+      ) : (
+        // Giai đoạn 1: chỉ các kênh liên hệ, không có biểu mẫu gửi email.
+        <div className="max-w-[560px]">
+          <Channels />
+        </div>
+      )}
     </div>
   )
 }

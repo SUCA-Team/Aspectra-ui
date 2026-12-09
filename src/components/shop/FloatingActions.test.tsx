@@ -45,7 +45,7 @@ describe('Nút nổi khu mua sắm', () => {
     expect(panel()!.textContent).toContain('0900 000 000')
     // Số mô phỏng: không có liên kết gọi hay mở Zalo.
     expect(panel()!.querySelector('a[href^="tel:"], a[href*="zalo"]')).toBeNull()
-    expect(panel()!.querySelector('a[href="/contact"]')!.textContent).toContain('Gửi email')
+    expect(panel()!.querySelector('a[href="/contact"]')!.textContent).toContain('hotro@aspectra.test')
     await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
     expect(panel()).toBeNull()
     expect(document.activeElement).toBe(contact())

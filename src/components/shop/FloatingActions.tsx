@@ -100,7 +100,7 @@ function Contact(props: { open: boolean; setOpen: (open: boolean) => void }) {
     })
   items.push({
     icon: <MailIcon size={20} />,
-    label: 'Gửi email',
+    label: PHASE2.contactForm ? 'Gửi email' : 'Email',
     note: CONTACT.email,
     to: '/contact',
   })

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { PHASE2 } from '@/config/features'
 
 /**
  * Điều khoản sử dụng — nơi công bố tính chất mô phỏng của danh mục và của thanh toán trực tuyến
@@ -65,8 +66,8 @@ export default function TermsPage() {
         <p>
           Họ tên, số điện thoại và địa chỉ nhận hàng chỉ dùng để xử lý đơn; chỉ bạn và nhân viên bán
           hàng xem được. Đánh giá hiển thị công khai không kèm thông tin định danh người viết. Văn
-          bản bạn nhập ở chức năng phân tích tức thời không được lưu lại. Họ tên, email và nội dung
-          gửi ở trang Liên hệ chỉ dùng để trả lời bạn.
+          bản bạn nhập ở chức năng phân tích tức thời không được lưu lại.
+          {PHASE2.contactForm && ' Họ tên, email và nội dung gửi ở trang Liên hệ chỉ dùng để trả lời bạn.'}
         </p>
         <p>
           Website không gửi nội dung đánh giá hay dữ liệu người dùng tới dịch vụ bên ngoài. Mật khẩu

@@ -42,8 +42,8 @@ const FALLBACK_BRANDS = ['Samsung', 'Apple', 'Xiaomi', 'Oppo', 'Vsmart'].map((na
  * Khung trang khu mua sắm và khu tài khoản người mua (mục 5.3.8): thanh đầu trang gồm logo,
  * danh mục, ô tìm kiếm, lối vào trang gợi ý, giỏ hàng, tài khoản; hàng danh mục hãng; chân trang
  * đầy đủ; nội dung trong khung 1.200px.
- * Không đặt ghi chú trình diễn trên màn hình (mục 4.1.4). Ngoại lệ duy nhất: chân trang có một
- * dòng nhắc thanh toán trực tuyến là giả lập; chi tiết ở trang Điều khoản sử dụng (/terms).
+ * Không đặt ghi chú trình diễn trên màn hình, kể cả chân trang (mục 4.1.4, Q4): tính chất mô
+ * phỏng của danh mục và thanh toán chỉ nêu ở trang Điều khoản sử dụng (/terms).
  */
 export function ShopLayout() {
   const [slot, setSlot] = useState<HTMLElement | null>(null)

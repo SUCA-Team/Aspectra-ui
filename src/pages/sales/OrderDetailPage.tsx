@@ -330,8 +330,8 @@ function PaymentPanel({ order }: { order: OrderDetail }) {
           />
           {touched && !note.trim() && <span className="ferr">Nhập ghi chú về lần hoàn tiền.</span>}
           <p className="m-0 text-xs text-muted">
-            Thanh toán là giả lập nên không có lệnh hoàn tiền nào được gửi đi; thao tác này chỉ khép
-            lại khoản cần hoàn sau khi bạn đã hoàn cho khách.
+            Hệ thống không tự hoàn tiền. Hoàn cho khách ngoài hệ thống trước, rồi đánh dấu ở đây
+            để khép lại khoản cần hoàn.
           </p>
           <div className="flex gap-2">
             <button

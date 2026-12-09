@@ -119,7 +119,7 @@ export default function PaymentSimPage() {
               <p className="m-0 text-muted">
                 {p.status === 'failed'
                   ? 'Đơn đã được hủy và bạn chưa bị trừ tiền.'
-                  : 'Giao dịch giả lập cho đơn này đã hoàn tất. Bạn không cần thanh toán lại.'}
+                  : 'Giao dịch cho đơn này đã hoàn tất. Bạn không cần thanh toán lại.'}
               </p>
               <Link to={`/account/orders/${p.order_id}`} className="btn btn-pri">
                 Xem chi tiết đơn
