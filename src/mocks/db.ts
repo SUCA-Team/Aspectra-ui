@@ -77,46 +77,56 @@ export interface MockUserReview {
 
 export type MockRun = AnalysisRun & { diff?: RunDiffReport }
 
+/**
+ * v1.0 là phiên bản triển khai đầu tiên: trạng thái tốt nhất của GP-2 (PhoBERT-base-v2), hạt giống
+ * 42. Chỉ số lấy từ báo cáo v4.10.13: F1 khía cạnh và F1 nhận diện từng khía cạnh ở Bảng 7.2, F1 cảm
+ * xúc 30 cặp ở Bảng 7.1 (trung bình ba hạt giống), T, ECE, ngưỡng Đánh giá khác và τ ở mục 6, P95
+ * suy luận ở mục 7.3.1. Chỉ số vận hành below_tau_ratio, author_correction_ratio là số minh họa vì
+ * chưa có lượt batch thật. v1.1 là ứng viên minh họa cho luồng duyệt: nhóm chưa có phiên bản thứ hai.
+ */
 function seedModels(): ModelVersion[] {
   return [
     {
-      id: 1,
-      name: 'v1.1',
-      status: 'retired',
-      created_at: '2026-09-15T08:00:00Z',
-      metrics: { aspect_macro_f1: 0.842, sentiment_macro_f1: 0.751, ece: 0.061 },
-      params: { temperature: 1.38, tau: 0.8, other_threshold: 0.5 },
-    },
-    {
       id: 2,
-      name: 'v1.2',
+      name: 'v1.0',
       status: 'active',
       created_at: '2026-10-20T08:00:00Z',
       metrics: {
-        aspect_macro_f1: 0.861,
-        sentiment_macro_f1: 0.774,
-        ece: 0.034,
-        per_aspect_f1: { BATTERY: 0.88, CAMERA: 0.85, PERFORMANCE: 0.83, STORAGE: 0.62 },
+        aspect_macro_f1: 0.8933,
+        sentiment_macro_f1: 0.664,
+        ece: 0.0029,
+        per_aspect_f1: {
+          BATTERY: 0.9666,
+          CAMERA: 0.9591,
+          PRICE: 0.9297,
+          PERFORMANCE: 0.9097,
+          GENERAL: 0.9018,
+          DESIGN: 0.8943,
+          FEATURES: 0.8943,
+          SCREEN: 0.8683,
+          'SER&ACC': 0.8595,
+          STORAGE: 0.75,
+        },
       },
-      params: { temperature: 1.42, tau: 0.8, other_threshold: 0.5 },
+      params: { temperature: 0.5936, tau: 0.8, other_threshold: 0.39 },
       ops: {
-        analyze_latency_p95_ms: 121,
+        analyze_latency_p95_ms: 121.5,
         below_tau_ratio: 0.21,
         author_correction_ratio: 0.06,
       },
     },
     {
       id: 3,
-      name: 'v1.3',
+      name: 'v1.1',
       status: 'candidate',
       created_at: '2026-11-20T08:00:00Z',
       metrics: {
-        aspect_macro_f1: 0.868,
-        sentiment_macro_f1: 0.789,
-        ece: 0.029,
-        per_aspect_f1: { BATTERY: 0.89, CAMERA: 0.86, PERFORMANCE: 0.84, STORAGE: 0.6 },
+        aspect_macro_f1: 0.9041,
+        sentiment_macro_f1: 0.6812,
+        ece: 0.0036,
+        per_aspect_f1: { PERFORMANCE: 0.9203, BATTERY: 0.9781, CAMERA: 0.9688, STORAGE: 0.7143 },
       },
-      params: { temperature: 1.35, tau: 0.8, other_threshold: 0.5 },
+      params: { temperature: 0.6105, tau: 0.8, other_threshold: 0.41 },
     },
   ]
 }
@@ -175,7 +185,7 @@ function seedAuditLogs(): AuditLog[] {
       id: 1,
       actor: 'Lê Hoàng Nam',
       action: 'model.approve',
-      target: 'Phiên bản mô hình v1.2',
+      target: 'Phiên bản mô hình v1.0',
       created_at: '2026-10-20T08:55:00Z',
     },
   ]

@@ -276,7 +276,7 @@ describe('Bổ sung của Bảng C.1: CSKH xem đơn, mật khẩu ban đầu, n
   it('UC20: GET /admin/models trả C của từng khía cạnh và số đánh giá có phần sửa so với mốc 780', async () => {
     await loginAs(ACCOUNTS.admin)
     const overview = await adminApi.listModels()
-    expect(overview.items.map((m) => m.status)).toEqual(['retired', 'active', 'candidate'])
+    expect(overview.items.map((m) => m.status)).toEqual(['active', 'candidate'])
     expect(overview.aspect_priors).toHaveLength(10)
     expect(overview.aspect_priors.every((p) => p.c === 8)).toBe(true)
     expect(overview.label_target).toBe(780)
@@ -285,8 +285,9 @@ describe('Bổ sung của Bảng C.1: CSKH xem đơn, mật khẩu ban đầu, n
 
   it('UC20: khôi phục phiên bản ngừng dùng → ứng viên; phiên bản không ngừng dùng → 409', async () => {
     await loginAs(ACCOUNTS.admin)
-    const res = await adminApi.restoreModel(1, { note: 'Quay lại v1.1' })
-    expect(res.models.find((m) => m.id === 1)?.status).toBe('candidate')
+    await adminApi.rejectModel(3, { note: 'Lưu trữ giảm' })
+    const res = await adminApi.restoreModel(3, { note: 'Xem lại v1.1' })
+    expect(res.models.find((m) => m.id === 3)?.status).toBe('candidate')
     await expectApiError(adminApi.restoreModel(2, {}), 409, 'INVALID_TRANSITION')
   })
 

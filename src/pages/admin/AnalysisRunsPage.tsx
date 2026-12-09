@@ -299,7 +299,7 @@ function Gate1({ active, candidate }: { active: ModelVersion; candidate: ModelVe
     ).map(
       (a) =>
         [
-          `F1 cảm xúc · ${ASPECT_LABELS[a]}`,
+          `F1 nhận diện · ${ASPECT_LABELS[a]}`,
           active.metrics.per_aspect_f1![a],
           candidate.metrics.per_aspect_f1![a],
           true,

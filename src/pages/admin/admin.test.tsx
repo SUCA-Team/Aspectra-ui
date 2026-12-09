@@ -108,10 +108,15 @@ describe('MH-21 Tài khoản và phân quyền', () => {
 
 describe('MH-22 Mô hình phân tích', () => {
   it('tham số T, τ, C; số đánh giá có phần người viết sửa so với mốc 780; khôi phục phiên bản cũ có xác nhận', async () => {
+    // Dữ liệu mẫu chỉ có v1.0 đang hoạt động và ứng viên v1.1; chuyển v1.1 sang ngừng dùng để thử khôi phục.
+    db.models.find((m) => m.name === 'v1.1')!.status = 'retired'
     await loginAs(ACCOUNTS.admin)
     await renderAt('/admin/models')
     await waitFor(() => text().includes('Tham số vận hành'))
-    expect(text()).toContain('Đang hoạt động: v1.2')
+    expect(text()).toContain('Đang hoạt động: v1.0')
+    expect(text()).toContain('F1 nhận diện theo khía cạnh · v1.0')
+    expect(text()).toContain('121,5 ms')
+    expect(text()).toContain('0,59')
     expect(text()).toContain('132 / 780')
     expect(text()).toContain('0,80')
     expect(text()).toContain('8 (mọi khía cạnh)')
@@ -127,8 +132,9 @@ describe('MH-22 Mô hình phân tích', () => {
   })
 
   it('chỉ số vận hành ngoài ngưỡng được đánh dấu (nhãn dưới τ ngoài 17,73–27,73%, P95 trên 150 ms)', async () => {
-    db.models[1]!.ops!.below_tau_ratio = 0.3
-    db.models[1]!.ops!.analyze_latency_p95_ms = 180
+    const active = db.models.find((m) => m.status === 'active')!
+    active.ops!.below_tau_ratio = 0.3
+    active.ops!.analyze_latency_p95_ms = 180
     await loginAs(ACCOUNTS.admin)
     await renderAt('/admin/models')
     await waitFor(() => text().includes('⚠ Ngoài ngưỡng · Khoảng mục tiêu 17,73–27,73%'))
@@ -141,7 +147,7 @@ describe('MH-23 Phân tích lại và phê duyệt', () => {
     await loginAs(ACCOUNTS.admin)
     await renderAt('/admin/runs')
     await waitFor(() => text().includes('Điểm duyệt 1 · So sánh trên tập kiểm thử'))
-    expect(text()).toContain('Cập nhật mô hình v1.2 → v1.3')
+    expect(text()).toContain('Cập nhật mô hình v1.0 → v1.1')
     await clickByText('Duyệt đưa vào vận hành')
     await waitFor(() => !!view().querySelector('[role=alertdialog]'))
     await clickByText('Xác nhận')

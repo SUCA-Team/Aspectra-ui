@@ -10,7 +10,7 @@ import { seedDemoData } from './demo'
  * Đổi số phiên bản khi cấu trúc kho mock đổi, để bỏ dữ liệu cũ (v2: lịch chạy theo chu kỳ ngày;
  * v3: danh mục 30 máy của backend).
  */
-const KEY = 'aspectra-mock-db-v3'
+const KEY = 'aspectra-mock-db-v4'
 let skipSave = false
 
 /** JSON không giữ được Map → đổi sang { __map: [...] } khi lưu, đổi lại khi nạp. */

@@ -19,7 +19,7 @@ import { pageRows, useListParams } from '@/lib/use-list'
 
 /**
  * MH-22 · Hệ thống: mô hình phân tích — UC20 (Bảng 5.52).
- * Phiên bản đang hoạt động; chỉ số vận hành; F1 theo khía cạnh; tham số T, τ (theo phiên bản) và C
+ * Phiên bản đang hoạt động; chỉ số vận hành; F1 nhận diện từng khía cạnh (Bảng 7.2); tham số T, τ (theo phiên bản) và C
  * (theo khía cạnh, bảng aspect_priors); tiến độ dữ liệu cho chu kỳ kế tiếp (số nhãn đã hiệu chỉnh
  * so với mốc 400, QT-04); bảng phiên bản, khôi phục phiên bản cũ (về ứng viên rồi duyệt như mô hình
  * mới). Trạng thái riêng: chỉ số ngoài ngưỡng được đánh dấu (độ trễ vượt NF-03, tỉ lệ nhãn dưới
@@ -77,7 +77,7 @@ function ModelsView({ data }: { data: ModelsOverview }) {
           {ops.analyze_latency_p95_ms !== undefined && (
             <Kpi
               label="Độ trễ phân tích tức thời"
-              value={`${ops.analyze_latency_p95_ms} ms`}
+              value={`${num(ops.analyze_latency_p95_ms, Number.isInteger(ops.analyze_latency_p95_ms) ? 0 : 1)} ms`}
               note={`Phân vị 95 · mục tiêu dưới ${LATENCY_LIMIT_MS} ms (NF-03)`}
               outOfRange={ops.analyze_latency_p95_ms > LATENCY_LIMIT_MS}
             />
@@ -200,7 +200,7 @@ function AspectF1({ model }: { model: ModelVersion }) {
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="h-f1" className="h2">
-          F1 cảm xúc theo khía cạnh · {model.name}
+          F1 nhận diện theo khía cạnh · {model.name}
         </h2>
         <span className="text-[13px] text-muted">Đo trên tập kiểm thử cố định</span>
       </div>
