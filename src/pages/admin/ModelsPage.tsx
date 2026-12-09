@@ -21,7 +21,7 @@ import { pageRows, useListParams } from '@/lib/use-list'
  * MH-22 · Hệ thống: mô hình phân tích — UC20 (Bảng 5.52).
  * Phiên bản đang hoạt động; chỉ số vận hành; F1 nhận diện từng khía cạnh (Bảng 7.2); tham số T, τ (theo phiên bản) và C
  * (theo khía cạnh, bảng aspect_priors); tiến độ dữ liệu cho chu kỳ kế tiếp (số nhãn đã hiệu chỉnh
- * so với mốc 400, QT-04); bảng phiên bản, khôi phục phiên bản cũ (về ứng viên rồi duyệt như mô hình
+ * so với mốc 780, QT-04); bảng phiên bản, khôi phục phiên bản cũ (về ứng viên rồi duyệt như mô hình
  * mới). Trạng thái riêng: chỉ số ngoài ngưỡng được đánh dấu (độ trễ vượt NF-03, tỉ lệ nhãn dưới
  * ngưỡng ngoài 17,73–27,73%; Bảng 5.55 của v4.10.9).
  */

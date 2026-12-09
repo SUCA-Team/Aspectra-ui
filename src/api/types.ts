@@ -863,7 +863,7 @@ export interface AspectPrior {
 
 /**
  * GET /admin/models: danh sách phiên bản, C hiện hành của từng khía cạnh, số nhãn đã hiệu chỉnh
- * tích lũy và mốc 400 nhãn cho chu kỳ kế tiếp (QT-04).
+ * tích lũy và mốc 780 đánh giá cho chu kỳ kế tiếp (QT-04).
  */
 export interface ModelsOverview {
   items: ModelVersion[]
