@@ -15,7 +15,7 @@ import { env } from '@/config/env'
 import { ASPECT_LABELS } from '@/constants/aspects'
 import type { UserRole } from '@/constants/roles'
 import { sortRows, type SortValue } from '@/lib/sort'
-import { aspectStatsFor, smoothed } from './data/catalog'
+import { aspectStatsFor, dataGroupOf, smoothed } from './data/catalog'
 import type { MockUser } from './data/users'
 import { BASE_RUN_ID, db } from './db'
 
@@ -181,7 +181,7 @@ export function toDetail(p: (typeof db.products)[number]): ProductDetailWire {
     ...toSummary(p),
     brand_id: p.brand.id,
     specs: p.specs,
-    data_group: 'A',
+    data_group: dataGroupOf(p.id),
     stock: p.stock,
     status: p.status,
     images: p.images,

@@ -17,10 +17,9 @@ import {
 import { smoothed } from '@/mocks/data/catalog'
 import { MOCK_PASSWORD } from '@/mocks/data/users'
 import { useAuthStore } from '@/stores/auth-store'
-import { expectApiError } from '@/test/helpers'
+import { addUnreviewedProduct, expectApiError, PRODUCTS } from '@/test/helpers'
 
-const A51_ID = 12
-const NEW_PRODUCT_ID = 23
+const A51_ID = PRODUCTS.A51
 
 describe('Mua sắm — duyệt sản phẩm và xem đánh giá (Bảng 5.53)', () => {
   it('TC-01: tìm theo tên chỉ trả sản phẩm chứa "A51"', async () => {
@@ -65,9 +64,10 @@ describe('Mua sắm — duyệt sản phẩm và xem đánh giá (Bảng 5.53)',
   })
 
   it('TC-07: sản phẩm chưa có đánh giá → không lỗi, mọi khía cạnh 0 lượt', async () => {
-    const stats = await catalogApi.getProductAspects(NEW_PRODUCT_ID)
+    const id = addUnreviewedProduct()
+    const stats = await catalogApi.getProductAspects(id)
     expect(stats.every((s) => s.n_total === 0 && !s.enough_data)).toBe(true)
-    const reviews = await catalogApi.listProductReviews(NEW_PRODUCT_ID, {})
+    const reviews = await catalogApi.listProductReviews(id, {})
     expect(reviews.items).toEqual([])
   })
 
@@ -244,7 +244,8 @@ describe('Quy ước chung dưới Bảng 5.51 và danh mục mã lỗi Bảng C
   it('sản phẩm có brand {id, name}, stock, is_new; is_new đúng khi chưa khía cạnh nào đạt 8 lượt nhắc', async () => {
     const page = await catalogApi.listProducts({ size: 50 })
     expect(page.size).toBe(50)
-    expect(page.items.find((p) => p.id === NEW_PRODUCT_ID)?.is_new).toBe(true)
+    // Galaxy A50 chỉ có 2 đánh giá: chưa khía cạnh nào đủ 8 lượt nhắc.
+    expect(page.items.find((p) => p.id === PRODUCTS.A50)?.is_new).toBe(true)
     const a51 = page.items.find((p) => p.id === A51_ID)!
     expect(a51.is_new).toBe(false)
     expect(a51.brand).toEqual({ id: 1, name: 'Samsung' })

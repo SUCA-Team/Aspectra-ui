@@ -25,20 +25,19 @@ describe('MH-01 Trang chủ và danh mục', () => {
     const router = await renderAt('/')
     await waitFor(() => cards().length > 0)
     expect(cards()).toHaveLength(20)
-    expect(text()).toContain('Hiển thị 1–20 trong 23 sản phẩm')
+    expect(text()).toContain('Hiển thị 1–20 trong 30 sản phẩm')
     expect(cards()[0]!.querySelector('a')!.getAttribute('href')).toMatch(/^\/products\/\d+$/)
     expect(cards()[0]!.textContent).toMatch(/₫/)
+    const max20 = cards().find((c) => c.textContent!.includes('Kestra Max 20'))!
+    expect(max20.textContent).toContain('Tạm hết hàng')
 
     await clickByText('2')
     await waitFor(() => router.state.location.search === '?page=2')
-    await waitFor(() => cards().length === 3)
-    expect(text()).toContain('Hiển thị 21–23 trong 23 sản phẩm')
-    // Galaxy A31 chưa có khía cạnh nào đủ 8 lượt nhắc; Galaxy A50 hết hàng.
-    const a31 = cards().find((c) => c.textContent!.includes('Galaxy A31'))!
-    expect(a31.textContent).toContain('Mới về')
-    expect(a31.textContent).toContain('Chưa có đánh giá')
-    const a50 = cards().find((c) => c.textContent!.includes('Galaxy A50'))!
-    expect(a50.textContent).toContain('Tạm hết hàng')
+    await waitFor(() => cards().length === 10)
+    expect(text()).toContain('Hiển thị 21–30 trong 30 sản phẩm')
+    // Galaxy A50 chỉ có 2 đánh giá, chưa khía cạnh nào đủ 8 lượt nhắc.
+    const a50 = cards().find((c) => c.querySelector('a')!.textContent === 'Samsung Galaxy A50')!
+    expect(a50.textContent).toContain('Mới về')
   })
 
   it('lọc theo hãng và mức giá giữ trên URL, hiện chip "Đang lọc"; bỏ lọc từng chip', async () => {
@@ -61,22 +60,24 @@ describe('MH-01 Trang chủ và danh mục', () => {
   it('trang chủ có banner theo nhu cầu, bảng xếp hạng, gợi ý theo túi tiền; tìm hoặc lọc thì ẩn', async () => {
     const router = await renderAt('/')
     const banner = () => view().querySelector('section[aria-label="Gợi ý theo nhu cầu"]')
-    await waitFor(() => /Galaxy M31: 96% khen pin trên 26 lượt nhắc/.test(banner()!.textContent!))
+    await waitFor(() =>
+      /Xiaomi Redmi Note 9S: 100% khen pin trên 9 lượt nhắc/.test(banner()!.textContent!),
+    )
     await clickByText('Chụp ảnh đẹp')
     await waitFor(() => /khen camera trên \d+ lượt nhắc/.test(banner()!.textContent!))
 
     const ranks = () => [...view().querySelectorAll('section[aria-labelledby="h-rank"] ol')]
     await waitFor(() => ranks().length === 3 && ranks().every((l) => l.children.length === 5))
-    expect(ranks()[0]!.children[0]!.textContent).toMatch(/Galaxy M31.*87.*26 lượt/)
+    expect(ranks()[0]!.children[0]!.textContent).toMatch(/Redmi Note 9S.*79.*9 lượt/)
 
     const budget = () => view().querySelector('section[aria-labelledby="h-budget"]')!
-    await waitFor(() => budget().querySelectorAll('article.card').length === 11)
+    await waitFor(() => budget().querySelectorAll('article.card').length === 10)
     await clickByText('Trên 13 triệu')
-    await waitFor(() => budget().textContent!.includes('iPhone 11'))
+    await waitFor(() => budget().textContent!.includes('iPhone 7 Plus'))
     expect(router.state.location.search).toBe('')
 
     await clickByText('Apple')
-    await waitFor(() => router.state.location.search === '?brand_id=2')
+    await waitFor(() => router.state.location.search === '?brand_id=4')
     expect(banner()).toBeNull()
     expect(view().querySelector('section[aria-labelledby="h-rank"]')).toBeNull()
   })
@@ -84,28 +85,28 @@ describe('MH-01 Trang chủ và danh mục', () => {
   it('thẻ nêu khía cạnh được khen nhất và hay bị chê, luôn kèm số lượt nhắc (BS-38)', async () => {
     await renderAt('/')
     await waitFor(() => cards().length > 0)
-    const m31 = cards().find((c) => c.textContent!.includes('Galaxy M31'))!
-    expect(m31.querySelector('.corner')!.textContent).toBe('96% khen pin 26 lượt')
-    expect(m31.textContent).toMatch(/Hay bị chê: tính năng \d+%, \d+ lượt/)
-    expect(m31.querySelector('[aria-label="Thêm vào giỏ: Samsung Galaxy M31"]')).not.toBeNull()
+    const iphone = cards().find((c) => c.textContent!.includes('iPhone 7 Plus'))!
+    expect(iphone.querySelector('.corner')!.textContent).toBe('100% khen camera 21 lượt')
+    expect(iphone.textContent).toMatch(/Hay bị chê: pin \d+%, \d+ lượt/)
+    expect(iphone.querySelector('[aria-label="Thêm vào giỏ: iPhone 7 Plus"]')).not.toBeNull()
   })
 
   it('chọn số sản phẩm mỗi trang: giữ trên URL, về trang 1, không quay lại phần giới thiệu', async () => {
     const router = await renderAt('/?page=2')
-    await waitFor(() => cards().length === 3)
+    await waitFor(() => cards().length === 10)
     const size = view().querySelector<HTMLSelectElement>('#' + footerSelectId())!
     expect([...size.options].map((o) => o.value)).toEqual(['10', '20', '50'])
     await choose(size, '10')
     await waitFor(() => router.state.location.search === '?size=10')
     await waitFor(() => cards().length === 10)
-    expect(text()).toContain('Hiển thị 1–10 trong 23 sản phẩm')
+    expect(text()).toContain('Hiển thị 1–10 trong 30 sản phẩm')
     expect(view().querySelector('section[aria-label="Cam kết của cửa hàng"]')).toBeNull()
   })
 
   it('trang vượt danh sách → về trang cuối', async () => {
     const router = await renderAt('/?page=9&size=10')
     await waitFor(() => router.state.location.search === '?page=3&size=10')
-    await waitFor(() => cards().length === 3)
+    await waitFor(() => cards().length === 10)
   })
 
   it('sắp xếp giá thấp → cao', async () => {
@@ -113,7 +114,7 @@ describe('MH-01 Trang chủ và danh mục', () => {
     await waitFor(() => cards().length > 0)
     await clickByText('Giá thấp → cao')
     await waitFor(() => router.state.location.search === '?sort=price_asc')
-    await waitFor(() => cards()[0]!.textContent!.includes('Vsmart Joy 3'))
+    await waitFor(() => cards()[0]!.textContent!.includes('Tano C1'))
   })
 
   it('tìm từ ô tìm kiếm: không có kết quả → gợi ý bỏ bớt bộ lọc', async () => {

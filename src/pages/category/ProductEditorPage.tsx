@@ -208,7 +208,7 @@ function Editor({ product }: { product: AdminProduct | null }) {
                 <input
                   {...a11y}
                   {...form.register('name')}
-                  placeholder="Ví dụ: Samsung Galaxy A31"
+                  placeholder="Ví dụ: Tano T5"
                   className={`inp ${errors.name ? 'err' : ''}`}
                 />
               )}

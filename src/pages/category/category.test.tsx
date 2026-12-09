@@ -5,7 +5,7 @@
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { cartApi, createIdempotencyKey, ordersApi, reviewsApi, salesApi } from '@/api'
-import { ACCOUNTS, loginAs, SHIPPING } from '@/test/helpers'
+import { ACCOUNTS, loginAs, PRODUCTS, SHIPPING } from '@/test/helpers'
 import { clickByText, renderAt, text, typeInto, view, waitFor } from '@/test/render-app'
 
 const rows = () => [...view().querySelectorAll('tbody tr')]
@@ -32,16 +32,16 @@ describe('MH-15 Tổng quan phản hồi', () => {
     expect(thin.textContent).toMatch(/\d+ lượt/)
 
     const a51Battery = view().querySelector<HTMLButtonElement>(
-      'button[aria-label^="Samsung Galaxy A51 6GB/128GB, Pin:"]',
+      'button[aria-label^="Samsung Galaxy A51, Pin:"]',
     )!
     await act(async () => a51Battery.click())
     await waitFor(() =>
-      view().querySelector('#h-detail')!.textContent!.includes('A51 6GB/128GB · Pin'),
+      view().querySelector('#h-detail')!.textContent!.includes('Galaxy A51 · Pin'),
     )
     expect(text()).toContain('Trung vị các sản phẩm')
     const cta = view().querySelector('[aria-labelledby="h-detail"] a')!
     expect(cta.getAttribute('href')).toBe(
-      '/category/reviews?product_id=12&aspect=BATTERY&polarity=negative',
+      `/category/reviews?product_id=${PRODUCTS.A51}&aspect=BATTERY&polarity=negative`,
     )
 
     await choose(view().querySelectorAll<HTMLSelectElement>('select')[1]!, '1')
@@ -68,13 +68,13 @@ describe('Sắp xếp theo cột và số dòng mỗi trang', () => {
   it('MH-16: ô chọn và tiêu đề cột cùng đổi thứ tự; giữ khi đổi số dòng, về trang 1', async () => {
     await loginAs(ACCOUNTS.category)
     const router = await renderAt('/category/products?page=2')
-    await waitFor(() => rows().length === 3)
+    await waitFor(() => rows().length === 10)
     await choose(sortBar(), 'price:asc')
     await waitFor(() => router.state.location.search === '?sort=price&order=asc')
     await waitFor(() => rows().length === 20 && ascending(numbers(1)))
     await choose(pageSize(), '50')
-    await waitFor(() => rows().length === 23 && ascending(numbers(1)))
-    expect(text()).toContain('Hiển thị 1–23 trong 23 sản phẩm')
+    await waitFor(() => rows().length === 30 && ascending(numbers(1)))
+    expect(text()).toContain('Hiển thị 1–30 trong 30 sản phẩm')
 
     await clickByText('Giá bán')
     await waitFor(() => ascending(numbers(1).reverse()))
@@ -122,7 +122,7 @@ describe('MH-16 Sản phẩm và tồn kho', () => {
     await loginAs(ACCOUNTS.category)
     const router = await renderAt('/category/products')
     await waitFor(() => rows().length === 20)
-    expect(text()).toMatch(/Tất cả \(23\)/)
+    expect(text()).toMatch(/Tất cả \(30\)/)
 
     await clickByText(/^Sắp hết \(\d+\)$/, '[role=tab]')
     await waitFor(() => router.state.location.search === '?tab=low')
@@ -131,7 +131,7 @@ describe('MH-16 Sản phẩm và tồn kho', () => {
     )
 
     await clickByText(/^Hết hàng \(\d+\)$/, '[role=tab]')
-    await waitFor(() => rows().length === 1 && rows()[0]!.textContent!.includes('Galaxy A50'))
+    await waitFor(() => rows().length === 1 && rows()[0]!.textContent!.includes('Kestra Max 20'))
 
     await clickByText(/^Tất cả/, '[role=tab]')
     await typeInto(view().querySelector<HTMLInputElement>('#product-q')!, 'Nokia')
@@ -180,7 +180,7 @@ describe('MH-17 Hồ sơ sản phẩm', () => {
 
   it('kiểm kê nhập số đếm thực tế, lịch sử ghi chênh lệch có dấu; ngừng kinh doanh có bước xác nhận', async () => {
     await loginAs(ACCOUNTS.category)
-    await renderAt('/category/products/12/edit')
+    await renderAt(`/category/products/${PRODUCTS.A51}/edit`)
     await waitFor(() => text().includes('Samsung Galaxy A51'))
     await clickByText('Kiểm kê', '[role=radio]')
     const stock = view().querySelector('#ton-kho')!
@@ -196,7 +196,7 @@ describe('MH-17 Hồ sơ sản phẩm', () => {
     await waitFor(() => !!view().querySelector('[role=alertdialog]'))
     await clickByText('Xác nhận ngừng')
     await waitFor(() => text().includes('Mở bán lại'))
-    expect(text()).toContain('SP-0012 · Ngừng kinh doanh')
+    expect(text()).toContain('SP-0003 · Ngừng kinh doanh')
   })
 })
 
@@ -218,7 +218,7 @@ describe('MH-18 Tra cứu đánh giá', () => {
 
   it('đánh giá của người mua mở được tóm tắt đơn, không có thông tin nhận hàng; quản lý ngành hàng vào từ /category/reviews', async () => {
     await loginAs(ACCOUNTS.buyer)
-    await cartApi.add({ product_id: 12, quantity: 1 })
+    await cartApi.add({ product_id: PRODUCTS.A51, quantity: 1 })
     const order = await ordersApi.create(
       { ...SHIPPING, payment_method: 'cod' },
       createIdempotencyKey(),

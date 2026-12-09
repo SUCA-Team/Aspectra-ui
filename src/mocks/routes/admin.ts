@@ -39,7 +39,7 @@ import {
   type ProductStatus,
 } from '@/constants/orders'
 import { ROLE_LABELS, STAFF_ROLES, USER_ROLES, type UserRole } from '@/constants/roles'
-import { BRANDS, P_GLOBAL, REVIEWS, SMOOTHING_C } from '../data/catalog'
+import { BRANDS, P_GLOBAL, REVIEWS, SAMPLE_PRODUCT_ID, SMOOTHING_C } from '../data/catalog'
 import type { MockUser } from '../data/users'
 import { db, FLIP_CHECK_THRESHOLD, nextId, nowIso, type MockRun } from '../db'
 import {
@@ -216,9 +216,7 @@ function refreshRuns() {
       run_id: run.id,
       rank_changes: 5,
       max_rank_shift: 3,
-      top_changes: [
-        { aspect: 'BATTERY', before: 'Samsung Galaxy M31', after: 'Xiaomi Redmi Note 9S' },
-      ],
+      top_changes: [{ aspect: 'BATTERY', before: 'Novaa Pulse 5', after: 'Xiaomi Redmi Note 9S' }],
       polarity_flip_ratio: 0.042,
       sample_check_required: 0.042 > FLIP_CHECK_THRESHOLD,
       flip_samples: [
@@ -230,7 +228,7 @@ function refreshRuns() {
           after: 'negative',
         },
       ],
-      enough_data_changes: [{ name: 'Samsung Galaxy A31', aspect: 'BATTERY', entered: false }],
+      enough_data_changes: [{ name: 'Kestra Max 20', aspect: 'STORAGE', entered: false }],
     }
   }
 }
@@ -454,8 +452,8 @@ export const adminHandlers = [
     if (aspect && !isAspectCode(aspect)) {
       return fail(422, 'VALIDATION_ERROR', 'Khía cạnh không hợp lệ.', { aspect: 'Không hợp lệ' })
     }
-    // Kho mẫu: đánh giá UIT-ViSFD gắn với Galaxy A51 (id 12) + đánh giá người mua vừa viết.
-    const a51 = findProduct(12)!
+    // Kho mẫu: đánh giá UIT-ViSFD gắn với Galaxy A51 + đánh giá người mua vừa viết.
+    const a51 = findProduct(SAMPLE_PRODUCT_ID)!
     const pool: ReviewSearchItem[] = visibleReviews().map(
       ({ product_id, order_item_id, ...review }) => {
         const product = (product_id === null ? undefined : findProduct(product_id)) ?? a51

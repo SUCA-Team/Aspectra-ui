@@ -14,10 +14,10 @@ import {
 } from '@/api'
 import { MOCK_PASSWORD } from '@/mocks/data/users'
 import { useAuthStore } from '@/stores/auth-store'
-import { ACCOUNTS, expectApiError, loginAs, SHIPPING } from '@/test/helpers'
+import { ACCOUNTS, expectApiError, loginAs, PRODUCTS, SHIPPING } from '@/test/helpers'
 
-const A51 = 12
-const A21S = 17 // tồn 3
+const A51 = PRODUCTS.A51 // tồn 12
+const LITE_2 = PRODUCTS.LITE_2 // tồn 3
 
 /** Luồng chính tới khi có một đánh giá mới: mô hình nhận Hiệu năng chê. */
 async function writeReviewForA51() {
@@ -104,14 +104,14 @@ describe('Bảng điều khiển, danh mục và tồn kho (B1, B6, B8, B2)', ()
 
   it('TC-52: tồn 3, ghi nhận hư hỏng 5 → 409 NEGATIVE_STOCK; tồn giữ 3; không có lịch sử mới', async () => {
     await loginAs(ACCOUNTS.category)
-    const history = await adminApi.listStockMovements(A21S)
+    const history = await adminApi.listStockMovements(LITE_2)
     await expectApiError(
-      adminApi.createStockMovement(A21S, { reason: 'damage', quantity: 5 }),
+      adminApi.createStockMovement(LITE_2, { reason: 'damage', quantity: 5 }),
       409,
       'NEGATIVE_STOCK',
     )
-    expect((await adminApi.getProduct(A21S)).stock).toBe(3)
-    expect(await adminApi.listStockMovements(A21S)).toHaveLength(history.length)
+    expect((await adminApi.getProduct(LITE_2)).stock).toBe(3)
+    expect(await adminApi.listStockMovements(LITE_2)).toHaveLength(history.length)
   })
 
   it('TC-53: tồn 12, nhập hàng 10 → tồn 22; lịch sử có dòng +10 kèm người thực hiện', async () => {

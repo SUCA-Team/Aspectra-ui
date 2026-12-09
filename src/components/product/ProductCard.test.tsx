@@ -2,6 +2,7 @@
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { renderAt, view, waitFor } from '@/test/render-app'
+import { addUnreviewedProduct } from '@/test/helpers'
 
 const card = (name: string) =>
   [...view().querySelectorAll<HTMLElement>('section[aria-labelledby="h-catalog"] article')].find(
@@ -23,8 +24,8 @@ const unhover = (c: HTMLElement) =>
 describe('Xem nhanh khía cạnh trên thẻ sản phẩm', () => {
   it('chưa đủ 1 giây thì chưa mở; mở ra đủ mười khía cạnh kèm lượt nhắc, khen nhiều đứng đầu, thiếu dữ liệu không thành 0%; Esc đóng', async () => {
     await renderAt('/?size=50')
-    await waitFor(() => !!card('Samsung Galaxy A51 6GB/128GB'))
-    const c = card('Samsung Galaxy A51 6GB/128GB')
+    await waitFor(() => !!card('Samsung Galaxy A51'))
+    const c = card('Samsung Galaxy A51')
     await hover(c)
     await wait(500)
     expect(peek()).toBeNull()
@@ -43,9 +44,10 @@ describe('Xem nhanh khía cạnh trên thẻ sản phẩm', () => {
   })
 
   it('rời chuột trước 1 giây thì không mở; máy chưa có đánh giá nói rõ, không gọi API', async () => {
+    addUnreviewedProduct()
     await renderAt('/?size=50')
-    await waitFor(() => !!card('Samsung Galaxy A31'))
-    const a31 = card('Samsung Galaxy A31')
+    await waitFor(() => !!card('Tano T5'))
+    const a31 = card('Tano T5')
     await hover(a31)
     await wait(300)
     await unhover(a31)

@@ -5,6 +5,7 @@ import type { AspectStat } from '@/api'
 import { bestIndex, parseCompareIds, specDiffers, specKeys } from '@/lib/compare'
 import { useCompareStore } from '@/stores/compare-store'
 import { clickByText, renderAt, text, typeInto, view, waitFor } from '@/test/render-app'
+import { PRODUCTS } from '@/test/helpers'
 
 const toggle = (name: string) =>
   view().querySelector<HTMLButtonElement>(`button[aria-label$="o sánh: ${name}"]`)!
@@ -14,24 +15,24 @@ const table = () => view().querySelector('[role=table]')
 describe('Chọn máy để so sánh', () => {
   it('thêm từ thẻ: khung hiện máy, từ hai máy mới có nút So sánh; máy thứ tư bị từ chối kèm lời nhắc', async () => {
     const router = await renderAt('/?sort=rating')
-    await waitFor(() => !!toggle('iPhone 11 64GB'))
+    await waitFor(() => !!toggle('iPhone 7 Plus'))
     expect(tray()).toBeNull()
-    await act(async () => toggle('iPhone 11 64GB').click())
-    await waitFor(() => Boolean(tray()?.textContent!.includes('iPhone 11 64GB')))
+    await act(async () => toggle('iPhone 7 Plus').click())
+    await waitFor(() => Boolean(tray()?.textContent!.includes('iPhone 7 Plus')))
     expect(tray()!.textContent).toContain('Chọn thêm máy để so sánh')
-    for (const name of ['iPhone XR 64GB', 'Xiaomi Mi 9T', 'Samsung Galaxy A71'])
+    for (const name of ['Tano C1', 'Kestra Neo 3', 'Orbis Go'])
       await act(async () => toggle(name).click())
     expect(useCompareStore.getState().ids).toHaveLength(3)
     expect(tray()!.textContent).toContain('Đã đủ 3 máy')
-    await act(async () => toggle('iPhone XR 64GB').click())
-    expect(useCompareStore.getState().ids).toEqual([1, 8])
+    await act(async () => toggle('Tano C1').click())
+    expect(useCompareStore.getState().ids).toEqual([PRODUCTS.IPHONE_7_PLUS, PRODUCTS.NEO_3])
     await clickByText('So sánh 2 máy')
-    await waitFor(() => router.state.location.search === '?ids=1,8')
+    await waitFor(() => router.state.location.search === '?ids=8,15')
     expect(tray()).toBeNull()
   })
 
   it('thu gọn thành nút nhỏ; xóa hết thì mất khung', async () => {
-    useCompareStore.setState({ ids: [1, 8] })
+    useCompareStore.setState({ ids: [PRODUCTS.IPHONE_7_PLUS, PRODUCTS.NEO_3] })
     await renderAt('/')
     await waitFor(() => !!tray())
     await clickByText('Thu gọn')
@@ -45,12 +46,12 @@ describe('Chọn máy để so sánh', () => {
 
 describe('Trang so sánh', () => {
   it('mười khía cạnh kèm điểm, tỉ lệ khen, số lượt; khía cạnh thiếu dữ liệu không đem so; lọc thông số khác nhau', async () => {
-    await renderAt('/compare?ids=1,12,8')
+    await renderAt('/compare?ids=8,3,9')
     await waitFor(() => !!table())
     const rows = [...table()!.querySelectorAll('[role=row]')].map((r) => r.textContent!)
     expect(rows.some((r) => /^Pin.*điểm.*khen · \d+ lượt/.test(r))).toBe(true)
-    // Lưu trữ của Galaxy A51 chỉ 2 lượt nhắc.
-    expect(rows.find((r) => r.startsWith('Lưu trữ'))).toContain('Chưa đủ · 2 lượt')
+    // Thiết kế của Galaxy A51 chỉ 3 lượt nhắc.
+    expect(rows.find((r) => r.startsWith('Thiết kế'))).toContain('Chưa đủ · 3 lượt')
     expect(text()).toContain('★ Cao nhất')
     const specRows = () => table()!.querySelectorAll('section:last-of-type [role=row]').length
     const all = specRows()
@@ -61,31 +62,34 @@ describe('Trang so sánh', () => {
   })
 
   it('bỏ một máy, thêm máy khác bằng ô tìm; khung chọn ở trang khác theo sau', async () => {
-    const router = await renderAt('/compare?ids=1,12')
+    const router = await renderAt('/compare?ids=8,3')
     await waitFor(() => !!table())
     await act(async () =>
       view()
-        .querySelector<HTMLButtonElement>('button[aria-label="Bỏ iPhone 11 64GB khỏi so sánh"]')!
+        .querySelector<HTMLButtonElement>('button[aria-label="Bỏ iPhone 7 Plus khỏi so sánh"]')!
         .click(),
     )
-    await waitFor(() => router.state.location.search === '?ids=12')
+    await waitFor(() => router.state.location.search === '?ids=3')
     await waitFor(() => !!view().querySelector('input[placeholder="Tên máy"]'))
-    await typeInto(view().querySelector<HTMLInputElement>('input[placeholder="Tên máy"]')!, 'reno')
-    await waitFor(() =>
-      [...view().querySelectorAll('button')].some((b) => b.textContent!.startsWith('Oppo Reno3')),
+    await typeInto(
+      view().querySelector<HTMLInputElement>('input[placeholder="Tên máy"]')!,
+      'tano c',
     )
-    await clickByText(/^Oppo Reno3/, 'button')
-    await waitFor(() => router.state.location.search === '?ids=12%2C13')
-    expect(useCompareStore.getState().ids).toEqual([12, 13])
+    await waitFor(() =>
+      [...view().querySelectorAll('button')].some((b) => b.textContent!.startsWith('Tano C1')),
+    )
+    await clickByText(/^Tano C1/, 'button')
+    await waitFor(() => router.state.location.search === '?ids=3%2C29')
+    expect(useCompareStore.getState().ids).toEqual([PRODUCTS.A51, PRODUCTS.TANO_C1])
   })
 
   it('chưa chọn máy nào thì có ô tìm; máy không tồn tại thì báo và bỏ được', async () => {
     await renderAt('/compare')
     await waitFor(() => text().includes('Chưa chọn máy nào'))
-    const router = await renderAt('/compare?ids=12,9999')
+    const router = await renderAt('/compare?ids=3,9999')
     await waitFor(() => text().includes('Có máy không còn trong danh mục'))
     await clickByText('Bỏ máy đó')
-    await waitFor(() => router.state.location.search === '?ids=12')
+    await waitFor(() => router.state.location.search === '?ids=3')
     await waitFor(() => !!table())
   })
 })

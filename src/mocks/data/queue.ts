@@ -57,23 +57,23 @@ const extra = (
 
 /** Đánh giá ngoài kho REVIEWS: bị giữ, không liên quan, hoặc về dịch vụ. */
 export const EXTRA_REVIEWS: ExtraReview[] = [
-  extra(501, 14, 5, '2026-11-27', 'Mua máy giá rẻ hơn liên hệ zalo 09xx xxx xxx, có trả góp 0%.'),
-  extra(502, 9, 1, '2026-11-26', 'Nhân viên ăn nói xấc xược, gọi xác nhận đơn mà như quát khách.'),
-  extra(503, 2, 5, null, 'abc test 123'),
-  extra(504, 10, 5, '2026-11-25', 'Tốt tốt tốt tốt tốt tốt tốt tốt tốt.'),
+  extra(501, 6, 5, '2026-11-27', 'Mua máy giá rẻ hơn liên hệ zalo 09xx xxx xxx, có trả góp 0%.'),
+  extra(502, 4, 1, '2026-11-26', 'Nhân viên ăn nói xấc xược, gọi xác nhận đơn mà như quát khách.'),
+  extra(503, 8, 5, null, 'abc test 123'),
+  extra(504, 13, 5, '2026-11-25', 'Tốt tốt tốt tốt tốt tốt tốt tốt tốt.'),
   extra(
     505,
-    11,
+    10,
     4,
     '2026-11-28',
     'Săn mã giảm giá sốc tại shop khác, vào link trong trang cá nhân.',
   ),
   extra(506, 7, 1, '2026-11-24', 'Hộp móp hết, shipper quăng hàng trước cửa rồi đi.'),
-  extra(507, 14, 5, '2026-11-23', 'Bấm vào đây nhận quà miễn phí, số lượng có hạn.'),
+  extra(507, 6, 5, '2026-11-23', 'Bấm vào đây nhận quà miễn phí, số lượng có hạn.'),
   // Về dịch vụ: hệ thống tự phân loại, hiển thị ngay ở mục riêng, không qua hàng đợi (Bảng 5.8).
-  extra(508, 12, 2, '2026-11-18', 'Giao trễ hai ngày so với hẹn, gọi hỏi thì báo kẹt hàng.'),
-  extra(509, 12, 5, '2026-11-12', 'Nhân viên tư vấn kỹ, trả lời tin nhắn nhanh, rất nhiệt tình.'),
-  extra(510, 12, 3, '2026-11-05', 'Web hay lỗi lúc thanh toán, thử lại ba lần mới đặt được.'),
+  extra(508, 3, 2, '2026-11-18', 'Giao trễ hai ngày so với hẹn, gọi hỏi thì báo kẹt hàng.'),
+  extra(509, 3, 5, '2026-11-12', 'Nhân viên tư vấn kỹ, trả lời tin nhắn nhanh, rất nhiệt tình.'),
+  extra(510, 3, 3, '2026-11-05', 'Web hay lỗi lúc thanh toán, thử lại ba lần mới đặt được.'),
 ]
 
 export const seedModeration = () =>
@@ -159,22 +159,22 @@ export function seedQueue(): MockQueueItem[] {
   }
 
   return [
-    base(1, 'label', 'high', 11, 12, '2026-11-25T03:10:00Z', [
+    base(1, 'label', 'high', 11, 3, '2026-11-25T03:10:00Z', [
       { code: 'below_tau', aspect: 'BATTERY' },
     ]),
-    base(2, 'flagged', 'high', 501, 14, '2026-11-27T08:20:00Z', [
+    base(2, 'flagged', 'high', 501, 6, '2026-11-27T08:20:00Z', [
       { code: 'spam', detail: 'Có số điện thoại và lời mời mua hàng' },
     ]),
-    base(3, 'flagged', 'high', 502, 9, '2026-11-26T02:05:00Z', [
+    base(3, 'flagged', 'high', 502, 4, '2026-11-26T02:05:00Z', [
       { code: 'offensive', detail: 'Từ ngữ nặng; đối tượng: người bán' },
     ]),
-    base(4, 'flagged', 'medium', 504, 10, '2026-11-25T09:40:00Z', [
+    base(4, 'flagged', 'medium', 504, 13, '2026-11-25T09:40:00Z', [
       { code: 'empty', detail: 'Lặp một từ, không có thông tin' },
     ]),
-    base(5, 'irrelevant', 'low', 503, 2, '2026-11-24T04:00:00Z', [{ code: 'irrelevant' }]),
+    base(5, 'irrelevant', 'low', 503, 8, '2026-11-24T04:00:00Z', [{ code: 'irrelevant' }]),
     {
       ...claimed(
-        base(6, 'label', 'high', 4, 12, '2026-11-26T07:30:00Z', [
+        base(6, 'label', 'high', 4, 3, '2026-11-26T07:30:00Z', [
           { code: 'author_correction', aspect: 'PERFORMANCE' },
         ]),
         TRANG,
@@ -183,14 +183,14 @@ export function seedQueue(): MockQueueItem[] {
       author: [{ aspect: 'PERFORMANCE', polarity: 'neutral' }],
     },
     claimed(
-      base(7, 'flagged', 'high', 505, 11, '2026-11-28T05:15:00Z', [
+      base(7, 'flagged', 'high', 505, 10, '2026-11-28T05:15:00Z', [
         { code: 'spam', detail: 'Có lời mời mua ở nơi khác' },
       ]),
       AN,
       minutesAgo(6),
     ),
     resolved(
-      base(8, 'flagged', 'high', 507, 14, '2026-11-23T06:00:00Z', [
+      base(8, 'flagged', 'high', 507, 6, '2026-11-23T06:00:00Z', [
         { code: 'spam', detail: 'Mời bấm liên kết nhận quà' },
       ]),
       TRANG,
@@ -209,7 +209,7 @@ export function seedQueue(): MockQueueItem[] {
     ),
     resolved(
       {
-        ...base(10, 'label', 'high', 8, 12, '2026-11-22T02:00:00Z', [
+        ...base(10, 'label', 'high', 8, 3, '2026-11-22T02:00:00Z', [
           { code: 'author_correction', aspect: 'CAMERA' },
         ]),
         author: [{ aspect: 'CAMERA', polarity: 'positive' }],

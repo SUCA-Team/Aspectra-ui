@@ -2,12 +2,12 @@
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { cartApi } from '@/api'
-import { ACCOUNTS, loginAs } from '@/test/helpers'
+import { ACCOUNTS, addUnreviewedProduct, loginAs, PRODUCTS } from '@/test/helpers'
 import { clickByText, renderAt, text, view, waitFor } from '@/test/render-app'
 
-const A51 = '/products/12' // tồn 12, có đủ 10 khía cạnh; Lưu trữ chỉ 2 lượt nhắc
-const A50 = '/products/20' // hết hàng
-const A31 = '/products/23' // sản phẩm mới, chưa có đánh giá
+/** Tồn 12; Thiết kế chỉ 3 lượt nhắc, Lưu trữ chưa ai nhắc. */
+const A51 = `/products/${PRODUCTS.A51}`
+const MAX_20 = `/products/${PRODUCTS.MAX_20}` // hết hàng
 
 const aspectRows = () => [...view().querySelectorAll('#khia-canh button[aria-pressed]')]
 const reviewArticles = () => [...view().querySelectorAll('#danh-gia article')]
@@ -16,12 +16,12 @@ describe('MH-02 Chi tiết sản phẩm', () => {
   it('giá, tình trạng còn hàng, mười khía cạnh kèm số lượt nhắc; khía cạnh dưới 8 lượt hiện "chưa đủ dữ liệu"', async () => {
     await renderAt(A51)
     await waitFor(() => aspectRows().length === 10)
-    expect(text()).toContain('6.290.000 ₫')
+    expect(text()).toContain('7.990.000 ₫')
     expect(text()).toContain('Còn hàng (12 sản phẩm)')
-    const storage = aspectRows().find((r) => r.textContent!.startsWith('Lưu trữ'))!
-    expect(storage.textContent).toContain('Chưa đủ dữ liệu thống kê (cần ít nhất 8 lượt nhắc)')
-    expect(storage.textContent).toContain('2 lượt')
-    expect(storage.textContent).not.toMatch(/% khen/)
+    const design = aspectRows().find((r) => r.textContent!.startsWith('Thiết kế'))!
+    expect(design.textContent).toContain('Chưa đủ dữ liệu thống kê (cần ít nhất 8 lượt nhắc)')
+    expect(design.textContent).toContain('3 lượt')
+    expect(design.textContent).not.toMatch(/% khen/)
     expect(text()).toContain('Người mua nói gì')
   })
 
@@ -68,17 +68,19 @@ describe('MH-02 Chi tiết sản phẩm', () => {
   })
 
   it('tấm kính của khía cạnh dưới 8 lượt nhắc không có tỉ lệ; cực không có lượt nào thì nút tắt', async () => {
-    await renderAt(`${A51}?aspect=STORAGE`)
+    await renderAt(`${A51}?aspect=DESIGN`)
     await waitFor(() => aspectRows().length === 10)
     const panel = view().querySelector('#khia-canh .aspect-spot')!
-    expect(panel.textContent).toContain('mới có 2 lượt nhắc, cần ít nhất 8 lượt')
+    expect(panel.textContent).toContain('mới có 3 lượt nhắc, cần ít nhất 8 lượt')
     expect(panel.textContent).not.toContain('%')
-    const none = panel.querySelector<HTMLButtonElement>('[aria-label="Xem 0 lượt chê về Lưu trữ"]')
+    const none = panel.querySelector<HTMLButtonElement>(
+      '[aria-label="Xem 0 lượt trung tính về Thiết kế"]',
+    )
     expect(none!.disabled).toBe(true)
   })
 
   it('khía cạnh chưa ai nhắc tới: nói rõ và không mở danh sách rỗng', async () => {
-    await renderAt('/products/1?aspect=FEATURES') // iPhone 11: 0 lượt nhắc Tính năng
+    await renderAt(`${A51}?aspect=STORAGE`)
     await waitFor(() => aspectRows().length === 10)
     const panel = view().querySelector('#khia-canh .aspect-spot')!
     expect(panel.textContent).toContain('Chưa có đánh giá nào nhắc tới khía cạnh này')
@@ -98,7 +100,7 @@ describe('MH-02 Chi tiết sản phẩm', () => {
   })
 
   it('máy không có phản hồi dịch vụ thì không hiện mục này', async () => {
-    await renderAt('/products/1')
+    await renderAt(`/products/${PRODUCTS.A50}`)
     await waitFor(() => reviewArticles().length > 0)
     expect(view().querySelector('#phan-hoi-dich-vu')).toBeNull()
   })
@@ -123,7 +125,7 @@ describe('MH-02 Chi tiết sản phẩm', () => {
 
   it('Mua ngay → đặt hàng chỉ với sản phẩm này, đúng số lượng; hàng trong giỏ không bị kèm theo và giữ nguyên', async () => {
     await loginAs(ACCOUNTS.buyer)
-    await cartApi.add({ product_id: 7, quantity: 2 })
+    await cartApi.add({ product_id: PRODUCTS.NOTE_9S, quantity: 2 })
     const router = await renderAt(A51)
     await waitFor(() => text().includes('MUA NGAY'))
     const buyNow = [...view().querySelectorAll('button')].find((b) =>
@@ -132,7 +134,7 @@ describe('MH-02 Chi tiết sản phẩm', () => {
     await act(async () => view().querySelector<HTMLButtonElement>('[aria-label="Tăng"]')!.click())
     await act(async () => buyNow.click())
     await waitFor(() => router.state.location.pathname === '/checkout')
-    expect(router.state.location.search).toBe('?buy=12:2')
+    expect(router.state.location.search).toBe(`?buy=${PRODUCTS.A51}:2`)
     await waitFor(() => text().includes('Đơn hàng (2 sản phẩm)'))
     expect(text()).toContain('Samsung Galaxy A51')
     expect(text()).not.toContain('Xiaomi Redmi Note 9S')
@@ -148,11 +150,13 @@ describe('MH-02 Chi tiết sản phẩm', () => {
     )!
     await act(async () => buyNow.click())
     await waitFor(() => router.state.location.pathname === '/login')
-    expect(new URLSearchParams(router.state.location.search).get('next')).toBe('/checkout?buy=12:1')
+    expect(new URLSearchParams(router.state.location.search).get('next')).toBe(
+      `/checkout?buy=${PRODUCTS.A51}:1`,
+    )
   })
 
   it('hết hàng: giá mờ, nút "Hết hàng" bị khóa, gợi ý xem máy tương tự', async () => {
-    await renderAt(A50)
+    await renderAt(MAX_20)
     await waitFor(() => text().includes('Tạm hết hàng.'))
     const btn = [...view().querySelectorAll('button')].find((b) => b.textContent === 'Hết hàng')!
     expect(btn.disabled).toBe(true)
@@ -160,7 +164,7 @@ describe('MH-02 Chi tiết sản phẩm', () => {
   })
 
   it('sản phẩm mới chưa có đánh giá: không có biểu đồ khía cạnh, có thông báo riêng', async () => {
-    await renderAt(A31)
+    await renderAt(`/products/${addUnreviewedProduct()}`)
     await waitFor(() => text().includes('Sản phẩm mới, chưa có đánh giá.'))
     expect(text()).toContain('Chưa có đánh giá nào')
     expect(view().querySelector('#khia-canh')).toBeNull()

@@ -14,6 +14,7 @@ import {
   type QueueKind,
   type QueueStatus,
 } from '@/constants/moderation'
+import { SAMPLE_PRODUCT_ID } from '../data/catalog'
 import type { MockQueueItem } from '../data/queue'
 import type { MockUser } from '../data/users'
 import { db, nextId, nowIso } from '../db'
@@ -132,7 +133,7 @@ export const moderationHandlers = [
     // Kho đánh giá mẫu không gắn sản phẩm: MH-18 hiện chúng ở Galaxy A51.
     const item = enqueue(
       review,
-      review.product_id ?? findProduct(12)!.id,
+      review.product_id ?? SAMPLE_PRODUCT_ID,
       body.kind,
       [{ code: 'manual', detail: body.note?.trim() || null }],
       user.full_name,

@@ -6,11 +6,11 @@ import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { cartApi } from '@/api'
 import { http } from '@/api/client'
-import { ACCOUNTS, loginAs, SHIPPING } from '@/test/helpers'
+import { ACCOUNTS, loginAs, PRODUCTS, SHIPPING } from '@/test/helpers'
 import { clickByText, renderAt, text, typeInto, view, waitFor } from '@/test/render-app'
 
-const A51 = 12
-const LIVE_4 = 16 // tồn 1
+const A51 = PRODUCTS.A51
+const NEO_3 = PRODUCTS.NEO_3 // tồn 1
 
 const input = (selector: string) => view().querySelector<HTMLInputElement>(selector)!
 const byLabel = (label: string) => {
@@ -87,7 +87,7 @@ describe('MH-06 → MH-09 Luồng đặt hàng', () => {
     await act(async () =>
       view()
         .querySelector<HTMLButtonElement>(
-          '[aria-label="Số lượng Samsung Galaxy A51 6GB/128GB"] [aria-label="Tăng"]',
+          '[aria-label="Số lượng Samsung Galaxy A51"] [aria-label="Tăng"]',
         )!
         .click(),
     )
@@ -107,7 +107,7 @@ describe('MH-06 → MH-09 Luồng đặt hàng', () => {
     await waitFor(() => text().includes('Đặt hàng thành công'))
     expect(text()).toContain('Chờ xác nhận')
     expect(text()).toContain('Thanh toán khi nhận hàng')
-    expect(text()).toContain('12.610.000 ₫') // 2 × 6.290.000 + 30.000
+    expect(text()).toContain('16.010.000 ₫') // 2 × 7.990.000 + 30.000
   })
 
   it('trực tuyến: đặt hàng → trang thanh toán (không ghi giả lập) → xác nhận đã thanh toán', async () => {
@@ -121,7 +121,7 @@ describe('MH-06 → MH-09 Luồng đặt hàng', () => {
     await waitFor(() => text().includes('Quét mã để thanh toán'))
     expect(text()).not.toMatch(/giả lập|mô phỏng/)
     expect(view().querySelector('[aria-label="Mã QR thanh toán"]')).not.toBeNull()
-    expect(text()).toContain('6.320.000 ₫')
+    expect(text()).toContain('8.020.000 ₫')
 
     await submit('Xác nhận đã thanh toán')
     await waitFor(() => text().includes('Đặt hàng thành công'))
@@ -141,7 +141,7 @@ describe('MH-06 → MH-09 Luồng đặt hàng', () => {
     await waitFor(() => text().includes('Thanh toán không thành công'))
     expect(text()).toContain('Đã hủy')
 
-    await cartApi.add({ product_id: 7, quantity: 1 })
+    await cartApi.add({ product_id: PRODUCTS.NOTE_9S, quantity: 1 })
     await clickByText('Đặt lại đơn hàng', 'a')
     await waitFor(() => router.state.location.pathname === '/checkout')
     expect(router.state.location.search).toBe(`?buy=${A51}:1`)
@@ -156,17 +156,17 @@ describe('MH-06 → MH-09 Luồng đặt hàng', () => {
     await fillCheckout()
     await submit('Xác nhận đặt hàng')
     await waitFor(() => router.state.location.pathname.startsWith('/checkout/result/'))
-    await waitFor(() => text().includes('6.320.000 ₫')) // 6.290.000 + 30.000
+    await waitFor(() => text().includes('8.020.000 ₫')) // 7.990.000 + 30.000
     expect((await cartApi.get()).lines.map((l) => [l.product.id, l.quantity])).toEqual([[7, 2]])
   })
 
   it('mua ngay quá tồn kho → báo còn bao nhiêu, quay về trang sản phẩm; liên kết hỏng không đặt nhầm cả giỏ', async () => {
     await buyerWithCart([[A51, 1]])
-    const router = await renderAt(`/checkout?buy=${LIVE_4}:99`)
+    const router = await renderAt(`/checkout?buy=${NEO_3}:99`)
     await waitFor(() => text().includes('Không đặt được sản phẩm này'))
-    expect(text()).toMatch(/Vsmart Live 4 chỉ còn \d+ sản phẩm/)
+    expect(text()).toMatch(/Kestra Neo 3 chỉ còn \d+ sản phẩm/)
     await clickByText('Về trang sản phẩm', 'a')
-    await waitFor(() => router.state.location.pathname === `/products/${LIVE_4}`)
+    await waitFor(() => router.state.location.pathname === `/products/${NEO_3}`)
 
     await renderAt('/checkout?buy=abc')
     await waitFor(() => text().includes('Chưa chọn sản phẩm để đặt'))
@@ -187,9 +187,9 @@ describe('MH-06 → MH-09 Luồng đặt hàng', () => {
 
   it('đặt hàng đúng lúc người khác mua chiếc cuối → 409: báo chưa tạo đơn, về giỏ thấy dòng bị đánh dấu', async () => {
     await loginAs(ACCOUNTS.buyer2)
-    await cartApi.add({ product_id: LIVE_4, quantity: 1 })
+    await cartApi.add({ product_id: NEO_3, quantity: 1 })
     const tokenB = (await loginAs(ACCOUNTS.buyer2)).access_token
-    await buyerWithCart([[LIVE_4, 1]])
+    await buyerWithCart([[NEO_3, 1]])
     const router = await renderAt('/checkout')
     await waitFor(() => text().includes('Thông tin đặt hàng'))
     await fillCheckout()

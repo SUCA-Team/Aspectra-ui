@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cartApi } from '@/api'
-import { ACCOUNTS, loginAs } from '@/test/helpers'
+import { ACCOUNTS, loginAs, PRODUCTS } from '@/test/helpers'
 import { renderAt, text, view, waitFor } from '@/test/render-app'
 
 const nav = () => view().querySelector<HTMLElement>('nav[aria-label="Điều hướng nhanh"]')
@@ -45,7 +45,7 @@ describe('Thanh điều hướng điện thoại', () => {
 
   it('người mua: số trong giỏ, Tài khoản là đơn hàng; trang đặt hàng không có thanh', async () => {
     await loginAs(ACCOUNTS.buyer)
-    await cartApi.add({ product_id: 12, quantity: 2 })
+    await cartApi.add({ product_id: PRODUCTS.A51, quantity: 2 })
     await renderAt('/')
     await waitFor(() => item('Giỏ hàng').textContent === 'Giỏ hàng2')
     expect(item('Tài khoản').getAttribute('href')).toBe('/account/orders')
@@ -60,20 +60,20 @@ describe('Thanh mua dính đáy', () => {
 
   it('chỉ hiện khi đã cuộn qua hai nút mua; mua đúng số lượng đã chọn', async () => {
     await loginAs(ACCOUNTS.buyer)
-    const router = await renderAt('/products/12')
+    const router = await renderAt(`/products/${PRODUCTS.A51}`)
     await waitFor(() => text().includes('MUA NGAY'))
     await scrollSo(900) // còn ở dưới màn hình
     expect(bar()).toBeUndefined()
     await act(async () => view().querySelector<HTMLButtonElement>('[aria-label="Tăng"]')!.click())
     await scrollSo(-300) // nhảy thẳng qua, không đi ngang màn hình
     expect(bar()).toBeDefined()
-    expect(text()).toContain('12.580.000 ₫')
+    expect(text()).toContain('15.980.000 ₫')
     await act(async () => bar()!.click())
-    await waitFor(() => router.state.location.search === '?buy=12:2')
+    await waitFor(() => router.state.location.search === `?buy=${PRODUCTS.A51}:2`)
   })
 
   it('nhân viên và máy hết hàng không có thanh mua', async () => {
-    await renderAt('/products/20')
+    await renderAt(`/products/${PRODUCTS.MAX_20}`)
     await waitFor(() => text().includes('Tạm hết hàng.'))
     await scrollSo(-300)
     expect(bar()).toBeUndefined()

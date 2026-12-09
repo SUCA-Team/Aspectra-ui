@@ -14,7 +14,7 @@ export function pageWindow(page: number, pages: number): (number | null)[] {
   return out
 }
 
-/** "Hiển thị 1–20 trong 23 sản phẩm". */
+/** "Hiển thị 1–20 trong 30 sản phẩm". */
 export function rangeText(page: number, size: number, total: number, noun = 'sản phẩm') {
   if (total === 0) return `0 ${noun}`
   const from = (page - 1) * size + 1

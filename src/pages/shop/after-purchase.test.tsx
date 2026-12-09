@@ -2,10 +2,10 @@
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { cartApi, createIdempotencyKey, ordersApi, salesApi, type CreateOrderRequest } from '@/api'
-import { ACCOUNTS, loginAs, SHIPPING } from '@/test/helpers'
+import { ACCOUNTS, loginAs, PRODUCTS, SHIPPING } from '@/test/helpers'
 import { clickByText, renderAt, text, typeInto, view, waitFor } from '@/test/render-app'
 
-const A51 = 12
+const A51 = PRODUCTS.A51
 
 async function placeOrder(method: CreateOrderRequest['payment_method'] = 'cod') {
   await loginAs(ACCOUNTS.buyer)

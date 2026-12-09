@@ -10,7 +10,7 @@ vi.mock('@/config/env', () => ({ env: { apiBaseUrl: '/api/v1', mocks: false } })
 
 describe('Nối backend thật: phần backend chưa có thì ẩn', () => {
   it('MH-02 không có Mua ngay (BE-01), vẫn thêm vào giỏ được', async () => {
-    await renderAt('/products/12')
+    await renderAt('/products/3')
     await waitFor(() => text().includes('Thêm vào giỏ'))
     expect(text()).not.toMatch(/mua ngay/i)
   })

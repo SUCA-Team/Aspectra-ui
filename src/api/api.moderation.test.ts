@@ -14,7 +14,7 @@ import {
   salesApi,
 } from '@/api'
 import { db } from '@/mocks/db'
-import { ACCOUNTS, expectApiError, loginAs, SHIPPING } from '@/test/helpers'
+import { ACCOUNTS, expectApiError, loginAs, PRODUCTS, SHIPPING } from '@/test/helpers'
 
 const BELOW_TAU = 1 // Pin chê 58%, Galaxy A51
 const SPAM = 2 // bị giữ, đối tượng không liên quan
@@ -23,6 +23,8 @@ const EMPTY = 4 // bị giữ, đối tượng sản phẩm
 const MINE = 6 // Phạm Thu Trang đang giữ, người viết sửa Hiệu năng
 const OTHERS = 7 // Võ Quốc An đang giữ
 const DONE = 8
+/** Kestra K8: máy của bình luận bị giữ 504 trong hàng đợi mẫu. */
+const KESTRA_K8 = 13
 
 const cs = () => loginAs(ACCOUNTS.cs)
 const cs2 = () => loginAs(ACCOUNTS.cs2)
@@ -155,7 +157,7 @@ describe('Bốn thao tác (UC17 bước 3, 4)', () => {
     })
     expect(done.resolution!.changed_labels).toBe(1)
     expect(db.correctedLabels).toBe(before + 1)
-    const reviews = await catalogApi.listProductReviews(12, { size: 50 })
+    const reviews = await catalogApi.listProductReviews(PRODUCTS.A51, { size: 50 })
     expect(reviews.items.find((r) => r.id === done.review.id)!.aspects[0]!.polarity).toBe('neutral')
   })
 
@@ -169,7 +171,7 @@ describe('Bốn thao tác (UC17 bước 3, 4)', () => {
     )
     const done = await moderationApi.resolve(BELOW_TAU, { action: 'reject', reason: 'Trùng lặp' })
     expect(done.review.moderation_status).toBe('rejected')
-    const reviews = await catalogApi.listProductReviews(12, { size: 50 })
+    const reviews = await catalogApi.listProductReviews(PRODUCTS.A51, { size: 50 })
     expect(reviews.items.some((r) => r.id === done.review.id)).toBe(false)
   })
 
@@ -179,10 +181,10 @@ describe('Bốn thao tác (UC17 bước 3, 4)', () => {
       (await catalogApi.listProductReviews(product, { size: 50 })).items.some(
         (r) => r.id === review,
       )
-    expect(await shown(10, 504)).toBe(false)
+    expect(await shown(KESTRA_K8, 504)).toBe(false)
     await moderationApi.claim(EMPTY)
     await moderationApi.resolve(EMPTY, { action: 'approve' })
-    expect(await shown(10, 504)).toBe(true)
+    expect(await shown(KESTRA_K8, 504)).toBe(true)
 
     await moderationApi.claim(SPAM)
     await expectApiError(moderationApi.resolve(SPAM, { action: 'approve' }), 422)
@@ -210,13 +212,15 @@ describe('Bốn thao tác (UC17 bước 3, 4)', () => {
     expect(done.review).toMatchObject({ moderation_status: 'visible', feedback_target: 'shipping' })
     expect(done.resolution).toMatchObject({ target: 'shipping', reason: 'Nhờ xem lại' })
     const ids = async (target?: 'service' | 'shipping' | 'seller') =>
-      (await catalogApi.listProductReviews(9, { target, size: 50 })).items.map((r) => r.id)
+      (await catalogApi.listProductReviews(PRODUCTS.A70, { target, size: 50 })).items.map(
+        (r) => r.id,
+      )
     expect(await ids()).not.toContain(502)
     expect(await ids('service')).toEqual([502])
     expect(await ids('shipping')).toEqual([502])
     expect(await ids('seller')).toEqual([])
     await expectApiError(
-      catalogApi.listProductReviews(9, { target: 'x' as 'service' }),
+      catalogApi.listProductReviews(PRODUCTS.A70, { target: 'x' as 'service' }),
       422,
       'VALIDATION_ERROR',
     )
@@ -226,7 +230,7 @@ describe('Bốn thao tác (UC17 bước 3, 4)', () => {
 describe('Nguồn vào hàng đợi', () => {
   it('người viết sửa nhãn khác mô hình → tự vào hàng đợi, gộp vào một mục', async () => {
     await loginAs(ACCOUNTS.buyer)
-    await cartApi.add({ product_id: 12, quantity: 1 })
+    await cartApi.add({ product_id: PRODUCTS.A51, quantity: 1 })
     const order = await ordersApi.create(
       { ...SHIPPING, payment_method: 'cod' },
       createIdempotencyKey(),

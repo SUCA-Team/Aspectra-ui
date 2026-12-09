@@ -20,6 +20,6 @@ describe('seedDemoData', () => {
     expect(db.orders[0]!.items.every((i) => i.review_id === null)).toBe(true)
     expect(db.userReviews).toHaveLength(1)
     expect(db.userReviews[0]!.feedback).not.toBeNull()
-    expect([...db.carts.get(1)!.entries()]).toEqual([[10, 1]])
+    expect([...db.carts.get(1)!.entries()]).toEqual([[24, 1]])
   })
 })

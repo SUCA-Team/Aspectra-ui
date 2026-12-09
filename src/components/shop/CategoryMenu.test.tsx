@@ -25,7 +25,8 @@ describe('Menu danh mục trong cửa hàng', () => {
     expect(titles.slice(0, 4)).toEqual(['Hãng', 'Mức giá', 'Nhu cầu', 'Khám phá'])
     // Một ngành hàng: không có cột chọn ngành.
     expect(panel(view())!.querySelector('button')).toBeNull()
-    await waitFor(() => panel(view())!.querySelectorAll('img').length === 3)
+    // Ba máy mới về, có ảnh hoặc hình minh họa.
+    await waitFor(() => panel(view())!.querySelectorAll('img, svg[role="img"]').length === 3)
 
     const need = [...panel(view())!.querySelectorAll('a')].find((a) => a.textContent === 'Pin bền')!
     await act(async () => need.click())

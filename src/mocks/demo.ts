@@ -5,13 +5,13 @@
  *
  * Kết quả (mã đơn theo thứ tự tạo):
  *  #1 Minh · A51 + Redmi Note 9S · COD · đã giao            → MH-10/MH-11: viết đánh giá
- *  #2 Minh · iPhone XR · trực tuyến đã thanh toán · chờ xác nhận → MH-12/MH-13: xác nhận
+ *  #2 Minh · iPhone 7 Plus · trực tuyến đã thanh toán · chờ xác nhận → MH-12/MH-13: xác nhận
  *  #3 Hà   · Vsmart Joy 3 · COD · đang giao                  → MH-13: cập nhật đã giao
  *  #4 Hà   · Galaxy A70 · trực tuyến đã thanh toán · đã hủy → MH-13: đánh dấu đã hoàn tiền
- *  #5 Minh · Oppo Reno3 · trực tuyến · chờ thanh toán        → MH-10: thanh toán ngay
- *  #6 Hà   · iPhone 11 · COD · đã giao, đã đánh giá          → MH-18: mở tóm tắt đơn
- *  #7 Hà   · Xiaomi Mi 9T · COD · chờ xác nhận
- *  Giỏ của Minh còn Galaxy M31 → MH-06
+ *  #5 Minh · Vexo V20 · trực tuyến · chờ thanh toán          → MH-10: thanh toán ngay
+ *  #6 Hà   · Lumira One · COD · đã giao, đã đánh giá         → MH-18: mở tóm tắt đơn
+ *  #7 Hà   · Kestra K8 · COD · chờ xác nhận
+ *  Giỏ của Minh còn Orbis Play 4 → MH-06
  */
 import { env } from '@/config/env'
 import { resetMockDb } from './db'
@@ -84,26 +84,26 @@ export async function seedDemoData() {
   const o1 = await order(
     minh,
     [
-      [12, 1],
+      [3, 1],
       [7, 1],
     ],
     'cod',
   )
   await move(o1, ['confirmed', 'shipping', 'delivered'])
 
-  const o2 = await order(minh, [[3, 1]], 'mock_online')
+  const o2 = await order(minh, [[8, 1]], 'mock_online')
   await pay(minh, o2)
 
-  const o3 = await order(ha, [[14, 1]], 'cod', SHIPPING_HA)
+  const o3 = await order(ha, [[6, 1]], 'cod', SHIPPING_HA)
   await move(o3, ['confirmed', 'shipping'])
 
-  const o4 = await order(ha, [[9, 1]], 'mock_online', SHIPPING_HA)
+  const o4 = await order(ha, [[4, 1]], 'mock_online', SHIPPING_HA)
   await pay(ha, o4)
   await move(o4, ['cancelled'], 'Khách gọi điện đổi ý, muốn chọn máy khác')
 
-  await order(minh, [[13, 1]], 'mock_online')
+  await order(minh, [[20, 1]], 'mock_online')
 
-  const o6 = await order(ha, [[1, 1]], 'cod', SHIPPING_HA)
+  const o6 = await order(ha, [[17, 1]], 'cod', SHIPPING_HA)
   await move(o6, ['confirmed', 'shipping', 'delivered'])
   const detail = await call<{ items: { id: number }[] }>('GET', `/me/orders/${o6.id}`, ha)
   const written = await call<{ review: { id: number } }>(
@@ -120,8 +120,8 @@ export async function seedDemoData() {
     items: [{ aspect_code: 'PERFORMANCE', polarity: 'neutral' }],
   })
 
-  await order(ha, [[8, 1]], 'cod', SHIPPING_HA)
+  await order(ha, [[13, 1]], 'cod', SHIPPING_HA)
 
   // Giỏ còn một món để trình bày MH-06.
-  await call('POST', '/cart/items', minh, { product_id: 10, quantity: 1 })
+  await call('POST', '/cart/items', minh, { product_id: 24, quantity: 1 })
 }

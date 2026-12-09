@@ -3,12 +3,12 @@ import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { authApi, cartApi, createIdempotencyKey, ordersApi, type CreateOrderRequest } from '@/api'
 import { http } from '@/api/client'
-import { ACCOUNTS, loginAs, SHIPPING } from '@/test/helpers'
+import { ACCOUNTS, loginAs, PRODUCTS, SHIPPING } from '@/test/helpers'
 import { clickByText, renderAt, text, typeInto, view, waitFor } from '@/test/render-app'
 
-const A51 = 12
+const A51 = PRODUCTS.A51
 
-async function placeOrder(method: CreateOrderRequest['payment_method'] = 'cod', product = A51) {
+async function placeOrder(method: CreateOrderRequest['payment_method'] = 'cod', product: number = A51) {
   await loginAs(ACCOUNTS.buyer)
   await cartApi.add({ product_id: product, quantity: 1 })
   return ordersApi.create({ ...SHIPPING, payment_method: method }, createIdempotencyKey())
@@ -19,7 +19,7 @@ const rows = () => [...view().querySelectorAll('tbody tr')]
 describe('MH-12 Bán hàng: danh sách đơn', () => {
   it('mặc định tab chờ xác nhận, có thời gian chờ; thẻ đếm; tìm theo mã; sắp mới nhất trước', async () => {
     const first = await placeOrder()
-    const second = await placeOrder('cod', 7)
+    const second = await placeOrder('cod', PRODUCTS.NOTE_9S)
     await loginAs(ACCOUNTS.sales)
     const router = await renderAt('/sales/orders')
     await waitFor(() => rows().length === 2)
@@ -105,7 +105,7 @@ describe('MH-13 Bán hàng: chi tiết đơn', () => {
       note: 'Hết hàng màu khách chọn',
     })
     await renderAt(`/sales/orders/${order.id}`)
-    await waitFor(() => text().includes('Cần hoàn tiền 6.320.000 ₫'))
+    await waitFor(() => text().includes('Cần hoàn tiền 8.020.000 ₫'))
     await clickByText('Đánh dấu đã hoàn tiền')
     await clickByText('Xác nhận đã hoàn tiền')
     expect(text()).toContain('Nhập ghi chú về lần hoàn tiền.')

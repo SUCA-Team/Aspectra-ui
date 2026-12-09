@@ -29,8 +29,9 @@ describe('MH-03 Gợi ý theo khía cạnh', () => {
     await renderAt('/recommend?aspects=CAMERA')
     await waitFor(() => text().includes('Chưa đủ dữ liệu để xếp hạng theo tiêu chí này'))
     const fresh = view().querySelector('h2.h3')!.parentElement!
-    expect(fresh.textContent).toContain('Samsung Galaxy A31')
-    expect(cards().some((c) => c.textContent!.includes('Galaxy A31'))).toBe(false)
+    // Galaxy A50 chỉ có 2 đánh giá, không nhắc tới camera.
+    expect(fresh.textContent).toContain('Samsung Galaxy A50')
+    expect(cards().some((c) => /Galaxy A50(?!s)/.test(c.textContent!))).toBe(false)
   })
 
   it('khoảng giá "Dưới 4 triệu" giữ trên URL; khoảng giá không có máy → gợi ý bỏ giới hạn', async () => {

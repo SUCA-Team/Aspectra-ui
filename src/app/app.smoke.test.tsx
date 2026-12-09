@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest'
 import { cartApi } from '@/api'
 import { AREA_ACCESS, type UserRole } from '@/constants/roles'
-import { ACCOUNTS, loginAs } from '@/test/helpers'
+import { ACCOUNTS, loginAs, PRODUCTS } from '@/test/helpers'
 import { hasScreen, renderAt, text, view, waitFor } from '@/test/render-app'
 import { SCREENS } from './screens'
 
@@ -97,7 +97,7 @@ describe('App smoke test', () => {
 
   it('nhân viên bán hàng: sidebar có badge số đơn chờ xác nhận', async () => {
     await loginAs(ACCOUNTS.buyer)
-    await cartApi.add({ product_id: 12, quantity: 1 })
+    await cartApi.add({ product_id: PRODUCTS.A51, quantity: 1 })
     const { ordersApi, createIdempotencyKey } = await import('@/api')
     await ordersApi.create(
       { recipient_name: 'A', phone: '0901234567', address: 'B', payment_method: 'cod' },
@@ -111,7 +111,7 @@ describe('App smoke test', () => {
 
   it('người mua thấy số món trong giỏ trên header (UC24 bước 3)', async () => {
     await loginAs(ACCOUNTS.buyer)
-    await cartApi.add({ product_id: 12, quantity: 2 })
+    await cartApi.add({ product_id: PRODUCTS.A51, quantity: 2 })
     await renderAt('/')
     await waitFor(() => !!view().querySelector('[aria-label="Giỏ hàng, 2 sản phẩm"]'))
   })

@@ -12,11 +12,11 @@ import {
   salesApi,
   type CreateOrderRequest,
 } from '@/api'
-import { ACCOUNTS, expectApiError, loginAs, SHIPPING } from '@/test/helpers'
+import { ACCOUNTS, expectApiError, loginAs, PRODUCTS, SHIPPING } from '@/test/helpers'
 
-const NOTE_9S = 7 // tồn 5
-const A51 = 12 // tồn 12
-const LIVE_4 = 16 // tồn 1
+const NOTE_9S = PRODUCTS.NOTE_9S // tồn 5
+const A51 = PRODUCTS.A51 // tồn 12
+const NEO_3 = PRODUCTS.NEO_3 // tồn 1
 
 const cod: CreateOrderRequest = { ...SHIPPING, payment_method: 'cod' }
 const online: CreateOrderRequest = { ...SHIPPING, payment_method: 'mock_online' }
@@ -66,7 +66,7 @@ describe('Giỏ hàng và đặt hàng (C8, C9)', () => {
     expect([await stockOf(A51), await stockOf(NOTE_9S)]).toEqual([before[0]! - 2, before[1]! - 1])
     expect((await cartApi.get()).lines).toEqual([])
     const detail = await ordersApi.getMine(created.id!)
-    expect(detail.items.find((i) => i.product_id === A51)?.unit_price).toBe(6_290_000)
+    expect(detail.items.find((i) => i.product_id === A51)?.unit_price).toBe(7_990_000)
     expect(detail.total).toBe(detail.subtotal + detail.shipping_fee)
   })
 
@@ -79,26 +79,26 @@ describe('Giỏ hàng và đặt hàng (C8, C9)', () => {
     await loginAs(ACCOUNTS.buyer)
     const direct = (items: { product_id: number; quantity: number }[]) =>
       ordersApi.create({ ...SHIPPING, payment_method: 'cod', items }, createIdempotencyKey())
-    const empty = await direct([{ product_id: 12, quantity: 1 }])
-    expect(empty.total).toBe(6_290_000 + 30_000)
+    const empty = await direct([{ product_id: A51, quantity: 1 }])
+    expect(empty.total).toBe(7_990_000 + 30_000)
 
-    await cartApi.add({ product_id: 12, quantity: 2 })
-    await cartApi.add({ product_id: 7, quantity: 1 })
-    const order = await direct([{ product_id: 12, quantity: 1 }])
+    await cartApi.add({ product_id: A51, quantity: 2 })
+    await cartApi.add({ product_id: NOTE_9S, quantity: 1 })
+    const order = await direct([{ product_id: A51, quantity: 1 }])
     const detail = await ordersApi.getMine(order.id)
-    expect(detail.items.map((i) => [i.product_id, i.quantity])).toEqual([[12, 1]])
+    expect(detail.items.map((i) => [i.product_id, i.quantity])).toEqual([[A51, 1]])
     expect((await cartApi.get()).lines.map((l) => [l.product.id, l.quantity])).toEqual([
-      [12, 2],
+      [A51, 2],
       [7, 1],
     ])
-    await expectApiError(direct([{ product_id: 12, quantity: 999 }]), 409, 'OUT_OF_STOCK')
+    await expectApiError(direct([{ product_id: A51, quantity: 999 }]), 409, 'OUT_OF_STOCK')
     for (const bad of [
       [],
       [{ product_id: 9999, quantity: 1 }],
-      [{ product_id: 12, quantity: 0 }],
+      [{ product_id: A51, quantity: 0 }],
       [
-        { product_id: 12, quantity: 1 },
-        { product_id: 12, quantity: 1 },
+        { product_id: A51, quantity: 1 },
+        { product_id: A51, quantity: 1 },
       ],
     ]) {
       await expectApiError(direct(bad), 422, 'VALIDATION_ERROR')
@@ -107,10 +107,10 @@ describe('Giỏ hàng và đặt hàng (C8, C9)', () => {
 
   it('TC-33: còn 1 chiếc trong giỏ của hai người, đặt đồng thời → đúng một đơn thành công', async () => {
     await loginAs(ACCOUNTS.buyer)
-    await cartApi.add({ product_id: LIVE_4, quantity: 1 })
+    await cartApi.add({ product_id: NEO_3, quantity: 1 })
     const tokenA = (await loginAs(ACCOUNTS.buyer)).access_token
     await loginAs(ACCOUNTS.buyer2)
-    await cartApi.add({ product_id: LIVE_4, quantity: 1 })
+    await cartApi.add({ product_id: NEO_3, quantity: 1 })
     const tokenB = (await loginAs(ACCOUNTS.buyer2)).access_token
 
     const asUser = (token: string) => ({ headers: { Authorization: `Bearer ${token}` } })
@@ -122,7 +122,7 @@ describe('Giỏ hàng và đặt hàng (C8, C9)', () => {
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1)
     const rejected = results.find((r) => r.status === 'rejected') as PromiseRejectedResult
     expect(rejected.reason).toMatchObject({ status: 409, code: 'OUT_OF_STOCK' })
-    expect(await stockOf(LIVE_4)).toBe(0)
+    expect(await stockOf(NEO_3)).toBe(0)
   })
 
   it('TC-34: gửi hai lần cùng Idempotency-Key → chỉ một đơn, tồn kho chỉ trừ một lần', async () => {
@@ -149,7 +149,7 @@ describe('Thanh toán trực tuyến giả lập (C10)', () => {
   it('TC-35: Xác nhận đã thanh toán → đơn chờ xác nhận, thanh toán succeeded', async () => {
     const { paymentId } = await onlineOrder()
     const page = await ordersApi.getMockPayment(paymentId)
-    expect(page.amount).toBe(6_290_000 + 30_000)
+    expect(page.amount).toBe(7_990_000 + 30_000)
     const res = await ordersApi.submitMockPayment(paymentId, true)
     expect(res).toMatchObject({ order_status: 'pending_confirmation', payment_status: 'succeeded' })
   })

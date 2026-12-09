@@ -33,10 +33,21 @@ import { isSessionValid, useAuthStore } from '@/stores/auth-store'
 import { useSavedStore } from '@/stores/saved-store'
 
 /** Hãng hiển thị khi API /brands chưa trả về (theo thiết kế MH-01). */
-const FALLBACK_BRANDS = ['Samsung', 'Apple', 'Xiaomi', 'Oppo', 'Vsmart'].map((name, i) => ({
-  id: i + 1,
-  name,
-}))
+/** Hãng của danh mục 30 máy (Q2), dùng khi chưa tải được GET /brands; xếp theo tên như backend. */
+const FALLBACK_BRANDS = (
+  [
+    [4, 'Apple'],
+    [6, 'Kestra'],
+    [7, 'Lumira'],
+    [5, 'Novaa'],
+    [9, 'Orbis'],
+    [1, 'Samsung'],
+    [10, 'Tano'],
+    [8, 'Vexo'],
+    [2, 'Vsmart'],
+    [3, 'Xiaomi'],
+  ] as const
+).map(([id, name]) => ({ id, name }))
 
 /**
  * Khung trang khu mua sắm và khu tài khoản người mua (mục 5.3.8): thanh đầu trang gồm logo,
@@ -354,7 +365,7 @@ function ShopFooter() {
             Chính sách bảo hành
           </Link>
           <Link to="/contact" className={link}>
-            Liên hệ, gửi email
+            {PHASE2.contactForm ? 'Liên hệ, gửi email' : 'Liên hệ'}
           </Link>
           {PHASE2.support && (
             <Link to="/support" className={link}>
