@@ -4,6 +4,15 @@ server {
   root /usr/share/nginx/html;
   index index.html;
 
+  # Nén văn bản khi gửi (ảnh nginx chính thức để gzip tắt). JS, CSS, JSON của API nhỏ đi khoảng 3 lần
+  # trên đường truyền; số đo Lighthouse ở mục 7.1 lấy trên cấu hình này.
+  gzip on;
+  gzip_comp_level 6;
+  gzip_min_length 1024;
+  gzip_vary on;
+  gzip_proxied any;
+  gzip_types text/css application/javascript application/json image/svg+xml text/plain;
+
   # Chuyển API sang container backend (FastAPI + Uvicorn, báo cáo mục 5.3.1).
   # API_UPSTREAM đặt ở Dockerfile / docker-compose; nginx thay biến khi khởi động container.
   location /api/ {
