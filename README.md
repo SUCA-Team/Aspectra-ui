@@ -40,6 +40,17 @@ Khi `VITE_ENABLE_MOCKS=true`, app không cần backend. Mọi lệnh gọi `/api
 
 Mục lục mọi màn hình (chỉ có khi dev): http://localhost:5173/dev/screens
 
+Trên Windows, nếu trang trắng và Console báo `Invalid hook call`: thư mục đang mở với ổ đĩa viết thường (`e:\…`, hay gặp ở Git Bash) nên Vite nạp hai bản React. Mở PowerShell, `Set-Location "E:\…\Aspectra-ui"` với chữ ổ đĩa viết hoa, rồi chạy lại `npm run dev`.
+
+### Thử trên điện thoại
+
+Điện thoại không cần mã nguồn: máy tính chạy server, điện thoại mở trang qua mạng Wi-Fi chung.
+
+1. Máy tính và điện thoại vào cùng một mạng Wi-Fi.
+2. Trên máy tính chạy `npm run dev -- --host`. Vite in thêm các dòng `Network: http://…:5173/`; chọn dòng ghi `Wi-Fi`, ví dụ `http://192.168.2.4:5173/`.
+3. Mở địa chỉ đó trên trình duyệt của điện thoại. Mock vẫn chạy: địa chỉ mạng nội bộ không phải HTTPS nên trình duyệt không cho service worker, MSW tự chuyển sang chế độ dự phòng (Console ghi `Mocking enabled (fallback mode)`). `/dev/screens` dùng được để đăng nhập nhanh và nạp dữ liệu demo.
+4. Điện thoại không vào được: Windows Firewall phải cho Node.js nhận kết nối (lần đầu chạy `--host`, Windows hỏi thì chọn Allow, đúng loại mạng Public hoặc Private đang dùng). Một số Wi-Fi công cộng, ký túc xá chặn các máy kết nối với nhau; khi đó cho máy tính bắt điểm phát Wi-Fi của chính điện thoại rồi làm lại bước 2.
+
 ### Nối backend thật
 
 1. Chạy backend `Aspectra-core` (hướng dẫn ở `NOI_BACKEND.md` của repo `Aspectra-ui-context`).
