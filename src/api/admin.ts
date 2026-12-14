@@ -5,7 +5,15 @@
  * Endpoint Giai đoạn 2 (UC11, UC13, UC14, UC17, UC18, UC05, UC09) chưa khai báo ở đây.
  */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { toAdminUser, toDiff, toPage, toRun, toSchedule, toScheduleIn } from './adapters'
+import {
+  toAdminUser,
+  toDiff,
+  toMonitoring,
+  toPage,
+  toRun,
+  toSchedule,
+  toScheduleIn,
+} from './adapters'
 import { catalogKeys } from './catalog'
 import { http } from './client'
 import type {
@@ -22,6 +30,7 @@ import type {
   DashboardParams,
   DashboardResponse,
   ModelDecisionRequest,
+  ModelMonitoring,
   ModelsOverview,
   ModelVersion,
   Page,
@@ -34,7 +43,14 @@ import type {
   UpdateUserRequest,
   UpsertProductRequest,
 } from './types'
-import type { DiffOutWire, PageWire, RunOutWire, ScheduleOutWire, UserOutWire } from './wire'
+import type {
+  DiffOutWire,
+  MonitoringPointWire,
+  PageWire,
+  RunOutWire,
+  ScheduleOutWire,
+  UserOutWire,
+} from './wire'
 
 export const adminApi = {
   // UC12
@@ -78,6 +94,11 @@ export const adminApi = {
     http.post<{ models: ModelVersion[] }>(`/admin/models/${id}/reject`, body).then((r) => r.data),
   restoreModel: (id: number, body: ModelDecisionRequest) =>
     http.post<{ models: ModelVersion[] }>(`/admin/models/${id}/restore`, body).then((r) => r.data),
+  /** Chỉ số theo dõi qua các lượt của một phiên bản (UC20, Bảng 5.55). Backend đã có. */
+  getModelMonitoring: (id: number): Promise<ModelMonitoring> =>
+    http
+      .get<MonitoringPointWire[]>(`/admin/models/${id}/monitoring`)
+      .then((r) => toMonitoring(r.data)),
   // UC21, UC23
   /** Backend phân trang, tối đa 50 lượt mỗi trang; lịch sử ở MH-23 lấy 50 lượt mới nhất. */
   listRuns: (): Promise<AnalysisRun[]> =>
@@ -110,6 +131,7 @@ export const adminKeys = {
   userList: (params: AdminUserListParams) => [...adminKeys.users, params] as const,
   auditLogs: (params: AuditLogListParams) => ['admin', 'audit-logs', params] as const,
   models: ['admin', 'models'] as const,
+  monitoring: (id: number) => [...adminKeys.models, 'monitoring', id] as const,
   runs: ['admin', 'runs'] as const,
   runDiff: (id: number) => [...adminKeys.runs, 'diff', id] as const,
   schedule: ['admin', 'runs', 'schedule'] as const,
@@ -226,6 +248,15 @@ export function useAuditLogs(params: AuditLogListParams) {
 /** `enabled = false` khi backend chưa có GET /admin/models (BE-23). */
 export function useModels(enabled = true) {
   return useQuery({ queryKey: adminKeys.models, queryFn: adminApi.listModels, enabled })
+}
+
+/** Làm mới cùng danh sách phiên bản: lượt chạy mới thêm một điểm vào mỗi chỉ số. */
+export function useModelMonitoring(id: number | undefined) {
+  return useQuery({
+    queryKey: adminKeys.monitoring(id ?? 0),
+    queryFn: () => adminApi.getModelMonitoring(id!),
+    enabled: id !== undefined,
+  })
 }
 
 /** Đang có lượt chạy thì tự tải lại để cập nhật tiến độ (MH-23). */

@@ -9,6 +9,7 @@ import {
   toCart,
   toDiff,
   toMockPayment,
+  toMonitoring,
   toOrderDetail,
   toProductDetail,
   toProductSummary,
@@ -21,6 +22,7 @@ import type {
   CartOutWire,
   DiffOutWire,
   MockPayPageWire,
+  MonitoringPointWire,
   OrderDetailWire,
   ProductDetailWire,
   RecommendationWire,
@@ -253,6 +255,29 @@ describe('Lớp chuyển đổi dữ liệu backend', () => {
     expect(d.top_changes).toEqual([{ aspect: 'BATTERY', before: 'Kestra K8', after: '—' }])
     expect(d.flip_samples).toHaveLength(2)
     expect(d.enough_data_changes).toEqual([{ name: 'Tano C1', aspect: 'CAMERA', entered: true }])
+  })
+
+  it('chỉ số theo dõi: danh sách phẳng gom theo chỉ số, mỗi chuỗi lượt cũ trước', () => {
+    const point = (run: number, day: string, metric: MonitoringPointWire['metric_code']) => ({
+      run_id: run,
+      run_started_at: `${day}T02:00:00+00:00`,
+      metric_code: metric,
+      value: 0.2,
+      baseline: null,
+      threshold: null,
+      sample_size: 120,
+      flagged: false,
+    })
+    // Backend xếp theo (started_at, metric_code); thử thứ tự lộn để chắc giao diện tự xếp.
+    const m = toMonitoring([
+      point(15, '2026-11-24', 'below_tau_rate'),
+      point(14, '2026-11-23', 'latency_p95_ms'),
+      point(14, '2026-11-23', 'below_tau_rate'),
+    ])
+    expect(Object.keys(m).sort()).toEqual(['below_tau_rate', 'latency_p95_ms'])
+    expect(m.below_tau_rate!.map((p) => p.run_id)).toEqual([14, 15])
+    expect(m.below_tau_rate![0]).not.toHaveProperty('metric_code')
+    expect(m.prediction_psi).toBeUndefined()
   })
 
   it('lỗi của backend { error: { code, message, fields } } đổi về ApiError', () => {

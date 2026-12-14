@@ -15,6 +15,7 @@ import type {
   AspectStat,
   Cart,
   MockPayment,
+  ModelMonitoring,
   OrderDetail,
   OrderSummary,
   Page,
@@ -34,6 +35,7 @@ import type {
   CartOutWire,
   DiffOutWire,
   MockPayPageWire,
+  MonitoringPointWire,
   OrderDetailWire,
   OrderSummaryWire,
   PageWire,
@@ -318,6 +320,17 @@ export function toRun(w: RunOutWire): AnalysisRun {
     finished_at: w.finished_at,
     progress: w.total ? (w.processed ?? 0) / w.total : w.status === 'running' ? 0 : 1,
   }
+}
+
+/** Backend trả một danh sách phẳng (lượt, chỉ số); giao diện vẽ từng chỉ số theo thời gian. */
+export function toMonitoring(points: MonitoringPointWire[]): ModelMonitoring {
+  const out: ModelMonitoring = {}
+  for (const { metric_code, ...p } of points) (out[metric_code] ??= []).push(p)
+  for (const series of Object.values(out))
+    series.sort(
+      (a, b) => Date.parse(a.run_started_at) - Date.parse(b.run_started_at) || a.run_id - b.run_id,
+    )
+  return out
 }
 
 export function toSchedule(w: ScheduleOutWire): RunSchedule {

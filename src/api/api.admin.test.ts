@@ -2,6 +2,7 @@
  * Kiểm thử hợp đồng API nhóm quản trị — báo cáo Bảng 5.57 (TC-48 → TC-59), qua tầng client + mock.
  */
 import { describe, expect, it } from 'vitest'
+import { BASE_RUN_ID } from '@/mocks/db'
 import {
   adminApi,
   authApi,
@@ -69,7 +70,7 @@ describe('Bảng điều khiển, danh mục và tồn kho (B1, B6, B8, B2)', ()
   it('TC-50: ma trận điểm chê đọc lượt đã công bố; ô dưới 8 lượt nhắc có enough_data = false', async () => {
     await loginAs(ACCOUNTS.category)
     const res = await adminApi.dashboard({})
-    expect(res.run_id).toBe(14)
+    expect(res.run_id).toBe(BASE_RUN_ID)
     const a51 = res.rows.find((r) => r.product.id === A51)!
     const storage = a51.cells.find((c) => c.aspect === 'STORAGE')!
     expect(storage.n_total).toBeLessThan(8)

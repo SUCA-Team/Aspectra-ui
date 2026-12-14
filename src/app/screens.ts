@@ -560,15 +560,24 @@ export const SCREENS: Record<ScreenCode, ScreenMeta> = {
     phase: 1,
     useCases: ['UC20'],
     requirements: ['S2'],
-    endpoints: ['GET /admin/models', 'GET /admin/models/{id}', 'POST /admin/models/{id}/restore'],
+    endpoints: [
+      'GET /admin/models',
+      'GET /admin/models/{id}',
+      'GET /admin/models/{id}/monitoring',
+      'POST /admin/models/{id}/restore',
+    ],
     components:
-      'Phiên bản đang hoạt động; chỉ số vận hành; F1 theo khía cạnh; tham số T, τ, C; tiến độ dữ liệu cho chu kỳ kế tiếp (số đánh giá có phần người viết sửa so với mốc 780, QT-04); bảng phiên bản, khôi phục phiên bản cũ',
-    states: ['Chỉ số ngoài ngưỡng được đánh dấu'],
+      'Phiên bản đang hoạt động; chỉ số vận hành; F1 theo khía cạnh; tham số T, τ, C; biểu đồ các chỉ số theo dõi qua các lượt batch, mỗi chỉ số kèm nền, ngưỡng, cờ, có dạng bảng (Bảng 5.55); tiến độ dữ liệu cho chu kỳ kế tiếp (số đánh giá có phần người viết sửa so với mốc 780, số ngày kể từ lần huấn luyện trước, QT-04); bảng phiên bản, khôi phục phiên bản cũ',
+    states: [
+      'Chỉ số ngoài ngưỡng được đánh dấu',
+      'Lượt chưa đủ mẫu hoặc chưa có nền',
+      'Chỉ số có nhãn bật cờ hai lượt liên tiếp (tình huống mở chu kỳ QT-04)',
+    ],
     designNotes: [
       'Board ghi τ = 0,70; báo cáo chốt τ = 0,80 và Phụ lục D yêu cầu dùng đúng giá trị này',
       'Board chưa vẽ trạng thái "chỉ số ngoài ngưỡng được đánh dấu" (P95 trên 150 ms, tỉ lệ nhãn dưới ngưỡng ngoài 17,73–27,73%; Bảng 5.55)',
       'Board ghi "412 / 500 khía cạnh" — v4.10.9 chốt mốc khoảng 780 đánh giá có phần người viết sửa (Q5)',
-      'Chưa có biểu đồ chỉ số theo dõi qua các lượt (GET /admin/models/{id}/monitoring đã có ở backend) — việc N-06',
+      'Board chưa vẽ biểu đồ chỉ số theo dõi; giao diện làm theo UC20 bước 2 và Bảng 5.55: mỗi chỉ số một biểu đồ nhỏ (đơn vị khác nhau), nền, vùng bật cờ, chú thích theo lượt, dạng bảng (N-06, 14/12)',
       'Nối backend thật: màn ẩn tới khi có GET /admin/models (BE-23, cờ models)',
       'Board có cột "Dữ liệu huấn luyện" và thẻ "Đánh giá mới chờ phân tích" — GET /admin/models chưa trả hai số liệu này',
     ],

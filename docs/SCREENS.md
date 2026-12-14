@@ -13,7 +13,7 @@ Xem từng màn thiết kế: `npm run design:extract` rồi mở `docs/design/s
 | Mã | Màn hình | Route | GĐ | Use case (yêu cầu) | Endpoint | Trạng thái cần làm |
 |---|---|---|---|---|---|---|
 | COMPARE | So sánh sản phẩm | `/compare` | 2 | UC05 (C5) | `GET /products/{id}`<br>`GET /products/{id}/aspects`<br>`Dự kiến: GET /compare?ids=` | Chưa chọn máy nào · Khía cạnh chưa đủ dữ liệu · Máy không còn trong danh mục |
-| CONTACT | Liên hệ | `/contact` | 1 |  () | `POST /contact (BS-47)` | Lỗi theo trường · Đã gửi email |
+| CONTACT | Liên hệ | `/contact` | 1 |  () | `POST /contact (BE-26, Giai đoạn 2)` | Giai đoạn 2: lỗi theo trường, đã gửi email |
 | MH-01 | Trang chủ và danh mục | `/` | 1 | UC01 (C1) | `GET /products`<br>`GET /brands`<br>`GET /recommendations` | Không có kết quả: gợi ý bỏ bớt bộ lọc |
 | MH-02 | Chi tiết sản phẩm | `/products/:productId` | 1 | UC02, UC03, UC24 (C2, C3, C8) | `GET /products/{id}`<br>`GET /products/{id}/aspects`<br>`GET /products/{id}/reviews`<br>`POST /cart/items` | Khía cạnh chưa đủ dữ liệu · Sản phẩm mới chưa có đánh giá · Hết hàng |
 | MH-03 | Gợi ý theo khía cạnh | `/recommend` | 1 | UC04 (C4) | `GET /aspects`<br>`GET /recommendations` | Chưa chọn khía cạnh · Sản phẩm chưa đủ dữ liệu · Khoảng giá không có sản phẩm |
@@ -62,6 +62,6 @@ Xem từng màn thiết kế: `npm run design:extract` rồi mở `docs/design/s
 | Mã | Màn hình | Route | GĐ | Use case (yêu cầu) | Endpoint | Trạng thái cần làm |
 |---|---|---|---|---|---|---|
 | MH-21 | Hệ thống: tài khoản và phân quyền | `/admin/accounts` | 1 | UC19 (S2) | `GET, POST /admin/users`<br>`PATCH /admin/users/{id}`<br>`GET /admin/audit-logs` | Không thao tác được trên tài khoản của chính mình |
-| MH-22 | Hệ thống: mô hình phân tích | `/admin/models` | 1 | UC20 (S2) | `GET /admin/models`<br>`GET /admin/models/{id}`<br>`POST /admin/models/{id}/restore` | Chỉ số ngoài ngưỡng được đánh dấu |
+| MH-22 | Hệ thống: mô hình phân tích | `/admin/models` | 1 | UC20 (S2) | `GET /admin/models`<br>`GET /admin/models/{id}`<br>`GET /admin/models/{id}/monitoring`<br>`POST /admin/models/{id}/restore` | Chỉ số ngoài ngưỡng được đánh dấu · Lượt chưa đủ mẫu hoặc chưa có nền · Chỉ số có nhãn bật cờ hai lượt liên tiếp (tình huống mở chu kỳ QT-04) |
 | MH-23 | Hệ thống: phân tích lại và phê duyệt | `/admin/runs` | 1 | UC21, UC22, UC23 (S5) | `POST, GET /admin/runs`<br>`GET, PUT /admin/runs/schedule`<br>`GET /admin/runs/{id}/diff`<br>`POST /admin/models/{id}/approve \| reject`<br>`POST /admin/runs/{id}/publish \| reject` | Chờ duyệt mô hình · Đang chạy lại · Chờ duyệt công bố · Đã công bố |
 

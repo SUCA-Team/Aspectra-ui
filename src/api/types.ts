@@ -872,6 +872,31 @@ export interface ModelsOverview {
   label_target: number
 }
 
+/** Bảng 5.55. label_review_correction_rate thuộc Giai đoạn 2 (cần hàng đợi rà soát nhãn). */
+export type MonitorMetric =
+  | 'author_correction_rate'
+  | 'label_review_correction_rate'
+  | 'below_tau_rate'
+  | 'prediction_psi'
+  | 'oov_rate'
+  | 'mean_length'
+  | 'latency_p95_ms'
+
+/** Một chỉ số của một lượt chạy (bảng run_metrics). Cách đọc nền, ngưỡng: constants/monitoring.ts. */
+export interface MonitoringPoint {
+  run_id: number
+  run_started_at: string
+  value: number
+  baseline: number | null
+  /** Cận trên; null khi lượt không được xét (chưa đủ mẫu hoặc chưa có nền). */
+  threshold: number | null
+  sample_size: number
+  flagged: boolean
+}
+
+/** GET /admin/models/{id}/monitoring, gom theo chỉ số, mỗi chuỗi xếp lượt cũ trước. */
+export type ModelMonitoring = Partial<Record<MonitorMetric, MonitoringPoint[]>>
+
 export interface ModelDecisionRequest {
   note?: string
 }

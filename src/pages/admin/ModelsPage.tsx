@@ -16,14 +16,16 @@ import { MODEL_STATUS_LABELS } from '@/constants/orders'
 import { formatDate, formatPercent } from '@/lib/format'
 import type { SortColumn, SortValue } from '@/lib/sort'
 import { pageRows, useListParams } from '@/lib/use-list'
+import { ModelMonitoring } from './ModelMonitoring'
 
 /**
  * MH-22 · Hệ thống: mô hình phân tích — UC20 (Bảng 5.52).
  * Phiên bản đang hoạt động; chỉ số vận hành; F1 nhận diện từng khía cạnh (Bảng 7.2); tham số T, τ (theo phiên bản) và C
- * (theo khía cạnh, bảng aspect_priors); tiến độ dữ liệu cho chu kỳ kế tiếp (số nhãn đã hiệu chỉnh
- * so với mốc 780, QT-04); bảng phiên bản, khôi phục phiên bản cũ (về ứng viên rồi duyệt như mô hình
- * mới). Trạng thái riêng: chỉ số ngoài ngưỡng được đánh dấu (độ trễ vượt NF-03, tỉ lệ nhãn dưới
- * ngưỡng ngoài 17,73–27,73%; Bảng 5.55 của v4.10.9).
+ * (theo khía cạnh, bảng aspect_priors); biểu đồ các chỉ số theo dõi qua các lượt batch, mỗi chỉ số
+ * kèm nền, ngưỡng và cờ (Bảng 5.55, ModelMonitoring.tsx); tiến độ dữ liệu cho chu kỳ kế tiếp (số
+ * nhãn đã hiệu chỉnh so với mốc 780, số ngày kể từ lần huấn luyện trước, QT-04); bảng phiên bản,
+ * khôi phục phiên bản cũ (về ứng viên rồi duyệt như mô hình mới). Trạng thái riêng: chỉ số ngoài
+ * ngưỡng được đánh dấu (độ trễ vượt NF-03, tỉ lệ nhãn dưới ngưỡng ngoài 17,73–27,73%).
  */
 
 /** NF-03: P95 suy luận dưới 150 ms. */
@@ -31,6 +33,8 @@ const LATENCY_LIMIT_MS = 150
 /** Bảng 5.55: nền 22,73% (tập kiểm định, τ = 0,80), cờ khi ra ngoài 17,73–27,73%. */
 const BELOW_TAU_RANGE: [number, number] = [0.1773, 0.2773]
 const F1_WARN = 0.6
+/** QT-04: quá 90 ngày kể từ lần huấn luyện trước là một tình huống bắt đầu chu kỳ. */
+const RETRAIN_MAX_DAYS = 90
 
 const num = (n: number, digits = 2) => n.toFixed(digits).replace('.', ',')
 
@@ -161,11 +165,33 @@ function ModelsView({ data }: { data: ModelsOverview }) {
             ngày từ lần huấn luyện trước, số đánh giá có phần sửa đạt mốc, hoặc chỉ số theo dõi bật
             cờ.
           </span>
+          {active && <TrainingAge since={active.created_at} />}
         </section>
       </div>
 
+      {active && (
+        <ModelMonitoring
+          model={active}
+          correctedLabels={data.corrected_labels}
+          labelTarget={data.label_target}
+        />
+      )}
+
       <VersionsTable versions={data.items} />
     </div>
+  )
+}
+
+function TrainingAge({ since }: { since: string }) {
+  // Mốc thời gian chốt một lần khi hiện trang.
+  const [now] = useState(() => Date.now())
+  const days = Math.max(0, Math.floor((now - Date.parse(since)) / 86_400_000))
+  const over = days > RETRAIN_MAX_DAYS
+  return (
+    <span className={`text-sm ${over ? 'font-bold text-warn-fg' : ''}`}>
+      {over && '⚠ '}
+      <strong>{days} ngày</strong> kể từ lần huấn luyện trước (mốc {RETRAIN_MAX_DAYS} ngày).
+    </span>
   )
 }
 

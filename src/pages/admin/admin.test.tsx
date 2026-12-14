@@ -2,9 +2,13 @@
  * Phase F — khu quản trị hệ thống: MH-21 tài khoản (UC19), MH-22 mô hình (UC20),
  * MH-23 phân tích lại và phê duyệt (UC21–UC23; TC-57 → TC-59 ở mức giao diện).
  */
+import { http, HttpResponse } from 'msw'
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
-import { db } from '@/mocks/db'
+import { BASE_RUN_ID, db } from '@/mocks/db'
+import { api } from '@/mocks/http'
+import { monitoringFor } from '@/mocks/monitoring'
+import { server } from '@/test/setup'
 import { ACCOUNTS, loginAs } from '@/test/helpers'
 import { clickByText, renderAt, text, typeInto, view, waitFor } from '@/test/render-app'
 
@@ -140,6 +144,58 @@ describe('MH-22 Mô hình phân tích', () => {
     await waitFor(() => text().includes('⚠ Ngoài ngưỡng · Khoảng mục tiêu 17,73–27,73%'))
     expect(text()).toContain('⚠ Ngoài ngưỡng · Phân vị 95 · mục tiêu dưới 150 ms (NF-03)')
   })
+
+  it('chỉ số theo dõi qua các lượt (Bảng 5.55): mỗi chỉ số một biểu đồ, đọc bằng bàn phím, xem dạng bảng', async () => {
+    await loginAs(ACCOUNTS.admin)
+    await renderAt('/admin/models')
+    await waitFor(() => view().querySelectorAll('[aria-roledescription="biểu đồ"]').length === 6)
+    expect(text()).toContain('Chỉ số theo dõi · v1.0')
+    expect(text()).toContain('34 lượt, từ 21/10/2026 đến 23/11/2026')
+    expect(text()).toContain(`Lượt mới nhất #${BASE_RUN_ID} (23/11/2026): không chỉ số nào bật cờ.`)
+    expect(text()).toContain('Nền 22,73% · cờ khi ngoài 17,73% – 27,73%')
+    expect(text()).toContain('Nền 121,5 ms · cờ khi trên 150,0 ms')
+    expect(text()).toContain('có từ Giai đoạn 2')
+    expect(text()).not.toContain('bật cờ hai lượt liên tiếp')
+
+    const oov = view().querySelector<SVGSVGElement>('[aria-label^="Tỉ lệ từ ngoài từ vựng"]')!
+    expect(oov.getAttribute('aria-label')).toContain('1 lượt bật cờ')
+    await act(async () => oov.focus())
+    await waitFor(() => text().includes(`Lượt ${BASE_RUN_ID}, 23/11/2026:`))
+    await act(async () => {
+      oov.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
+    })
+    await waitFor(() => text().includes('Lượt 14, 21/10/2026:'))
+
+    await clickByText('Bảng số liệu')
+    await waitFor(() => !!rowOf('#32'))
+    expect(rowOf('#32').textContent).toContain('⚠ 2,91%Bật cờ')
+    expect(rowOf('#36').textContent).toContain('Chưa đủ mẫu')
+    expect(rowOf('#14').textContent).toContain('Chưa có nền')
+  })
+
+  it('chỉ số có nhãn bật cờ hai lượt liên tiếp: báo đủ một tình huống mở chu kỳ QT-04', async () => {
+    const active = db.models.find((m) => m.status === 'active')!
+    // Hai lượt gần nhất có tỉ lệ người viết sửa vượt ngưỡng.
+    const points = monitoringFor(active.id, db.runs)
+    const threshold = points.findLast((p) => p.metric_code === 'author_correction_rate')!.threshold!
+    expect(threshold).toBeGreaterThan(0.09)
+    await loginAs(ACCOUNTS.admin)
+    server.use(
+      http.get(api('/admin/models/:id/monitoring'), () =>
+        HttpResponse.json(
+          points.map((p) =>
+            p.metric_code === 'author_correction_rate' && p.run_id >= BASE_RUN_ID - 1
+              ? { ...p, value: threshold + 0.02, flagged: true }
+              : p,
+          ),
+        ),
+      ),
+    )
+    await renderAt('/admin/models')
+    await waitFor(() => text().includes('bật cờ hai lượt liên tiếp'))
+    expect(text()).toContain(`(#${BASE_RUN_ID - 1}, #${BASE_RUN_ID})`)
+    expect(text()).toContain('(hiện 132)')
+  })
 })
 
 describe('MH-23 Phân tích lại và phê duyệt', () => {
@@ -162,7 +218,7 @@ describe('MH-23 Phân tích lại và phê duyệt', () => {
     expect(publish.disabled).toBe(false)
     await act(async () => publish.click())
     await clickByText('Xác nhận')
-    await waitFor(() => text().includes('✓ Đã công bố lượt #15'))
+    await waitFor(() => text().includes(`✓ Đã công bố lượt #${BASE_RUN_ID + 1}`))
   })
 
   it('đổi lịch chạy (chu kỳ theo ngày, giờ chạy); chạy phân tích đánh giá mới ngay', async () => {

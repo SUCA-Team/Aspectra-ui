@@ -23,8 +23,13 @@ import { seedModeration, seedQueue } from './data/queue'
 import { SEED_USERS, type MockUser } from './data/users'
 
 export { SHIPPING_FEE } from '@/constants/orders'
-/** Lượt đã công bố ban đầu; số liệu khía cạnh gốc gắn với lượt này. */
-export const BASE_RUN_ID = 14
+/**
+ * Lượt theo lịch hằng ngày (02:00) từ 21/10 đến 23/11, sau lượt chạy lại toàn bộ #13 khi duyệt v1.0.
+ * Lượt cuối là lượt đã công bố ban đầu; số liệu khía cạnh gốc gắn với lượt này.
+ */
+const FIRST_SCHEDULED_RUN = { id: 14, day: '2026-10-21' }
+const SCHEDULED_RUNS = 34
+export const BASE_RUN_ID = FIRST_SCHEDULED_RUN.id + SCHEDULED_RUNS - 1
 /** Ngưỡng tỉ lệ đảo cực bắt buộc kiểm tay — giá trị minh họa 3% (UC23, quy tắc nghiệp vụ). */
 export const FLIP_CHECK_THRESHOLD = 0.03
 
@@ -142,16 +147,19 @@ function seedRuns(): MockRun[] {
       finished_at: '2026-10-20T09:40:00Z',
       progress: 1,
     },
-    {
-      id: BASE_RUN_ID,
-      model_id: 2,
-      status: 'published',
-      full_rerun: false,
-      scheduled: true,
-      started_at: '2026-11-23T02:00:00Z',
-      finished_at: '2026-11-23T02:06:00Z',
-      progress: 1,
-    },
+    ...Array.from({ length: SCHEDULED_RUNS }, (_, i): MockRun => {
+      const day = new Date(Date.parse(`${FIRST_SCHEDULED_RUN.day}T02:00:00Z`) + i * 86_400_000)
+      return {
+        id: FIRST_SCHEDULED_RUN.id + i,
+        model_id: 2,
+        status: i === SCHEDULED_RUNS - 1 ? 'published' : 'superseded',
+        full_rerun: false,
+        scheduled: true,
+        started_at: day.toISOString().replace('.000', ''),
+        finished_at: new Date(day.getTime() + 6 * 60_000).toISOString().replace('.000', ''),
+        progress: 1,
+      }
+    }),
   ]
 }
 

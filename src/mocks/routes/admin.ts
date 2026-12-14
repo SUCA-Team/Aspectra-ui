@@ -56,6 +56,7 @@ import {
   sortByQuery,
 } from '../http'
 import { queueRefOf, visibleReviews } from '../moderation'
+import { monitoringFor } from '../monitoring'
 import { moveStock, paymentOf } from '../orders'
 import { revokeAllTokens } from './auth'
 
@@ -627,6 +628,27 @@ export const adminHandlers = [
     if (denied) return denied
     const model = db.models.find((m) => m.id === Number(params.id))
     return model ? HttpResponse.json(model) : fail(404, 'NOT_FOUND', 'Không tìm thấy phiên bản.')
+  }),
+
+  // Chỉ số theo dõi qua các lượt (UC20, Bảng 5.55). Bộ lọc metric_code, from, to như backend.
+  http.get(api('/admin/models/:id/monitoring'), ({ request, params }) => {
+    const [, denied] = authorize(request, ADMIN)
+    if (denied) return denied
+    const id = Number(params.id)
+    if (!db.models.some((m) => m.id === id))
+      return fail(404, 'NOT_FOUND', 'Không tìm thấy phiên bản mô hình.')
+    refreshRuns()
+    const url = new URL(request.url)
+    const metric = url.searchParams.get('metric_code')
+    const from = url.searchParams.get('from')
+    const to = url.searchParams.get('to')
+    const points = monitoringFor(id, db.runs).filter(
+      (p) =>
+        (!metric || p.metric_code === metric) &&
+        (!from || p.run_started_at.slice(0, 10) >= from) &&
+        (!to || p.run_started_at.slice(0, 10) <= to),
+    )
+    return HttpResponse.json(points)
   }),
 
   http.post(api('/admin/models/:id/approve'), ({ request, params }) => {
