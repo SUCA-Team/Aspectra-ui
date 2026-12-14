@@ -8,7 +8,12 @@ import { PhoneArt } from '@/components/product/PhoneArt'
 import { ErrorNote } from '@/components/ui/ErrorNote'
 import { ListFooter } from '@/components/ui/ListFooter'
 import { RankStar } from '@/components/ui/RankStar'
-import { ASPECT_CODES, ASPECT_LABELS, isAspectCode, type AspectCode } from '@/constants/aspects'
+import {
+  ASPECT_DISPLAY_ORDER,
+  ASPECT_LABELS,
+  isAspectCode,
+  type AspectCode,
+} from '@/constants/aspects'
 import { PRICE_RANGES, type PriceKey } from '@/constants/price-ranges'
 import { useDockSlot } from '@/lib/dock'
 import { formatPercent, formatVnd } from '@/lib/format'
@@ -49,7 +54,7 @@ export default function RecommendPage() {
   const { data: aspectList } = useAspects()
   const order = aspectList
     ? [...aspectList].sort((a, b) => a.display_order - b.display_order).map((a) => a.code)
-    : [...ASPECT_CODES]
+    : [...ASPECT_DISPLAY_ORDER]
   const nameOf = (a: AspectCode) => aspectList?.find((x) => x.code === a)?.name ?? ASPECT_LABELS[a]
 
   const paging = useListParams({ defaultSize: 5, sizes: PAGE_SIZES, preventScrollReset: true })
@@ -211,7 +216,8 @@ export default function RecommendPage() {
           ) : recs.isError ? (
             <ErrorNote error={recs.error} onRetry={() => void recs.refetch()} />
           ) : !recs.data ? (
-            <div className="blk h-80 animate-pulse" aria-busy="true" />
+            // key riêng: React không dùng lại khối chờ làm danh sách (một phần tử "dịch chỗ" khi tải xong).
+            <div key="loading" className="blk h-80 animate-pulse" aria-busy="true" />
           ) : items.length === 0 ? (
             <div className="blk flex flex-col items-center gap-2.5 px-6 py-14 text-center">
               <h2 className="h2">Không có máy nào trong khoảng giá này</h2>

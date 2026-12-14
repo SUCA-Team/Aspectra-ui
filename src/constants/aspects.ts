@@ -19,6 +19,24 @@ export const ASPECT_CODES = [
 
 export type AspectCode = (typeof ASPECT_CODES)[number]
 
+/**
+ * Thứ tự hiển thị mặc định của bảng aspects (cột sort_order), theo danh sách mười khía cạnh ở mục
+ * 3 của báo cáo và dữ liệu backend. Trang chọn khía cạnh (MH-03) vẽ ngay theo thứ tự này, để khi
+ * GET /aspects trả về thì các nút không xếp lại làm bố cục xô lệch.
+ */
+export const ASPECT_DISPLAY_ORDER: readonly AspectCode[] = [
+  'PERFORMANCE',
+  'BATTERY',
+  'CAMERA',
+  'SCREEN',
+  'PRICE',
+  'DESIGN',
+  'FEATURES',
+  'SER&ACC',
+  'STORAGE',
+  'GENERAL',
+]
+
 export const ASPECT_LABELS: Record<AspectCode, string> = {
   GENERAL: 'Đánh giá chung',
   PERFORMANCE: 'Hiệu năng',
@@ -28,7 +46,7 @@ export const ASPECT_LABELS: Record<AspectCode, string> = {
   PRICE: 'Giá cả',
   DESIGN: 'Thiết kế',
   FEATURES: 'Tính năng',
-  'SER&ACC': 'Dịch vụ & Phụ kiện',
+  'SER&ACC': 'Dịch vụ và Phụ kiện',
   STORAGE: 'Lưu trữ',
 }
 

@@ -56,7 +56,6 @@ function Item(props: {
     <NavLink
       to={props.to}
       end={props.end}
-      aria-label={props.badge ? `${props.label}, ${props.badge} sản phẩm` : undefined}
       className={({ isActive }) =>
         `${ITEM} ${isActive ? 'font-bold !text-primary shadow-[inset_0_3px_var(--color-sun-strong)]' : ''}`
       }
@@ -64,9 +63,16 @@ function Item(props: {
       {props.icon}
       {props.label}
       {props.badge !== undefined && props.badge > 0 && (
-        <span className="absolute top-1.5 left-[calc(50%+6px)] inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-price px-1 text-[11px] font-bold text-white">
+        <span
+          aria-hidden="true"
+          className="absolute top-1.5 left-[calc(50%+6px)] inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-price px-1 text-[11px] font-bold text-white"
+        >
           {props.badge}
         </span>
+      )}
+      {/* Tên đọc lấy từ chữ hiển thị (không dùng aria-label khác chữ trên nút, WCAG 2.5.3). */}
+      {props.badge !== undefined && props.badge > 0 && (
+        <span className="sr-only">, {props.badge} sản phẩm</span>
       )}
     </NavLink>
   )

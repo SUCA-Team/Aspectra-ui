@@ -58,7 +58,9 @@ describe('MH-02 Chi tiết sản phẩm', () => {
     expect(captions[0]).toContain('+ Khen')
     expect(captions[1]).toContain('− Chê')
 
-    const complaints = panel().querySelector<HTMLButtonElement>('[aria-label$="lượt chê về Pin"]')!
+    const complaints = [...panel().querySelectorAll('button')].find((b) =>
+      b.textContent!.endsWith('lượt chê về Pin'),
+    )!
     await act(async () => complaints.click())
     await waitFor(() => router.state.location.search === '?aspect=BATTERY&polarity=negative')
 
@@ -73,8 +75,8 @@ describe('MH-02 Chi tiết sản phẩm', () => {
     const panel = view().querySelector('#khia-canh .aspect-spot')!
     expect(panel.textContent).toContain('mới có 3 lượt nhắc, cần ít nhất 8 lượt')
     expect(panel.textContent).not.toContain('%')
-    const none = panel.querySelector<HTMLButtonElement>(
-      '[aria-label="Xem 0 lượt trung tính về Thiết kế"]',
+    const none = [...panel.querySelectorAll('button')].find((b) =>
+      b.textContent!.includes('xem các lượt trung tính về Thiết kế'),
     )
     expect(none!.disabled).toBe(true)
   })
@@ -120,7 +122,11 @@ describe('MH-02 Chi tiết sản phẩm', () => {
     await act(async () => view().querySelector<HTMLButtonElement>('[aria-label="Tăng"]')!.click())
     await clickByText('Thêm vào giỏ')
     await waitFor(() => text().includes('Đã thêm 2 sản phẩm vào giỏ hàng.'))
-    await waitFor(() => !!view().querySelector('[aria-label="Giỏ hàng, 2 sản phẩm"]'))
+    await waitFor(() =>
+      [...view().querySelectorAll('header a')].some((a) =>
+        a.textContent!.includes('Giỏ hàng, 2 sản phẩm'),
+      ),
+    )
   })
 
   it('Mua ngay → đặt hàng chỉ với sản phẩm này, đúng số lượng; hàng trong giỏ không bị kèm theo và giữ nguyên', async () => {

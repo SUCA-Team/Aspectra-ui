@@ -4,7 +4,7 @@ import type { AnalyzeRequest, AspectStat, ProductSort, Review } from '@/api/type
 import type { AspectOutWire, RecommendationWire, ReviewOutWire } from '@/api/wire'
 import {
   ANALYZE_MAX_LENGTH,
-  ASPECT_CODES,
+  ASPECT_DISPLAY_ORDER,
   ASPECT_LABELS,
   isAspectCode,
   type Polarity,
@@ -186,7 +186,11 @@ export const catalogHandlers = [
 
   http.get(api('/aspects'), () =>
     HttpResponse.json<AspectOutWire[]>(
-      ASPECT_CODES.map((code, i) => ({ code, name_vi: ASPECT_LABELS[code], sort_order: i + 1 })),
+      ASPECT_DISPLAY_ORDER.map((code, i) => ({
+        code,
+        name_vi: ASPECT_LABELS[code],
+        sort_order: i + 1,
+      })),
     ),
   ),
 

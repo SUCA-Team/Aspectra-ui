@@ -75,7 +75,6 @@ export function AspectSpotlight(props: {
               type="button"
               disabled={counts[p] === 0}
               onClick={() => props.onShowReviews(p)}
-              aria-label={`Xem ${counts[p]} lượt ${POLARITY_META[p].verb} về ${name}`}
               className="flex min-h-touch cursor-pointer flex-col items-center justify-center gap-0.5 rounded-ctl border border-line-strong bg-white/75 px-0.5 py-2 transition-colors enabled:hover:border-sun-strong enabled:hover:bg-sun disabled:cursor-not-allowed disabled:opacity-60"
             >
               <b className="text-lg leading-none">{counts[p]}</b>
@@ -85,6 +84,10 @@ export function AspectSpotlight(props: {
                   className={`size-2 rounded-full ${POLARITY_META[p].barClass}`}
                 />
                 {POLARITY_META[p].label}
+              </span>
+              {/* Tên đọc bắt đầu bằng đúng chữ trên nút (WCAG 2.5.3), phần còn lại chỉ đọc. */}
+              <span className="sr-only">
+                : xem các lượt {POLARITY_META[p].verb} về {name}
               </span>
             </button>
           ))}

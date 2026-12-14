@@ -113,6 +113,10 @@ describe('App smoke test', () => {
     await loginAs(ACCOUNTS.buyer)
     await cartApi.add({ product_id: PRODUCTS.A51, quantity: 2 })
     await renderAt('/')
-    await waitFor(() => !!view().querySelector('[aria-label="Giỏ hàng, 2 sản phẩm"]'))
+    await waitFor(() =>
+      [...view().querySelectorAll('header a')].some((a) =>
+        a.textContent!.includes('Giỏ hàng, 2 sản phẩm'),
+      ),
+    )
   })
 })

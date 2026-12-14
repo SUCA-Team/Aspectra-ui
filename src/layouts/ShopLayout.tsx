@@ -66,7 +66,9 @@ export function ShopLayout() {
         <ScrollRestoration getKey={(l) => (l.key === 'default' ? l.pathname + l.search : l.key)} />
         <ShopHeader />
         <CategoryNav />
-        <main className="ctn flex-1 pb-8">
+        {/* Cao ít nhất một màn hình: lúc trang còn đang tải, chân trang nằm dưới mép màn hình chứ
+          không hiện ra rồi bị nội dung đẩy xuống (CLS, mục 7.1). */}
+        <main className="ctn min-h-dvh flex-1 pb-8">
           <Outlet />
         </main>
         <ShopFooter />
@@ -116,13 +118,7 @@ function ShopHeader() {
           highlight
         />
         {isShopper && (
-          <HeaderLink
-            to="/cart"
-            icon={<CartIcon size={22} />}
-            label="Giỏ hàng"
-            badge={cartCount}
-            ariaLabel={`Giỏ hàng, ${cartCount} sản phẩm`}
-          />
+          <HeaderLink to="/cart" icon={<CartIcon size={22} />} label="Giỏ hàng" badge={cartCount} />
         )}
         <AccountMenu />
       </div>
@@ -136,14 +132,12 @@ function HeaderLink(props: {
   label: string
   sub?: string
   badge?: number
-  ariaLabel?: string
   /** Lối vào gợi ý nổi bật bằng nền vàng sao. */
   highlight?: boolean
 }) {
   return (
     <NavLink
       to={props.to}
-      aria-label={props.ariaLabel}
       className={({ isActive }) =>
         `relative flex h-ctl items-center gap-1.5 rounded-ctl px-2.5 leading-tight font-medium whitespace-nowrap ${
           props.highlight
@@ -156,14 +150,21 @@ function HeaderLink(props: {
     >
       {props.icon}
       {props.badge !== undefined && props.badge > 0 && (
-        <span className="absolute -top-0.5 left-[17px] inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white px-[5px] text-[11px] font-bold text-primary">
+        <span
+          aria-hidden="true"
+          className="absolute -top-0.5 left-[17px] inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white px-[5px] text-[11px] font-bold text-primary"
+        >
           {props.badge}
         </span>
       )}
-      <span className="hidden sm:inline">
+      {/* Điện thoại chỉ hiện biểu tượng; chữ vẫn là tên đọc của liên kết. Số trong giỏ đọc sau tên. */}
+      <span className="max-sm:sr-only">
         {props.label}
         {props.sub && <small className="block text-[11px] font-normal">{props.sub}</small>}
       </span>
+      {props.badge !== undefined && props.badge > 0 && (
+        <span className="sr-only">, {props.badge} sản phẩm</span>
+      )}
     </NavLink>
   )
 }
@@ -342,7 +343,7 @@ function ShopFooter() {
           </ul>
         </div>
         <div className={col}>
-          <h4 className="mb-2.5 text-sm font-bold">Mua sắm</h4>
+          <h2 className="mb-2.5 text-sm font-bold">Mua sắm</h2>
           <Link to="/" className={link}>
             Điện thoại
           </Link>
@@ -354,7 +355,7 @@ function ShopFooter() {
           </Link>
         </div>
         <div className={col}>
-          <h4 className="mb-2.5 text-sm font-bold">Hỗ trợ khách hàng</h4>
+          <h2 className="mb-2.5 text-sm font-bold">Hỗ trợ khách hàng</h2>
           <Link to="/terms#mua-hang" className={link}>
             Hướng dẫn mua hàng
           </Link>
@@ -374,7 +375,7 @@ function ShopFooter() {
           )}
         </div>
         <div className={col}>
-          <h4 className="mb-2.5 text-sm font-bold">Tài khoản</h4>
+          <h2 className="mb-2.5 text-sm font-bold">Tài khoản</h2>
           <Link to="/login" className={link}>
             Đăng nhập, đăng ký
           </Link>

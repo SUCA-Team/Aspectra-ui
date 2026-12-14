@@ -47,7 +47,7 @@ describe('Thanh điều hướng điện thoại', () => {
     await loginAs(ACCOUNTS.buyer)
     await cartApi.add({ product_id: PRODUCTS.A51, quantity: 2 })
     await renderAt('/')
-    await waitFor(() => item('Giỏ hàng').textContent === 'Giỏ hàng2')
+    await waitFor(() => item('Giỏ hàng').textContent === 'Giỏ hàng2, 2 sản phẩm')
     expect(item('Tài khoản').getAttribute('href')).toBe('/account/orders')
     await renderAt('/checkout')
     await waitFor(() => text().includes('Thông tin đặt hàng'))
