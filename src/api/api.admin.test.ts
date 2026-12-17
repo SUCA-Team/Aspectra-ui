@@ -81,6 +81,21 @@ describe('Bảng điều khiển, danh mục và tồn kho (B1, B6, B8, B2)', ()
     }
   })
 
+  it('điểm chê làm mịn bằng tỉ lệ chê riêng của từng khía cạnh (mục 5.3.6, Bảng 5.48)', async () => {
+    await loginAs(ACCOUNTS.category)
+    const res = await adminApi.dashboard({})
+    const cell = (id: number, aspect: string) =>
+      res.rows.find((r) => r.product.id === id)!.cells.find((c) => c.aspect === aspect)!
+    // iPhone 7 Plus · Hiệu năng: 0 chê / 34 lượt → (0 + 8 · 0,3614) / 42 = 6,9%.
+    const perf = cell(PRODUCTS.IPHONE_7_PLUS, 'PERFORMANCE')
+    expect([perf.n_neg, perf.n_total]).toEqual([0, 34])
+    expect(perf.smoothed_negative).toBeCloseTo(0.0688, 4)
+    expect(Math.round(perf.smoothed_negative * 100)).toBe(7)
+    // Galaxy A50 · Hiệu năng chưa có lượt nhắc → đúng bằng P_global_neg 36,1%.
+    expect(cell(PRODUCTS.A50, 'PERFORMANCE').smoothed_negative).toBeCloseTo(0.3614, 4)
+    expect(Math.round(cell(PRODUCTS.IPHONE_7_PLUS, 'BATTERY').smoothed_negative * 100)).toBe(39)
+  })
+
   it('TC-51: ngừng kinh doanh → biến khỏi GET /products; dòng giỏ đánh dấu; đơn cũ không đổi', async () => {
     await loginAs(ACCOUNTS.buyer)
     await cartApi.add({ product_id: A51, quantity: 1 })

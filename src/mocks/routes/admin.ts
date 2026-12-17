@@ -39,7 +39,14 @@ import {
   type ProductStatus,
 } from '@/constants/orders'
 import { ROLE_LABELS, STAFF_ROLES, USER_ROLES, type UserRole } from '@/constants/roles'
-import { BRANDS, P_GLOBAL, REVIEWS, SAMPLE_PRODUCT_ID, SMOOTHING_C } from '../data/catalog'
+import {
+  BRANDS,
+  P_GLOBAL,
+  P_GLOBAL_NEG,
+  REVIEWS,
+  SAMPLE_PRODUCT_ID,
+  SMOOTHING_C,
+} from '../data/catalog'
 import type { MockUser } from '../data/users'
 import { db, FLIP_CHECK_THRESHOLD, nextId, nowIso, type MockRun } from '../db'
 import {
@@ -63,9 +70,6 @@ import { revokeAllTokens } from './auth'
 const CATEGORY = ['category_manager'] as const
 const ADMIN = ['admin'] as const
 const REVIEW_SEARCH = ['cs_agent', 'category_manager'] as const
-
-/** Tỉ lệ chê toàn hệ thống dùng để làm mịn điểm chê trong mock (chỉ minh họa). */
-const P_NEG_GLOBAL = 0.2
 
 function adminProductView(p: AdminProduct): AdminProduct {
   return { ...p, is_new: isNewProduct(p) }
@@ -261,7 +265,9 @@ export const adminHandlers = [
         product: { id: p.id, name: p.name, brand: p.brand },
         cells: publishedStats(p).map((s) => ({
           aspect: s.aspect,
-          smoothed_negative: (s.n_neg + SMOOTHING_C * P_NEG_GLOBAL) / (s.n_total + SMOOTHING_C),
+          // Mục 5.3.6: điểm chê = (N_neg + C · P_global_neg[khía cạnh]) / (N_total + C).
+          smoothed_negative:
+            (s.n_neg + SMOOTHING_C * P_GLOBAL_NEG[s.aspect]) / (s.n_total + SMOOTHING_C),
           n_pos: s.n_pos,
           n_neg: s.n_neg,
           n_neu: s.n_neu,

@@ -1018,19 +1018,35 @@ export const PRODUCTS: AdminProduct[] = RAW_PRODUCTS.map(
 
 // ───────── Thống kê khía cạnh ─────────
 
-/** Tham số làm mịn (báo cáo mục 7.3.3): C = 8, P_global theo từng khía cạnh. */
+/**
+ * Tham số làm mịn (báo cáo mục 5.3.6, 7.3.3): C = 8; P_global là tỉ lệ khen, P_global_neg là tỉ lệ
+ * chê của từng khía cạnh trên Train.csv của UIT-ViSFD (bỏ OTHERS), cùng cách tính với
+ * `reference_data.py` của backend. Ví dụ Pin 56,24% khen; Hiệu năng 36,14% chê (Bảng 5.48).
+ */
 export const SMOOTHING_C = 8
 export const P_GLOBAL: Record<AspectCode, number> = {
-  GENERAL: 0.744,
-  PERFORMANCE: 0.54,
+  GENERAL: 0.7454,
+  PERFORMANCE: 0.5442,
   BATTERY: 0.5624,
-  CAMERA: 0.577,
-  SCREEN: 0.532,
-  PRICE: 0.293,
-  DESIGN: 0.717,
-  FEATURES: 0.295,
-  'SER&ACC': 0.695,
-  STORAGE: 0.667,
+  CAMERA: 0.5736,
+  SCREEN: 0.5416,
+  PRICE: 0.2955,
+  DESIGN: 0.725,
+  FEATURES: 0.2971,
+  'SER&ACC': 0.7023,
+  STORAGE: 0.6484,
+}
+export const P_GLOBAL_NEG: Record<AspectCode, number> = {
+  GENERAL: 0.195,
+  PERFORMANCE: 0.3614,
+  BATTERY: 0.3407,
+  CAMERA: 0.2922,
+  SCREEN: 0.3994,
+  PRICE: 0.1533,
+  DESIGN: 0.2192,
+  FEATURES: 0.6279,
+  'SER&ACC': 0.2441,
+  STORAGE: 0.2308,
 }
 
 export function smoothed(aspect: AspectCode, nPos: number, nTotal: number): number {
