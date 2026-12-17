@@ -1,6 +1,6 @@
 # Đo hiệu năng và tương thích của giao diện (báo cáo mục 7.1)
 
-Số đo của lần đo ngày 14/12/2026 trên commit `0a3a6f4`. Mã đo ở `scripts/do-luong/`, chạy lại được theo các bước dưới.
+Số đo của lần đo ngày 14/12/2026 trên commit `0a3a6f4`; phần thử trên điện thoại thật đo ngày 17/12/2026. Mã đo ở `scripts/do-luong/`, chạy lại được theo các bước dưới.
 
 ## 1. Lighthouse
 
@@ -81,10 +81,58 @@ Chạy trên bản dev với mock (`npm run dev`), dữ liệu demo nạp ở `/
 
 Kết quả 14/12/2026: 18 trang × 5 độ rộng = 90 trường hợp, **không trường hợp nào tràn ngang**. Các bảng của khu nhân viên rộng hơn màn hình điện thoại (ví dụ MH-23 ở 360: bảng 520 và 760 điểm ảnh) đều cuộn trong khung riêng. Ở 360, MH-02 xếp một cột, tỉ lệ khen chê theo khía cạnh hiện thành danh sách, thanh điều hướng nằm ở đáy màn hình.
 
-Chưa thử trên điện thoại thật (phương pháp kiểm chứng của NF-06 ở báo cáo Bảng 4.7).
+### Trên điện thoại thật (17/12/2026)
+
+Đây là phương pháp kiểm chứng của NF-06 ở báo cáo Bảng 4.7.
+
+**Điều kiện.**
+- Máy: vivo V2405A, Android 16, Chrome 159, màn hình 411 × 760 điểm ảnh CSS.
+- Máy tính chạy `npm run dev -- --host` (mock), điện thoại mở trang qua Wi-Fi.
+- Máy tính điều khiển tab của điện thoại qua gỡ lỗi không dây: `adb pair`, `adb connect`, rồi `adb forward tcp:9240 localabstract:chrome_devtools_remote`.
+- Mỗi trang chạy `scripts/do-luong/dien-thoai.js`. Dùng cùng 18 trang ở bảng trên, đăng nhập đúng vai trò.
+
+| Kiểm | Lần đầu | Sau khi sửa |
+|---|---|---|
+| Tràn ngang | Không trang nào | Không trang nào |
+| Chữ bị cắt ngoài ý muốn (không tính "…" và cắt dòng có chủ ý) | Không trang nào | Không trang nào |
+| Trang sập | MH-07 `/checkout`: "crypto.randomUUID is not a function" | Không trang nào |
+| Nút, ô nhập nhỏ hơn 44 × 44 mà chạm cách tâm 21 điểm ảnh không trúng (Bảng D.1) | Có (danh sách dưới) | Không còn |
+
+**Nút nhỏ hơn 44 × 44 ở lần đầu.**
+- Nút Danh mục: 38 × 44.
+- Nút Tìm: 54 × 32. Ô tìm kiếm ở đầu trang: cao 21.
+- Nút −/+ số lượng: 44 × 42.
+- Lưu, So sánh trên thẻ sản phẩm: 36 × 36.
+- Liên kết công cụ ở MH-02: cao 36.
+- Nút bỏ máy khỏi so sánh: 32 × 32.
+- Ô tìm kiếm ở MH-16, MH-19: cao 21.
+- "Mở đơn liên quan", "Đổi lịch": cao 20.
+
+**Sửa.**
+- `ae31ee2`:
+  - Trên màn hình dưới 768, nút trông nhỏ có thêm một lớp vô hình 44 × 44 đặt giữa nút, nên hình dáng nút không đổi.
+  - Ô tìm kiếm cao bằng khung chứa.
+  - Nút −/+ cao 44.
+  - Nút Danh mục rộng tối thiểu 44.
+- `6bdef24`, trang đặt hàng sập: địa chỉ `http://192.168.x.x` không phải ngữ cảnh an toàn nên trình duyệt không có `crypto.randomUUID`. Khóa chống trùng giờ tạo bằng `crypto.getRandomValues`.
+  - Lần thử trên Chrome máy tính, cũng mở qua địa chỉ Wi-Fi ở 411 điểm ảnh: trang hiện bình thường, đặt được đơn, khóa gửi đi đúng dạng uuid v4.
+  - Trang này chưa được kiểm lại trên chính chiếc điện thoại, vì máy đã ngắt gỡ lỗi không dây sau lần chạy thứ hai.
+
+**Ghi nhận, chưa sửa.**
+- Một số liên kết cao 16–20 điểm ảnh: liên kết chân trang, đường dẫn phân cấp, liên kết "Thông số" ở MH-02.
+  - Bảng D.1 chỉ quy định nút, ô nhập, chip lọc và phân trang.
+  - Các liên kết này đạt mức 24 × 24 của WCAG 2.5.8 nhờ khoảng cách giữa các liên kết (Lighthouse `target-size` đạt).
+- Chữ 11 điểm ảnh ở nhãn thanh điều hướng đáy và số lượt đánh giá trên thẻ.
+- Nút nổi "So sánh (n)" và nút Liên hệ che một phần nội dung khi đang cuộn.
 
 ## Chạy lại
 
 1. `docker build -t aspectra-ui:local .` rồi chạy cùng backend: `docker run -p 8080:80 -e API_UPSTREAM=http://host.docker.internal:<cổng backend> aspectra-ui:local`.
 2. Mở Edge hoặc Chrome với `--remote-debugging-port=9335`, đăng nhập tài khoản người mua, thêm một máy vào giỏ.
 3. `bash scripts/do-luong/lighthouse.sh lighthouse-ket-qua`: chạy 30 lần (khoảng 15 phút) rồi in bảng trung vị. Bảng in lại riêng: `node scripts/do-luong/lighthouse-median.mjs lighthouse-ket-qua`.
+4. Thử trên điện thoại:
+   - Bật Tùy chọn nhà phát triển, rồi Gỡ lỗi không dây.
+   - Ghép đôi bằng mã: `adb pair <IP:cổng ghép đôi> <mã>`, rồi `adb connect <IP:cổng gỡ lỗi>`.
+   - Chuyển tiếp cổng: `adb forward tcp:9240 localabstract:chrome_devtools_remote`. Danh sách tab của Chrome trên điện thoại hiện ở `http://127.0.0.1:9240/json/list`.
+   - Ở tab đang mở trang, gửi `Runtime.evaluate` với nội dung `scripts/do-luong/dien-thoai.js` (hoặc mở `chrome://inspect` trên máy tính rồi dán vào Console).
+   - Xong thì `adb forward --remove tcp:9240` và tắt Gỡ lỗi không dây.
