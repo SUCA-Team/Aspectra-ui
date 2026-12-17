@@ -136,7 +136,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
           <ChevronDownIcon className={peek.open ? 'rotate-180' : ''} />
         </button>
       )}
-      <div className="absolute top-8 right-1.5 z-1 flex flex-col gap-1.5 max-sm:top-12">
+      <div className="absolute top-8 right-1.5 z-1 flex flex-col gap-1.5 max-md:gap-2 max-sm:top-12">
         <SaveButton product={product} variant="icon" />
         <CompareButton product={product} variant="icon" />
       </div>

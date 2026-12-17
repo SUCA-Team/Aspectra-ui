@@ -61,7 +61,7 @@ export function CategoryMenu({ categories = CATEGORIES }: { categories?: Categor
         aria-expanded={open}
         aria-controls={`${id}-panel`}
         onClick={() => setOpen((v) => !v)}
-        className={`flex h-ctl cursor-pointer items-center gap-1.5 rounded-ctl border-0 px-2.5 font-semibold whitespace-nowrap text-white sm:px-3 ${
+        className={`flex h-ctl min-w-ctl cursor-pointer items-center justify-center gap-1.5 rounded-ctl border-0 px-2.5 font-semibold whitespace-nowrap text-white sm:px-3 ${
           open ? 'bg-white/28' : 'bg-white/14 hover:bg-white/20'
         }`}
       >

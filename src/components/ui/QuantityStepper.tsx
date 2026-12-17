@@ -14,7 +14,7 @@ export function QuantityStepper(props: {
     <div
       role="group"
       aria-label={props.label ?? 'Số lượng'}
-      className="inline-flex h-ctl items-stretch overflow-hidden rounded-ctl border border-line-strong md:h-9"
+      className="inline-flex h-[calc(var(--spacing-ctl)+2px)] items-stretch overflow-hidden rounded-ctl border border-line-strong md:h-9"
     >
       <button
         type="button"

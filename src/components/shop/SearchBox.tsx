@@ -137,11 +137,11 @@ export function SearchBox() {
           onClick={show}
           onKeyDown={onKeyDown}
           placeholder={`Bạn tìm ${PHONES.label.toLowerCase()} gì? Ví dụ: Galaxy A51`}
-          className="min-w-0 flex-1 border-0 bg-transparent text-ink outline-0"
+          className="min-w-0 flex-1 self-stretch border-0 bg-transparent text-ink outline-0"
         />
         <button
           type="submit"
-          className="h-8 cursor-pointer rounded-md border-0 bg-sun px-3.5 font-semibold whitespace-nowrap text-on-sun hover:bg-sun-strong"
+          className="touch-target h-8 cursor-pointer rounded-md border-0 bg-sun px-3.5 font-semibold whitespace-nowrap text-on-sun hover:bg-sun-strong"
         >
           Tìm
         </button>

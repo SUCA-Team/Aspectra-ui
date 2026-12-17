@@ -356,7 +356,7 @@ function SearchBox({ initial, onSearch }: { initial: string; onSearch: (v: strin
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder="Nội dung hoặc tên máy"
-        className="min-w-0 flex-1 border-0 bg-transparent outline-0"
+        className="-my-px min-w-0 flex-1 self-stretch border-0 bg-transparent outline-0"
       />
     </form>
   )

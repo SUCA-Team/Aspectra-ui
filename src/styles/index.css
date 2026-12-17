@@ -1071,6 +1071,29 @@
     text-underline-offset: 4px;
   }
 
+  /* Vùng chạm tối thiểu 44 × 44 trên màn hình hẹp (D.1) cho nút trông nhỏ hơn: một lớp vô hình đặt
+     giữa nút, không đổi hình dáng. Phần tử đã có `absolute` giữ nguyên vì lớp tiện ích đứng sau. */
+  @media (max-width: 767.98px) {
+    .touch-target,
+    .card-tool,
+    .tool-link,
+    button.link {
+      position: relative;
+    }
+    .touch-target::after,
+    .card-tool::after,
+    .tool-link::after,
+    button.link::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--spacing-touch));
+      height: max(100%, var(--spacing-touch));
+      transform: translate(-50%, -50%);
+    }
+  }
+
   /* Kệ sản phẩm lướt ngang: thanh cuộn mảnh theo màu theme. */
   .shelf {
     overflow-x: auto;

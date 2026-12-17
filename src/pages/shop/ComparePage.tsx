@@ -156,7 +156,7 @@ function CompareTable(props: {
             <button
               type="button"
               aria-label={`Bỏ ${p.name} khỏi so sánh`}
-              className="absolute -top-1 -right-1 flex size-8 cursor-pointer items-center justify-center rounded-full border-0 bg-page text-ink-2 hover:bg-sun"
+              className="touch-target absolute -top-1 -right-1 flex size-8 cursor-pointer items-center justify-center rounded-full border-0 bg-page text-ink-2 hover:bg-sun"
               onClick={() => props.onRemove(p.id)}
             >
               <CloseIcon size={14} />
