@@ -238,16 +238,14 @@ export const catalogHandlers = [
     })
     /** Điểm 0–100 như người mua nhìn thấy; bằng điểm thì nhiều lượt nhắc hơn đứng trước (BS-37). */
     const shownScore = (item: Item) => Math.round(item.score * 100)
-    // UC04 bước 5: xếp theo điểm, nhưng dành một tỉ lệ vị trí (mock: 20%, tối thiểu 1)
-    // cho sản phẩm chưa đủ dữ liệu để máy mới không bị chìm mãi. Tỉ lệ thật do backend quyết.
-    const ranked = items
-      .filter((i) => !i.insufficient)
-      .sort((a, b) => shownScore(b) - shownScore(a) || b.mentions - a.mentions || b.score - a.score)
+    // UC04 bước 5, mục 5.3.6: xếp theo điểm, nhưng dành mỗi vị trí thứ năm (20%) cho sản phẩm
+    // chưa đủ dữ liệu để máy mới không bị chìm mãi.
+    const byScore = (a: Item, b: Item) =>
+      shownScore(b) - shownScore(a) || b.mentions - a.mentions || b.score - a.score
+    const ranked = items.filter((i) => !i.insufficient).sort(byScore)
     const topCount = Math.min(TOP_RANKS, Math.ceil(ranked.length / 2))
-    // Sản phẩm chưa đủ dữ liệu: ưu tiên sản phẩm mới về trước.
-    const fresh = items
-      .filter((i) => i.insufficient)
-      .sort((a, b) => Number(b.product.is_new) - Number(a.product.is_new))
+    // Sản phẩm chưa đủ dữ liệu cũng xếp theo điểm tổng hợp (mục 5.3.6), như backend.
+    const fresh = items.filter((i) => i.insufficient).sort(byScore)
     // Như backend (UC04 bước 5, RECOMMEND_EXPLORE_EVERY = 5): cứ vị trí thứ 5, 10… dành cho sản
     // phẩm chưa đủ dữ liệu; hết loại nào thì lấp bằng loại còn lại.
     const out: RecommendationWire[] = []

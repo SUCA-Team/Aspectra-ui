@@ -25,13 +25,28 @@ describe('MH-03 Gợi ý theo khía cạnh', () => {
     await waitFor(() => text().includes('Xếp hạng theo Pin, Giá cả'))
   })
 
-  it('sản phẩm mới chưa đủ dữ liệu nằm ở khu riêng, không xếp hạng chung', async () => {
-    await renderAt('/recommend?aspects=CAMERA')
-    await waitFor(() => text().includes('Chưa đủ dữ liệu để xếp hạng theo tiêu chí này'))
-    const fresh = view().querySelector('h2.h3')!.parentElement!
-    // Galaxy A50 chỉ có 2 đánh giá, không nhắc tới camera.
-    expect(fresh.textContent).toContain('Samsung Galaxy A50')
-    expect(cards().some((c) => /Galaxy A50(?!s)/.test(c.textContent!))).toBe(false)
+  it('vị trí thứ 5, 10, 15… dành cho máy chưa đủ dữ liệu, xen trong danh sách (UC04 bước 5)', async () => {
+    await renderAt('/recommend?aspects=CAMERA&size=20')
+    await waitFor(() => cards().length > 5)
+    const thin = (c: Element) => !!c.querySelector('.tag.insufficient')
+    // Không còn khối riêng ở cuối trang.
+    expect(text()).not.toContain('Chưa đủ dữ liệu để xếp hạng')
+    expect(cards().slice(0, 4).some(thin)).toBe(false)
+    const fifth = cards()[4]!
+    expect(thin(fifth)).toBe(true)
+    expect(fifth.textContent).toContain('#5')
+    expect(fifth.textContent).toContain('Chưa đủ dữ liệu')
+    expect(fifth.querySelector('p')!.textContent).toMatch(
+      /Chưa đủ dữ liệu ở camera \(\d+ lượt nhắc\)/,
+    )
+    // Máy chưa đủ dữ liệu không đứng ở vị trí khác 5, 10, 15… khi vẫn còn máy đủ dữ liệu xếp sau.
+    const lastReady = cards().findLastIndex((c) => !thin(c))
+    cards()
+      .slice(0, lastReady)
+      .forEach((c, i) => {
+        if (thin(c)) expect((i + 1) % 5).toBe(0)
+      })
+    expect(text()).toMatch(/\d+ sản phẩm, trong đó \d+ máy chưa đủ dữ liệu/)
   })
 
   it('khoảng giá "Dưới 4 triệu" giữ trên URL; khoảng giá không có máy → gợi ý bỏ giới hạn', async () => {
@@ -70,18 +85,16 @@ describe('MH-03 Gợi ý theo khía cạnh', () => {
         .some((t) => t.includes('Được xếp cao')),
     ).toBe(false)
 
-    // Q6: máy có khía cạnh đã chọn dưới 8 lượt nhắc không vào danh sách xếp hạng mà nằm ở mục
-    // riêng; câu giải thích nêu khía cạnh thiếu dữ liệu kèm số lượt nhắc (luồng 6a).
-    expect(cards().some((c) => /Chưa đủ dữ liệu · \d+ lượt/.test(c.textContent!))).toBe(false)
-    const heading = [...view().querySelectorAll('h2.h3')].find((h) =>
-      h.textContent!.startsWith('Chưa đủ dữ liệu để xếp hạng'),
-    )!
-    const notes = [...heading.parentElement!.querySelectorAll('.text-muted')].map(
-      (n) => n.textContent!,
-    )
-    expect(notes.length).toBeGreaterThan(0)
-    for (const note of notes) {
-      expect(note).toMatch(/Chưa đủ dữ liệu ở .+\(\d+ lượt nhắc\)/)
+    // Q6, luồng 6a: máy có khía cạnh đã chọn dưới 8 lượt nhắc mang nhãn "Chưa đủ dữ liệu"; câu
+    // giải thích nêu khía cạnh thiếu dữ liệu kèm số lượt nhắc, dòng khía cạnh không hiện tỉ lệ.
+    const thinCards = cards().filter((c) => c.querySelector('.tag.insufficient'))
+    expect(thinCards.length).toBeGreaterThan(0)
+    for (const c of thinCards) {
+      expect(c.querySelector('p')!.textContent).toMatch(/Chưa đủ dữ liệu ở .+\(\d+ lượt nhắc\)/)
+      expect(c.textContent).toMatch(/Chưa đủ dữ liệu · \d+ lượt/)
+    }
+    for (const c of cards().filter((c) => !c.querySelector('.tag.insufficient'))) {
+      expect(c.textContent).not.toMatch(/Chưa đủ dữ liệu/)
     }
   })
 

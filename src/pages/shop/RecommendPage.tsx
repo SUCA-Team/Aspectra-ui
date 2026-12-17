@@ -23,7 +23,9 @@ import { usePosition } from '@/lib/use-position'
 /**
  * MH-03 · Gợi ý theo khía cạnh ưu tiên — UC04 (Bảng 5.52).
  * Chọn khía cạnh ưu tiên và khoảng giá; danh sách xếp hạng kèm điểm phù hợp, điểm từng khía cạnh
- * kèm số lượt nhắc và câu giải thích; vị trí riêng cho sản phẩm mới chưa đủ dữ liệu.
+ * kèm số lượt nhắc và câu giải thích. Danh sách giữ đúng thứ tự backend trả về: mỗi vị trí thứ năm
+ * (5, 10, 15…) dành cho sản phẩm chưa đủ dữ liệu ở ít nhất một khía cạnh đã chọn (UC04 bước 5,
+ * mục 5.3.6), thẻ của sản phẩm đó gắn nhãn "Chưa đủ dữ liệu" (luồng 6a).
  * Tiêu chí chỉ giữ trên URL trong phiên; lưu tiêu chí khi người mua đồng ý là Giai đoạn 2 (UC09).
  * Trạng thái riêng: chưa chọn khía cạnh, sản phẩm chưa đủ dữ liệu, khoảng giá không có sản phẩm.
  */
@@ -95,10 +97,9 @@ export default function RecommendPage() {
   )
 
   const items = selected.length > 0 ? (recs.data?.items ?? []) : []
-  const ranked = items.filter((r) => !r.insufficient_data)
-  const fresh = items.filter((r) => r.insufficient_data)
+  const thin = items.filter((r) => r.insufficient_data).length
   // Số trang trên URL có thể vượt danh sách (liên kết cũ, đổi bộ lọc) → về trang cuối.
-  const shown = pageRows(ranked, paging)
+  const shown = pageRows(items, paging)
 
   // Đang tải tiêu chí mới thì danh sách cũ còn trên màn hình (keepPreviousData).
   const updating = recs.isPlaceholderData
@@ -114,7 +115,7 @@ export default function RecommendPage() {
     if (priceError) status = priceError
     else if (!recs.data || updating) status = 'Đang xếp hạng…'
     else if (items.length === 0) status = 'Không có máy nào trong khoảng giá này.'
-    else status = `Có ${ranked.length} máy xếp hạng theo ${criteria}.`
+    else status = `Có ${items.length} máy xếp theo ${criteria}.`
   }
 
   return (
@@ -236,7 +237,9 @@ export default function RecommendPage() {
                 <span className="text-[13px] text-muted">
                   {updating
                     ? 'Đang xếp hạng lại…'
-                    : `${ranked.length} sản phẩm đủ dữ liệu${hasPrice ? ' trong khoảng giá' : ''}`}
+                    : `${items.length} sản phẩm${hasPrice ? ' trong khoảng giá' : ''}${
+                        thin > 0 ? `, trong đó ${thin} máy chưa đủ dữ liệu` : ''
+                      }`}
                 </span>
                 <ScoreHelp />
               </div>
@@ -244,46 +247,13 @@ export default function RecommendPage() {
                 <RecommendationCard
                   key={r.product.id}
                   rec={r}
-                  rank={ranked.indexOf(r) + 1}
+                  rank={items.indexOf(r) + 1}
                   nameOf={nameOf}
                 />
               ))}
-              {ranked.length > 0 && (
-                <div className="blk py-3">
-                  <ListFooter
-                    list={paging}
-                    total={ranked.length}
-                    noun="sản phẩm"
-                    stale={updating}
-                  />
-                </div>
-              )}
-              {fresh.length > 0 && (
-                <div className="blk flex flex-col gap-2.5">
-                  <h2 className="h3">Chưa đủ dữ liệu để xếp hạng theo tiêu chí này</h2>
-                  {fresh.map((r) => (
-                    <div
-                      key={r.product.id}
-                      className="grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-3.5"
-                    >
-                      <PhoneArt
-                        productId={r.product.id}
-                        name={r.product.name}
-                        imageUrl={r.product.image_url}
-                        height={64}
-                      />
-                      <div>
-                        <Link to={`/products/${r.product.id}`} className="font-semibold">
-                          {r.product.name}
-                        </Link>{' '}
-                        {r.product.is_new && <span className="tag new">Mới về</span>}
-                        <div className="text-[13px] text-muted">{r.explanation}</div>
-                      </div>
-                      <span className="price">{formatVnd(r.product.price)}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <div className="blk py-3">
+                <ListFooter list={paging} total={items.length} noun="sản phẩm" stale={updating} />
+              </div>
             </div>
           )}
         </section>
@@ -293,7 +263,7 @@ export default function RecommendPage() {
         <ResultsBar
           target={results}
           label={
-            ranked.length > 0 && !priceError ? `Xem ${ranked.length} máy phù hợp` : 'Xem kết quả'
+            items.length > 0 && !priceError ? `Xem ${items.length} máy phù hợp` : 'Xem kết quả'
           }
         />
       )}
@@ -316,7 +286,8 @@ function ScoreHelp() {
         </li>
         <li>Dưới 8 lượt nhắc là chưa đủ dữ liệu, trang không hiện tỉ lệ.</li>
         <li>
-          Máy có khía cạnh nào bạn chọn chưa đủ dữ liệu thì chưa xếp hạng, nằm ở mục riêng bên dưới.
+          Vị trí thứ 5, 10, 15… dành cho máy có khía cạnh bạn chọn chưa đủ dữ liệu, để máy còn ít
+          đánh giá cũng được biết tới. Các máy này cũng xếp theo điểm và có nhãn “Chưa đủ dữ liệu”.
         </li>
         <li>Bằng điểm thì máy có nhiều lượt nhắc hơn đứng trước.</li>
         <li>“Đánh giá chung” là nhận xét về cả chiếc máy, không nói riêng khía cạnh nào.</li>
@@ -488,7 +459,7 @@ function RecommendationCard({
   rank: number
   nameOf: (a: AspectCode) => string
 }) {
-  const top = rank === 1
+  const top = rank === 1 && !rec.insufficient_data
   const { product } = rec
   const [showAll, setShowAll] = useState(false)
   const hidden = rec.aspect_scores.length - MAX_ROWS
@@ -511,6 +482,9 @@ function RecommendationCard({
           <Link to={`/products/${product.id}`} className="h3">
             {product.name}
           </Link>
+          {rec.insufficient_data && (
+            <span className="tag insufficient ml-2 align-middle">Chưa đủ dữ liệu</span>
+          )}
           <div className="price mt-0.5 text-base">{formatVnd(product.price)}</div>
         </div>
         <div className="rc-body">

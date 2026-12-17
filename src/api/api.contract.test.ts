@@ -119,6 +119,18 @@ describe('Gợi ý theo khía cạnh (Bảng 5.54)', () => {
     const ranked = items.filter((i) => !i.insufficient_data).map((i) => Math.round(i.score * 100))
     expect(ranked).toEqual([...ranked].sort((a, b) => b - a))
     expect(items[4]!.insufficient_data).toBe(true)
+    // Mục 5.3.6: sản phẩm ở vị trí khám phá cũng xếp theo điểm tổng hợp.
+    const exploring = items.filter((i) => i.insufficient_data).map((i) => Math.round(i.score * 100))
+    expect(exploring).toEqual([...exploring].sort((a, b) => b - a))
+    // Tới máy đủ dữ liệu cuối cùng: vị trí 5, 10, 15… là máy chưa đủ dữ liệu (khi còn), vị trí
+    // khác là máy đủ dữ liệu. Sau đó loại còn lại lấp chỗ trống.
+    const lastReady = items.findLastIndex((i) => !i.insufficient_data)
+    let used = 0
+    items.slice(0, lastReady + 1).forEach((item, i) => {
+      const exploreSlot = (i + 1) % 5 === 0 && used < exploring.length
+      expect(item.insufficient_data).toBe(exploreSlot)
+      if (exploreSlot) used++
+    })
   })
 
   it('Q6: chọn nhiều khía cạnh, chỉ một khía cạnh thiếu dữ liệu là gắn cờ chưa đủ dữ liệu', async () => {
