@@ -99,6 +99,8 @@ function seedModels(): ModelVersion[] {
       metrics: {
         aspect_macro_f1: 0.8933,
         sentiment_macro_f1: 0.664,
+        // Báo cáo chưa có số riêng của hạt giống 42; Duy hỏi Khoa (thư 17/12). Có số thì thay, bỏ ghi chú.
+        sentiment_macro_f1_note: 'trung bình ba hạt giống',
         ece: 0.0029,
         per_aspect_f1: {
           BATTERY: 0.9666,

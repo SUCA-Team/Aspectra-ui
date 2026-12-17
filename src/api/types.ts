@@ -841,6 +841,11 @@ export interface ModelVersion {
   metrics: {
     aspect_macro_f1: number
     sentiment_macro_f1: number
+    /**
+     * Ghi chú cách đo F1 cảm xúc khi số không phải của riêng phiên bản, ví dụ "trung bình ba hạt
+     * giống" (v1.0: báo cáo chỉ có số trung bình, Bảng 7.1). Giao diện hiện cạnh con số.
+     */
+    sentiment_macro_f1_note?: string
     ece?: number
     per_aspect_f1?: Partial<Record<AspectCode, number>>
   }

@@ -253,6 +253,7 @@ function AspectF1({ model }: { model: ModelVersion }) {
       <p className="m-0 text-[13px] text-muted">
         F1 khía cạnh {num(model.metrics.aspect_macro_f1)} · F1 cảm xúc{' '}
         {num(model.metrics.sentiment_macro_f1)}
+        {model.metrics.sentiment_macro_f1_note && ` (${model.metrics.sentiment_macro_f1_note})`}
         {model.metrics.ece !== undefined && ` · ECE ${num(model.metrics.ece, 3)}`}
       </p>
     </section>
@@ -343,7 +344,14 @@ function VersionRow({ model }: { model: ModelVersion }) {
           </span>
         </td>
         <td className="px-3 py-3">{num(model.metrics.aspect_macro_f1)}</td>
-        <td className="px-3 py-3">{num(model.metrics.sentiment_macro_f1)}</td>
+        <td className="px-3 py-3">
+          {num(model.metrics.sentiment_macro_f1)}
+          {model.metrics.sentiment_macro_f1_note && (
+            <span className="block text-xs text-muted">
+              {model.metrics.sentiment_macro_f1_note}
+            </span>
+          )}
+        </td>
         <td className="px-3 py-3">
           {model.metrics.ece !== undefined ? num(model.metrics.ece, 3) : '—'}
         </td>

@@ -125,6 +125,10 @@ describe('MH-22 Mô hình phân tích', () => {
     expect(text()).toContain('0,80')
     expect(text()).toContain('8 (mọi khía cạnh)')
     expect(text()).not.toContain('Ngoài ngưỡng')
+    // F1 cảm xúc của v1.0 là số trung bình ba hạt giống (Bảng 7.1), ghi kèm để không hiểu nhầm.
+    expect(text()).toContain('F1 cảm xúc 0,66 (trung bình ba hạt giống)')
+    expect(rowOf('v1.0').textContent).toContain('trung bình ba hạt giống')
+    expect(rowOf('v1.1').textContent).not.toContain('hạt giống')
 
     await act(async () =>
       [...rowOf('v1.1').querySelectorAll('button')]

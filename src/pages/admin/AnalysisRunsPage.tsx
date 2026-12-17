@@ -290,7 +290,14 @@ function Gate1({ active, candidate }: { active: ModelVersion; candidate: ModelVe
   const [confirm, setConfirm] = useState<'approve' | 'reject' | null>(null)
   const rows: [string, number | undefined, number | undefined, boolean][] = [
     ['F1 khía cạnh', active.metrics.aspect_macro_f1, candidate.metrics.aspect_macro_f1, true],
-    ['F1 cảm xúc', active.metrics.sentiment_macro_f1, candidate.metrics.sentiment_macro_f1, true],
+    [
+      active.metrics.sentiment_macro_f1_note
+        ? `F1 cảm xúc (${active.name}: ${active.metrics.sentiment_macro_f1_note})`
+        : 'F1 cảm xúc',
+      active.metrics.sentiment_macro_f1,
+      candidate.metrics.sentiment_macro_f1,
+      true,
+    ],
     ['ECE sau hiệu chuẩn', active.metrics.ece, candidate.metrics.ece, false],
     ...ASPECT_CODES.filter(
       (a) =>
