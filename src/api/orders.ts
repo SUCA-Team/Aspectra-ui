@@ -20,9 +20,18 @@ import type { MockPayPageWire, OrderDetailWire, OrderSummaryWire, PageWire } fro
 /**
  * Khóa chống trùng cho POST /orders (tiêu đề Idempotency-Key, NF-07): tạo một lần cho mỗi lần
  * người mua vào trang đặt hàng và giữ nguyên khi bấm lại / mạng gửi lại → backend trả về đơn cũ.
+ * Backend nhận khóa dạng uuid. `crypto.randomUUID` chỉ có ở ngữ cảnh an toàn (https, localhost):
+ * mở trang bằng http qua địa chỉ mạng nội bộ (thử trên điện thoại) thì tự ghép uuid v4 từ
+ * `getRandomValues`, hàm này có ở mọi ngữ cảnh.
  */
 export function createIdempotencyKey(): string {
-  return crypto.randomUUID()
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
+  const bytes = Array.from(
+    crypto.getRandomValues(new Uint8Array(16)),
+    (x, i) => (i === 6 ? (x & 0x0f) | 0x40 : i === 8 ? (x & 0x3f) | 0x80 : x), // phiên bản 4, biến thể RFC 9562
+  )
+  const hex = bytes.map((x) => x.toString(16).padStart(2, '0')).join('')
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
 }
 
 export const ordersApi = {

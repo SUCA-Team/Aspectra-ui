@@ -50,6 +50,8 @@ Trên Windows, nếu trang trắng và Console báo `Invalid hook call`: thư m�
 2. Trên máy tính chạy `npm run dev -- --host`. Vite in thêm các dòng `Network: http://…:5173/`; chọn dòng ghi `Wi-Fi`, ví dụ `http://192.168.2.4:5173/`.
 3. Mở địa chỉ đó trên trình duyệt của điện thoại. Mock vẫn chạy: địa chỉ mạng nội bộ không phải HTTPS nên trình duyệt không cho service worker, MSW tự chuyển sang chế độ dự phòng (Console ghi `Mocking enabled (fallback mode)`). `/dev/screens` dùng được để đăng nhập nhanh và nạp dữ liệu demo.
 4. Điện thoại không vào được: Windows Firewall phải cho Node.js nhận kết nối (lần đầu chạy `--host`, Windows hỏi thì chọn Allow, đúng loại mạng Public hoặc Private đang dùng). Một số Wi-Fi công cộng, ký túc xá chặn các máy kết nối với nhau; khi đó cho máy tính bắt điểm phát Wi-Fi của chính điện thoại rồi làm lại bước 2.
+5. Vì địa chỉ đó là `http` thường, trình duyệt tắt các API chỉ dành cho HTTPS (`crypto.randomUUID`, `navigator.clipboard`, service worker). Mã giao diện không được gọi thẳng các API này mà không có đường lui: khóa chống trùng khi đặt hàng tự tạo bằng `crypto.getRandomValues` (`createIdempotencyKey` ở `src/api/orders.ts`). Nút sao chép ở trang Liên hệ không chép được qua địa chỉ này nhưng không làm hỏng trang.
+6. Soát lại trên điện thoại bằng `scripts/do-luong/dien-thoai.js` (cách chạy ở `docs/DO-LUONG.md` mục 3).
 
 ### Nối backend thật
 
