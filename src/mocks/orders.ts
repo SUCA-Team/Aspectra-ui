@@ -99,7 +99,7 @@ export function toOrderSummary(order: MockOrder): OrderSummaryWire {
     payment_method: order.payment_method,
     payment_status: paymentOf(order).status,
     item_count: order.items.reduce((sum, i) => sum + i.quantity, 0),
-    first_item_name: order.items[0]?.product_name,
+    first_item_name: order.items[0]?.product_name ?? '',
     line_count: order.items.length,
   }
 }
@@ -137,7 +137,8 @@ export function toOrderDetail(order: MockOrder): OrderDetailWire {
       to_status: h.to_status,
       note: h.note ?? null,
       created_at: h.created_at,
-      actor_name: h.actor ?? null,
+      // Backend: người mua xem thấy "Cửa hàng" thay cho tên nhân viên; tự hủy thì là chính họ.
+      actor_name: h.actor ?? 'Cửa hàng',
     })),
     refund: order.refund
       ? {

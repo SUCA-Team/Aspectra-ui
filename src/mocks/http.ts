@@ -180,6 +180,7 @@ export function toDetail(p: (typeof db.products)[number]): ProductDetailWire {
   return {
     ...toSummary(p),
     brand_id: p.brand.id,
+    sku: p.sku,
     specs: p.specs,
     data_group: dataGroupOf(p.id),
     stock: p.stock,

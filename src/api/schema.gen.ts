@@ -79,7 +79,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Users */
+        /**
+         * List Users
+         * @description Creation order without sort_by. Accounts that never logged in come last by last_login_at.
+         */
         get: operations["list_users_api_v1_admin_users_get"];
         put?: never;
         /** Create User */
@@ -105,6 +108,49 @@ export interface paths {
         head?: never;
         /** Update User */
         patch: operations["update_user_api_v1_admin_users__user_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Audit Logs
+         * @description Newest first without sort_by. actor and target are display names.
+         */
+        get: operations["list_audit_logs_api_v1_admin_audit_logs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/aspects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dashboard Aspects
+         * @description Smoothed negative score per product and aspect from the published run, filtered by posting
+         *     date and brand: the last 7, 30 or 90 days up to as_of (the latest posting date, at most today),
+         *     as_of included, or all. run_id is null before the first
+         *     published run.
+         */
+        get: operations["dashboard_aspects_api_v1_dashboard_aspects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/brands": {
@@ -367,6 +413,240 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Orders
+         * @description Orders waiting for payment are not listed.
+         */
+        get: operations["list_orders_api_v1_admin_orders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{order_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Order */
+        get: operations["get_order_api_v1_admin_orders__order_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{order_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Status */
+        patch: operations["change_status_api_v1_admin_orders__order_id__status_patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{order_id}/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Mark Refunded */
+        patch: operations["mark_refunded_api_v1_admin_orders__order_id__payment_patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Products
+         * @description Discontinued products included. stock_state: low = 1..5 units, out = 0.
+         */
+        get: operations["list_products_api_v1_admin_products_get"];
+        put?: never;
+        /**
+         * Create Product
+         * @description New products start with no stock (restock to add) and the "new product" label.
+         */
+        post: operations["create_product_api_v1_admin_products_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/{product_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Product */
+        get: operations["get_product_api_v1_admin_products__product_id__get"];
+        /** Update Product */
+        put: operations["update_product_api_v1_admin_products__product_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/{product_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set Product Status */
+        patch: operations["set_product_status_api_v1_admin_products__product_id__status_patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/products/{product_id}/stock-movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stock Movements
+         * @description Newest first, including the movements made by orders.
+         */
+        get: operations["stock_movements_api_v1_admin_products__product_id__stock_movements_get"];
+        put?: never;
+        /** Adjust Stock */
+        post: operations["adjust_stock_api_v1_admin_products__product_id__stock_movements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/order-items/{order_item_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Write Review
+         * @description Only for a line of the buyer's own delivered order, once per line. The analysis is shown to
+         *     the author right away; public statistics change at the next published batch run.
+         */
+        post: operations["write_review_api_v1_order_items__order_item_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/{review_id}/aspect-feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Confirm Aspects
+         * @description One time only (409 FEEDBACK_EXISTS). Stored apart from the model labels.
+         */
+        put: operations["confirm_aspects_api_v1_reviews__review_id__aspect_feedback_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Reviews
+         * @description Every label of the published run, below tau included. aspect, polarity and below_tau must
+         *     hold for the same label. Without sort_by: newest first. sort_by=confidence: the lowest
+         *     confidence among the review's labels.
+         */
+        get: operations["search_reviews_api_v1_reviews_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/{review_id}/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Review Order
+         * @description Read-only summary without recipient details. 404 when the review has no order.
+         */
+        get: operations["review_order_api_v1_reviews__review_id__order_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analyze": {
         parameters: {
             query?: never;
@@ -505,6 +785,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Models
+         * @description Versions (active, candidate, then retired newest first), current smoothing constants and
+         *     the QT-04 counters: author-corrected reviews against ~780, days since training.
+         */
+        get: operations["list_models_api_v1_admin_models_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/models/{model_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Model */
+        get: operations["get_model_api_v1_admin_models__model_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/models/{model_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Model
+         * @description UC22: the candidate becomes active for new analyses, the old model is retired and a full
+         *     rerun starts. Public figures keep reading the published run until UC23.
+         */
+        post: operations["approve_model_api_v1_admin_models__model_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/models/{model_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject Model
+         * @description UC22 3a: the current model stays; the candidate is retired.
+         */
+        post: operations["reject_model_api_v1_admin_models__model_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/models/{model_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Model
+         * @description UC20 step 3: a retired version becomes the candidate again (409 INVALID_TRANSITION when
+         *     it is not retired or a candidate exists).
+         */
+        post: operations["restore_model_api_v1_admin_models__model_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -544,6 +924,34 @@ export interface components {
          * @enum {string}
          */
         AnomalyFlag: "none" | "high_negative" | "low_negative";
+        /** AspectFeedbackIn */
+        AspectFeedbackIn: {
+            /** Items */
+            items: components["schemas"]["FeedbackItemIn"][];
+        };
+        /** AspectFeedbackOut */
+        AspectFeedbackOut: {
+            /** Review Id */
+            review_id: number;
+            /** Items */
+            items: components["schemas"]["FeedbackItemOut"][];
+        };
+        /** AspectHighlight */
+        AspectHighlight: {
+            /** Aspect Code */
+            aspect_code: string;
+            /** Ratio */
+            ratio: number;
+            /** N Total */
+            n_total: number;
+        };
+        /** AspectMedian */
+        AspectMedian: {
+            /** Aspect */
+            aspect: string;
+            /** Median Negative */
+            median_negative: number | null;
+        };
         /** AspectOut */
         AspectOut: {
             /** Code */
@@ -552,6 +960,17 @@ export interface components {
             name_vi: string;
             /** Sort Order */
             sort_order: number;
+        };
+        /** AspectPriorOut */
+        AspectPriorOut: {
+            /** Aspect Code */
+            aspect_code: string;
+            /** P Global */
+            p_global: number;
+            /** P Global Neg */
+            p_global_neg: number;
+            /** C Value */
+            c_value: number;
         };
         /** AspectStat */
         AspectStat: {
@@ -572,6 +991,32 @@ export interface components {
             /** Enough Data */
             enough_data: boolean;
             anomaly: components["schemas"]["AnomalyFlag"];
+        };
+        /** AuditLogOut */
+        AuditLogOut: {
+            /** Id */
+            id: number;
+            /** Actor Id */
+            actor_id: number | null;
+            /** Actor */
+            actor: string;
+            /** Action */
+            action: string;
+            /** Target Type */
+            target_type: string;
+            /** Target Id */
+            target_id: number;
+            /** Target */
+            target: string;
+            /** Detail */
+            detail: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** BrandOut */
         BrandOut: {
@@ -598,6 +1043,8 @@ export interface components {
             product_id: number;
             /** Name */
             name: string;
+            /** Brand */
+            brand: string;
             /** Image Url */
             image_url: string | null;
             /** Unit Price */
@@ -643,6 +1090,8 @@ export interface components {
             /** Note */
             note?: string | null;
             payment_method: components["schemas"]["PaymentMethod"];
+            /** Items */
+            items?: components["schemas"]["CartItemIn"][] | null;
         };
         /** CheckoutOut */
         CheckoutOut: {
@@ -662,6 +1111,64 @@ export interface components {
             payment_id: number;
             /** Redirect Url */
             redirect_url: string | null;
+        };
+        /** DashboardCell */
+        DashboardCell: {
+            /** Aspect */
+            aspect: string;
+            /** Smoothed Negative */
+            smoothed_negative: number;
+            /** N Pos */
+            n_pos: number;
+            /** N Neg */
+            n_neg: number;
+            /** N Neu */
+            n_neu: number;
+            /** N Total */
+            n_total: number;
+            /** Enough Data */
+            enough_data: boolean;
+            anomaly: components["schemas"]["AnomalyFlag"];
+        };
+        /** DashboardOut */
+        DashboardOut: {
+            /** Run Id */
+            run_id: number | null;
+            /** As Of */
+            as_of: string | null;
+            summary: components["schemas"]["DashboardSummary"];
+            /** Rows */
+            rows: components["schemas"]["DashboardRow"][];
+            /** Aspect Medians */
+            aspect_medians: components["schemas"]["AspectMedian"][];
+        };
+        /** DashboardProduct */
+        DashboardProduct: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            brand: components["schemas"]["BrandOut"];
+        };
+        /** DashboardRow */
+        DashboardRow: {
+            product: components["schemas"]["DashboardProduct"];
+            /** Cells */
+            cells: components["schemas"]["DashboardCell"][];
+        };
+        /** DashboardSummary */
+        DashboardSummary: {
+            /** Review Count */
+            review_count: number;
+            /** Product Count */
+            product_count: number;
+            /** Negative Rate */
+            negative_rate: number;
+        };
+        /** DecisionIn */
+        DecisionIn: {
+            /** Note */
+            note?: string | null;
         };
         /** DiffOut */
         DiffOut: {
@@ -709,6 +1216,23 @@ export interface components {
         /** ErrorResponse */
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
+        };
+        /** FeedbackItemIn */
+        FeedbackItemIn: {
+            /** Aspect Code */
+            aspect_code: string;
+            polarity: components["schemas"]["Polarity"] | null;
+        };
+        /** FeedbackItemOut */
+        FeedbackItemOut: {
+            /** Aspect Code */
+            aspect_code: string;
+            polarity: components["schemas"]["Polarity"] | null;
+            model_polarity: components["schemas"]["Polarity"] | null;
+            /** Model Confidence */
+            model_confidence: number | null;
+            /** Differs From Model */
+            differs_from_model: boolean;
         };
         /** FlipChange */
         FlipChange: {
@@ -791,6 +1315,70 @@ export interface components {
             /** Qr Content */
             qr_content: string;
         };
+        /** ModelApproved */
+        ModelApproved: {
+            /** Models */
+            models: components["schemas"]["ModelOut"][];
+            run: components["schemas"]["RunOut"];
+        };
+        /** ModelOut */
+        ModelOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Encoder */
+            encoder: string;
+            status: components["schemas"]["ModelStatus"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Temperature */
+            temperature: number;
+            /** Tau */
+            tau: number;
+            /** Others Threshold */
+            others_threshold: number;
+            /** F1 Aspect */
+            f1_aspect: number | null;
+            /** F1 Sentiment */
+            f1_sentiment: number | null;
+            /** Metrics */
+            metrics: {
+                [key: string]: unknown;
+            };
+            /** Approved At */
+            approved_at: string | null;
+            /** Approved By */
+            approved_by: string | null;
+        };
+        /**
+         * ModelStatus
+         * @enum {string}
+         */
+        ModelStatus: "candidate" | "active" | "retired";
+        /** ModelsChanged */
+        ModelsChanged: {
+            /** Models */
+            models: components["schemas"]["ModelOut"][];
+        };
+        /** ModelsOverview */
+        ModelsOverview: {
+            /** Items */
+            items: components["schemas"]["ModelOut"][];
+            /** Aspect Priors */
+            aspect_priors: components["schemas"]["AspectPriorOut"][];
+            /** Corrected Reviews */
+            corrected_reviews: number;
+            /** Corrected Target */
+            corrected_target: number;
+            /** Days Since Training */
+            days_since_training: number | null;
+            /** Retrain After Days */
+            retrain_after_days: number;
+        };
         /**
          * MonitorMetric
          * @description Model monitoring metrics (report Bảng 5.55). label_review_correction_rate is GĐ2.
@@ -836,6 +1424,10 @@ export interface components {
             payment_status: components["schemas"]["PaymentStatus"] | null;
             /** Item Count */
             item_count: number;
+            /** Line Count */
+            line_count: number;
+            /** First Item Name */
+            first_item_name: string;
             /** Subtotal */
             subtotal: number;
             /** Shipping Fee */
@@ -852,6 +1444,7 @@ export interface components {
             cancel_reason: string | null;
             /** Payment Id */
             payment_id: number | null;
+            refund: components["schemas"]["RefundOut"] | null;
             /** Items */
             items: components["schemas"]["OrderItemOut"][];
             /** History */
@@ -871,16 +1464,47 @@ export interface components {
             quantity: number;
             /** Line Total */
             line_total: number;
+            /** Image Url */
+            image_url: string | null;
             /** Reviewed */
             reviewed: boolean;
+            /** Review Id */
+            review_id: number | null;
             /** Can Review */
             can_review: boolean;
+        };
+        /** OrderLineRef */
+        OrderLineRef: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Unit Price */
+            unit_price: number;
+            /** Quantity */
+            quantity: number;
+        };
+        /** OrderPaymentIn */
+        OrderPaymentIn: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "refunded";
+            /** Note */
+            note?: string | null;
         };
         /**
          * OrderStatus
          * @enum {string}
          */
         OrderStatus: "pending_payment" | "pending_confirmation" | "confirmed" | "shipping" | "delivered" | "cancelled";
+        /** OrderStatusIn */
+        OrderStatusIn: {
+            to_status: components["schemas"]["OrderStatus"];
+            /** Note */
+            note?: string | null;
+        };
         /** OrderSummary */
         OrderSummary: {
             /** Id */
@@ -899,6 +1523,21 @@ export interface components {
             payment_status: components["schemas"]["PaymentStatus"] | null;
             /** Item Count */
             item_count: number;
+            /** Line Count */
+            line_count: number;
+            /** First Item Name */
+            first_item_name: string;
+        };
+        /** Page[AuditLogOut] */
+        Page_AuditLogOut_: {
+            /** Items */
+            items: components["schemas"]["AuditLogOut"][];
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+            /** Total */
+            total: number;
         };
         /** Page[OrderSummary] */
         Page_OrderSummary_: {
@@ -922,10 +1561,32 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[ProductDetail] */
+        Page_ProductDetail_: {
+            /** Items */
+            items: components["schemas"]["ProductDetail"][];
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+            /** Total */
+            total: number;
+        };
         /** Page[ReviewOut] */
         Page_ReviewOut_: {
             /** Items */
             items: components["schemas"]["ReviewOut"][];
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[ReviewSearchItem] */
+        Page_ReviewSearchItem_: {
+            /** Items */
+            items: components["schemas"]["ReviewSearchItem"][];
             /** Page */
             page: number;
             /** Size */
@@ -964,7 +1625,7 @@ export interface components {
          * PaymentStatus
          * @enum {string}
          */
-        PaymentStatus: "pending" | "succeeded" | "failed" | "refund_pending";
+        PaymentStatus: "pending" | "succeeded" | "failed" | "refund_pending" | "refunded";
         /**
          * Polarity
          * @enum {string}
@@ -987,6 +1648,8 @@ export interface components {
             name: string;
             /** Brand */
             brand: string;
+            /** Brand Id */
+            brand_id: number;
             /** Price */
             price: number;
             /** Image Url */
@@ -995,6 +1658,12 @@ export interface components {
             avg_star: number | null;
             /** Review Count */
             review_count: number;
+            /** Stock */
+            stock: number;
+            /** Is New */
+            is_new: boolean;
+            top_praise: components["schemas"]["AspectHighlight"] | null;
+            top_complaint: components["schemas"]["AspectHighlight"] | null;
         };
         /** ProductDetail */
         ProductDetail: {
@@ -1004,6 +1673,8 @@ export interface components {
             name: string;
             /** Brand */
             brand: string;
+            /** Brand Id */
+            brand_id: number;
             /** Price */
             price: number;
             /** Image Url */
@@ -1012,18 +1683,64 @@ export interface components {
             avg_star: number | null;
             /** Review Count */
             review_count: number;
-            /** Brand Id */
-            brand_id: number;
+            /** Stock */
+            stock: number;
+            /** Is New */
+            is_new: boolean;
+            top_praise: components["schemas"]["AspectHighlight"] | null;
+            top_complaint: components["schemas"]["AspectHighlight"] | null;
+            /** Sku */
+            sku: string;
+            /** Description */
+            description: string | null;
+            /** Images */
+            images: string[];
             /** Specs */
             specs: {
                 [key: string]: unknown;
             };
             /** Data Group */
             data_group: string;
-            /** Stock */
-            stock: number;
             /** Status */
             status: string;
+        };
+        /**
+         * ProductIn
+         * @description POST and PUT /admin/products. On PUT, description/specs/images left out keep their value.
+         */
+        ProductIn: {
+            /** Name */
+            name: string;
+            /** Brand Id */
+            brand_id: number;
+            /** Sku */
+            sku: string;
+            /** Price */
+            price: number;
+            /** Description */
+            description?: string | null;
+            /** Specs */
+            specs?: {
+                [key: string]: string | number | boolean;
+            } | null;
+            /** Images */
+            images?: string[] | null;
+        };
+        /** ProductRef */
+        ProductRef: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
+        /**
+         * ProductStatus
+         * @enum {string}
+         */
+        ProductStatus: "active" | "discontinued";
+        /** ProductStatusIn */
+        ProductStatusIn: {
+            status: components["schemas"]["ProductStatus"];
         };
         /** PublishIn */
         PublishIn: {
@@ -1060,6 +1777,18 @@ export interface components {
             /** Enough Data */
             enough_data: boolean;
         };
+        /** RefundOut */
+        RefundOut: {
+            /** Actor Name */
+            actor_name: string;
+            /** Note */
+            note: string | null;
+            /**
+             * Refunded At
+             * Format: date-time
+             */
+            refunded_at: string;
+        };
         /** RegisterRequest */
         RegisterRequest: {
             /**
@@ -1085,11 +1814,32 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /** ReviewIn */
+        ReviewIn: {
+            /** Star */
+            star: number;
+            /** Content */
+            content: string;
+        };
         /** ReviewLabel */
         ReviewLabel: {
             /** Aspect Code */
             aspect_code: string;
             polarity: components["schemas"]["Polarity"];
+        };
+        /**
+         * ReviewOrderSummary
+         * @description Read-only; never the recipient's name, phone or address (UC16 rule).
+         */
+        ReviewOrderSummary: {
+            /** Order Code */
+            order_code: string;
+            order_status: components["schemas"]["OrderStatus"];
+            /** Delivered At */
+            delivered_at: string | null;
+            payment_method: components["schemas"]["PaymentMethod"];
+            payment_status: components["schemas"]["PaymentStatus"] | null;
+            product: components["schemas"]["OrderLineRef"];
         };
         /** ReviewOut */
         ReviewOut: {
@@ -1101,8 +1851,39 @@ export interface components {
             star: number;
             /** Posted At */
             posted_at: string | null;
+            source: components["schemas"]["ReviewSource"];
             /** Labels */
             labels: components["schemas"]["ReviewLabel"][];
+        };
+        /**
+         * ReviewSearchItem
+         * @description No author identity (UC16 rule).
+         */
+        ReviewSearchItem: {
+            /** Id */
+            id: number;
+            /** Content */
+            content: string;
+            /** Star */
+            star: number;
+            /** Posted At */
+            posted_at: string | null;
+            source: components["schemas"]["ReviewSource"];
+            product: components["schemas"]["ProductRef"];
+            /** Has Order */
+            has_order: boolean;
+            /** Labels */
+            labels: components["schemas"]["SearchLabel"][];
+        };
+        /**
+         * ReviewSource
+         * @enum {string}
+         */
+        ReviewSource: "visfd" | "user";
+        /** ReviewWritten */
+        ReviewWritten: {
+            review: components["schemas"]["ReviewOut"];
+            analysis: components["schemas"]["AnalyzeResponse"];
         };
         /** RunCreate */
         RunCreate: {
@@ -1119,6 +1900,10 @@ export interface components {
             id: number;
             /** Model Version Id */
             model_version_id: number;
+            /** Model Name */
+            model_name: string;
+            /** Scheduled */
+            scheduled: boolean;
             /**
              * Scope
              * @enum {string}
@@ -1179,18 +1964,147 @@ export interface components {
              */
             updated_at: string;
         };
+        /** SearchLabel */
+        SearchLabel: {
+            /** Aspect Code */
+            aspect_code: string;
+            polarity: components["schemas"]["Polarity"];
+            /** Confidence */
+            confidence: number;
+            /** Below Tau */
+            below_tau: boolean;
+        };
+        /**
+         * StaffOrderCounts
+         * @description Whole shop, whatever the current filters are (cards of MH-12).
+         */
+        StaffOrderCounts: {
+            /**
+             * Pending Confirmation
+             * @default 0
+             */
+            pending_confirmation: number;
+            /**
+             * Confirmed
+             * @default 0
+             */
+            confirmed: number;
+            /**
+             * Shipping
+             * @default 0
+             */
+            shipping: number;
+            /**
+             * Delivered
+             * @default 0
+             */
+            delivered: number;
+            /**
+             * Cancelled
+             * @default 0
+             */
+            cancelled: number;
+            /**
+             * Refund Pending
+             * @default 0
+             */
+            refund_pending: number;
+        };
+        /** StaffOrderPage */
+        StaffOrderPage: {
+            /** Items */
+            items: components["schemas"]["StaffOrderSummary"][];
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+            /** Total */
+            total: number;
+            counts: components["schemas"]["StaffOrderCounts"];
+        };
+        /** StaffOrderSummary */
+        StaffOrderSummary: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Total */
+            total: number;
+            status: components["schemas"]["OrderStatus"];
+            payment_method: components["schemas"]["PaymentMethod"];
+            payment_status: components["schemas"]["PaymentStatus"] | null;
+            /** Item Count */
+            item_count: number;
+            /** Line Count */
+            line_count: number;
+            /** First Item Name */
+            first_item_name: string;
+            /** Customer Name */
+            customer_name: string;
+            /** Refund Pending */
+            refund_pending: boolean;
+        };
         /** StatusChange */
         StatusChange: {
             from_status: components["schemas"]["OrderStatus"] | null;
             to_status: components["schemas"]["OrderStatus"];
             /** Note */
             note: string | null;
+            /** Actor Name */
+            actor_name: string;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
         };
+        /** StockMovementCreated */
+        StockMovementCreated: {
+            /** Stock */
+            stock: number;
+            movement: components["schemas"]["StockMovementOut"];
+        };
+        /** StockMovementIn */
+        StockMovementIn: {
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "restock" | "stocktake" | "damage";
+            /** Quantity */
+            quantity: number;
+            /** Note */
+            note?: string | null;
+        };
+        /** StockMovementOut */
+        StockMovementOut: {
+            /** Id */
+            id: number;
+            reason: components["schemas"]["StockReason"];
+            /** Quantity */
+            quantity: number;
+            /** Note */
+            note: string | null;
+            /** Actor */
+            actor: string | null;
+            /** Order Code */
+            order_code: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * StockReason
+         * @enum {string}
+         */
+        StockReason: "order" | "order_cancel" | "restock" | "stocktake" | "damage";
         /** TopChange */
         TopChange: {
             /** Aspect Code */
@@ -1233,6 +2147,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Last Login At */
+            last_login_at: string | null;
         };
         /**
          * UserRole
@@ -1405,6 +2321,8 @@ export interface operations {
         parameters: {
             query?: {
                 role?: components["schemas"]["UserRole"] | null;
+                sort_by?: ("full_name" | "role" | "is_locked" | "last_login_at") | null;
+                order?: "asc" | "desc";
                 page?: number;
                 size?: number;
             };
@@ -1565,6 +2483,108 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_audit_logs_api_v1_admin_audit_logs_get: {
+        parameters: {
+            query?: {
+                sort_by?: ("created_at" | "actor" | "action" | "target") | null;
+                order?: "asc" | "desc";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AuditLogOut_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    dashboard_aspects_api_v1_dashboard_aspects_get: {
+        parameters: {
+            query?: {
+                period?: "7d" | "30d" | "90d" | "all";
+                brand_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2424,6 +3444,969 @@ export interface operations {
             };
         };
     };
+    list_orders_api_v1_admin_orders_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["OrderStatus"] | null;
+                /** @description Order code */
+                q?: string | null;
+                sort?: "waiting_longest" | "newest";
+                /** @description Overrides `sort` */
+                sort_by?: ("code" | "created_at" | "customer_name" | "total" | "status" | "payment") | null;
+                order?: "asc" | "desc";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffOrderPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_order_api_v1_admin_orders__order_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    change_status_api_v1_admin_orders__order_id__status_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    mark_refunded_api_v1_admin_orders__order_id__payment_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderPaymentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_products_api_v1_admin_products_get: {
+        parameters: {
+            query?: {
+                /** @description Name or SKU */
+                q?: string | null;
+                brand_id?: number | null;
+                stock_state?: ("low" | "out") | null;
+                status?: components["schemas"]["ProductStatus"] | null;
+                sort_by?: ("name" | "price" | "stock" | "avg_star" | "status") | null;
+                order?: "asc" | "desc";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ProductDetail_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_product_api_v1_admin_products_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_product_api_v1_admin_products__product_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_product_api_v1_admin_products__product_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_product_status_api_v1_admin_products__product_id__status_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    stock_movements_api_v1_admin_products__product_id__stock_movements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockMovementOut"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    adjust_stock_api_v1_admin_products__product_id__stock_movements_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockMovementIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockMovementCreated"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    write_review_api_v1_order_items__order_item_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewWritten"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    confirm_aspects_api_v1_reviews__review_id__aspect_feedback_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AspectFeedbackIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AspectFeedbackOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    search_reviews_api_v1_reviews_search_get: {
+        parameters: {
+            query?: {
+                product_id?: number | null;
+                aspect?: string | null;
+                polarity?: components["schemas"]["Polarity"] | null;
+                /** @description true: labels below tau only; false: at or above tau */
+                below_tau?: boolean | null;
+                source?: components["schemas"]["ReviewSource"] | null;
+                /** @description Keyword in the content */
+                q?: string | null;
+                sort_by?: ("created_at" | "star" | "product" | "confidence" | "source") | null;
+                order?: "asc" | "desc";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ReviewSearchItem_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    review_order_api_v1_reviews__review_id__order_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewOrderSummary"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     analyze_api_v1_analyze_post: {
         parameters: {
             query?: never;
@@ -2976,6 +4959,315 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_models_api_v1_admin_models_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelsOverview"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_model_api_v1_admin_models__model_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approve_model_api_v1_admin_models__model_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelApproved"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reject_model_api_v1_admin_models__model_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelsChanged"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    restore_model_api_v1_admin_models__model_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelsChanged"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

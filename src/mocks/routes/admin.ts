@@ -115,15 +115,19 @@ function validateProduct(body: Partial<UpsertProductRequest>, selfId?: number) {
   return null
 }
 
-/** Tài khoản như backend (`UserOut`), kèm `last_login_at` (đề xuất BE-12); không lộ mật khẩu. */
+/** Tài khoản như backend (`UserOut`); không lộ mật khẩu. */
 function toUserOut({ password: _p, ...u }: MockUser): UserOutWire {
-  return { ...u, created_at: u.created_at ?? '2026-11-01T00:00:00Z' }
+  return {
+    ...u,
+    created_at: u.created_at ?? '2026-11-01T00:00:00Z',
+    last_login_at: u.last_login_at ?? null,
+  }
 }
 
 /** Số đánh giá giả định của một lượt chạy lại toàn bộ, để báo tiến độ dạng đã xử lý / tổng. */
 const RUN_TOTAL = 8812
 
-/** Lượt chạy như backend (`RunOut`), kèm `scheduled`, `model_name` (đề xuất BE-13). */
+/** Lượt chạy như backend (`RunOut`). */
 function toRunOut({ diff: _d, ...run }: MockRun): RunOutWire {
   const running = run.status === 'running'
   return {
@@ -141,7 +145,7 @@ function toRunOut({ diff: _d, ...run }: MockRun): RunOutWire {
     processed: running ? Math.round(run.progress * RUN_TOTAL) : null,
     total: running ? RUN_TOTAL : null,
     scheduled: run.scheduled ?? false,
-    model_name: db.models.find((m) => m.id === run.model_id)?.name ?? null,
+    model_name: db.models.find((m) => m.id === run.model_id)?.name ?? '',
   }
 }
 

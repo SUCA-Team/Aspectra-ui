@@ -112,7 +112,7 @@ export function toProductDetail(d: ProductDetailWire): ProductDetail {
   return {
     ...toProductSummary(d),
     stock: d.stock,
-    images: d.images ?? (d.image_url ? [d.image_url] : []),
+    images: d.images.length > 0 ? d.images : d.image_url ? [d.image_url] : [],
     description: d.description ?? null,
     specs: toSpecs(d.specs),
     status: d.status === 'discontinued' ? 'discontinued' : 'active',
