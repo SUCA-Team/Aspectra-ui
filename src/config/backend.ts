@@ -11,28 +11,31 @@ import { env } from './env'
  *
  * Phần backend đã có (danh mục, gợi ý, phân tích tức thời, tài khoản, giỏ hàng, đặt cả giỏ, thanh
  * toán, đơn của tôi, quản lý tài khoản, lượt chạy, lịch chạy) không cần cờ.
+ *
+ * Từ 18/12/2026 backend có đủ Giai đoạn 1 (Aspectra-core `9988e3f`): mọi cờ Giai đoạn 1 bật. Ba cờ
+ * còn tắt là phần Giai đoạn 2 backend chưa làm (liên hệ, hàng đợi sàng lọc, phản hồi dịch vụ).
  */
 const REAL_BACKEND = {
   /** BE-01: `POST /orders` nhận `items` — Mua ngay, Đặt lại đơn. Chưa có thì backend đặt cả giỏ. */
-  directOrder: false,
+  directOrder: true,
   /** BE-17: viết đánh giá, xác nhận khía cạnh (UC10, MH-11). */
-  writeReview: false,
+  writeReview: true,
   /** BE-16: khu bán hàng (UC28, MH-12, MH-13). */
-  salesOrders: false,
+  salesOrders: true,
   /** BE-29: đánh dấu đã hoàn tiền (MH-13). */
-  refund: false,
+  refund: true,
   /** BE-21: bảng điều khiển phản hồi (UC12, MH-15). */
-  dashboard: false,
+  dashboard: true,
   /** BE-14, BE-18: sản phẩm và tồn kho (UC15, MH-16, MH-17). */
-  productAdmin: false,
+  productAdmin: true,
   /** BE-19, BE-20: tra cứu đánh giá (UC16, MH-18). */
-  reviewSearch: false,
+  reviewSearch: true,
   /** BE-22: nhật ký thao tác ở MH-21. */
-  auditLogs: false,
+  auditLogs: true,
   /** BE-23 → BE-25: phiên bản mô hình, duyệt mô hình (UC20, UC22, MH-22, điểm duyệt 1 ở MH-23). */
-  models: false,
+  models: true,
   /** BE-12: `sort_by`, `order` của danh sách nhân viên (bấm tiêu đề cột để sắp xếp). */
-  columnSort: false,
+  columnSort: true,
   /** BE-26: gửi email ở trang Liên hệ. */
   contact: false,
   /** BE-27: hàng đợi sàng lọc MH-19 và nút chuyển vào hàng đợi ở MH-18. */
