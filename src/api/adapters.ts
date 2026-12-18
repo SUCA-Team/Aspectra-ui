@@ -460,7 +460,8 @@ export function toSpecsIn(specs: Record<string, string>): Record<string, string 
   for (const [label, raw] of Object.entries(specs)) {
     const known = SPEC_KEY_BY_LABEL[label]
     let value = raw.trim()
-    if (known?.unit && value.endsWith(` ${known.unit}`)) value = value.slice(0, -known.unit.length - 1)
+    if (known?.unit && value.endsWith(` ${known.unit}`))
+      value = value.slice(0, -known.unit.length - 1)
     out[known?.key ?? label] = known?.unit && /^\d+(\.\d+)?$/.test(value) ? Number(value) : value
   }
   return out
@@ -539,11 +540,13 @@ export function toModelsOverview(w: ModelsOverviewWire): ModelsOverview {
 }
 
 /**
- * Chỉ số vận hành ở đầu trang mô hình (UC20 bước 2): giá trị ở lượt batch gần nhất của phiên bản
- * đang hoạt động, lấy từ chuỗi theo dõi (Bảng 5.55).
+ * Chỉ số vận hành ở đầu trang mô hình (UC20 bước 2): giá trị ở lượt batch gần nhất **có mẫu** của
+ * phiên bản đang hoạt động (Bảng 5.55). Lượt không có đánh giá mới nào ghi 0 với cỡ mẫu 0; lấy
+ * lượt đó sẽ hiện 0 ms, 0% và báo ngoài ngưỡng sai.
  */
 export function toOps(monitoring: ModelMonitoring): ModelVersion['ops'] {
-  const last = (code: keyof ModelMonitoring) => monitoring[code]?.at(-1)?.value
+  const last = (code: keyof ModelMonitoring) =>
+    monitoring[code]?.findLast((p) => p.sample_size > 0)?.value
   const ops = {
     analyze_latency_p95_ms: last('latency_p95_ms'),
     below_tau_ratio: last('below_tau_rate'),

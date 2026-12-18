@@ -489,29 +489,18 @@ describe('Lớp chuyển đổi dữ liệu backend', () => {
       label_target: 780,
     })
     expect(toOps({})).toBeUndefined()
+    const point = (run_id: number, value: number, sample_size: number) => ({
+      run_id,
+      run_started_at: '',
+      value,
+      baseline: null,
+      threshold: null,
+      sample_size,
+      flagged: false,
+    })
+    // Lượt 3 không có đánh giá mới (cỡ mẫu 0): lấy lượt 2.
     expect(
-      toOps({
-        latency_p95_ms: [
-          {
-            run_id: 1,
-            run_started_at: '',
-            value: 90,
-            baseline: null,
-            threshold: null,
-            sample_size: 0,
-            flagged: false,
-          },
-          {
-            run_id: 2,
-            run_started_at: '',
-            value: 120,
-            baseline: null,
-            threshold: null,
-            sample_size: 0,
-            flagged: false,
-          },
-        ],
-      }),
+      toOps({ latency_p95_ms: [point(1, 90, 50), point(2, 120, 80), point(3, 0, 0)] }),
     ).toEqual({
       analyze_latency_p95_ms: 120,
       below_tau_ratio: undefined,
