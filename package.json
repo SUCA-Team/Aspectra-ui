@@ -15,6 +15,7 @@
     "design:extract": "node scripts/extract-design.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:live": "vitest run --config vitest.live.config.ts",
     "docs:screens": "node scripts/gen-screens-doc.mjs"
   },
   "dependencies": {
