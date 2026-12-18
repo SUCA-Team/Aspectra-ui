@@ -56,9 +56,9 @@ Trên Windows, nếu trang trắng và Console báo `Invalid hook call`: thư m�
 ### Nối backend thật
 
 1. Chạy backend `Aspectra-core` (hướng dẫn ở `NOI_BACKEND.md` của repo `Aspectra-ui-context`).
-2. `.env.local` đặt `VITE_ENABLE_MOCKS=false`; proxy `/api` của Vite chuyển tới `VITE_API_PROXY_TARGET` (mặc định `http://localhost:8000`). Đăng nhập bằng tài khoản của backend (`@aspectra.vn`), không dùng tài khoản mock.
+2. `.env.local` đặt `VITE_ENABLE_MOCKS=false`; proxy `/api` của Vite chuyển tới `VITE_API_PROXY_TARGET` (mặc định `http://localhost:8000`). Máy đã có chương trình khác ở cổng 8000 thì chạy backend ở cổng khác (`BACKEND_PORT=8010` trong `infra/.env` của `Aspectra-core`) và đặt `VITE_API_PROXY_TARGET=http://localhost:8010`. Đăng nhập bằng tài khoản của backend (`@aspectra.vn`), không dùng tài khoản mock.
 3. Phần backend chưa có tự ẩn khỏi giao diện theo `src/config/backend.ts`. Backend làm xong mã BE nào thì đổi dòng tương ứng thành `true`.
-4. Backend đổi API thì chạy `npm run gen:api` (backend đang chạy) để sinh lại `src/api/schema.gen.ts`, rồi `npx tsc -b` chỉ ra chỗ phải sửa trong `src/api/adapters.ts`.
+4. Backend đổi API thì chạy `npm run gen:api` (backend đang chạy) để sinh lại `src/api/schema.gen.ts`, rồi `npx tsc -b` chỉ ra chỗ phải sửa trong `src/api/adapters.ts`. Lệnh lấy địa chỉ backend từ `VITE_API_PROXY_TARGET` như proxy; muốn chỉ định thẳng thì `npm run gen:api -- http://localhost:8010`.
 
 Tầng API gồm ba lớp: `schema.gen.ts` (sinh từ OpenAPI của backend), `wire.ts` (dữ liệu đúng như backend gửi, kèm trường đề xuất BE-xx backend chưa có) và `adapters.ts` (đổi sang kiểu của giao diện trong `types.ts`). Mock trong `src/mocks` trả đúng cấu trúc của `wire.ts`, nên test kiểm luôn hợp đồng với backend.
 
@@ -78,17 +78,17 @@ Tài khoản mẫu, dùng chung mật khẩu `matkhau123`:
 
 ## Scripts
 
-| Lệnh                     | Việc                                                                                    |
-| ------------------------ | --------------------------------------------------------------------------------------- |
-| `npm run dev`            | Chạy dev server                                                                         |
-| `npm run build`          | Kiểm tra kiểu rồi build ra `dist/` (không chứa code mock)                               |
-| `npm run typecheck`      | Chỉ kiểm tra kiểu (TypeScript 7)                                                        |
-| `npm run lint`           | oxlint                                                                                  |
-| `npm run format`         | Prettier, tự sắp xếp class Tailwind                                                     |
-| `npm test`               | Vitest: test hợp đồng API theo test case của báo cáo, smoke test mọi route theo vai trò |
-| `npm run gen:api`        | Sinh kiểu TypeScript từ `http://localhost:8000/openapi.json` ra `src/api/schema.gen.ts` |
-| `npm run design:extract` | Tách board thiết kế thành từng màn trong `docs/design/screens/`                         |
-| `npm run docs:screens`   | Sinh lại `docs/SCREENS.md` từ `src/app/screens.ts`                                      |
+| Lệnh                     | Việc                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------ |
+| `npm run dev`            | Chạy dev server                                                                                  |
+| `npm run build`          | Kiểm tra kiểu rồi build ra `dist/` (không chứa code mock)                                        |
+| `npm run typecheck`      | Chỉ kiểm tra kiểu (TypeScript 7)                                                                 |
+| `npm run lint`           | oxlint                                                                                           |
+| `npm run format`         | Prettier, tự sắp xếp class Tailwind                                                              |
+| `npm test`               | Vitest: test hợp đồng API theo test case của báo cáo, smoke test mọi route theo vai trò          |
+| `npm run gen:api`        | Sinh kiểu TypeScript từ `<VITE_API_PROXY_TARGET>/api/v1/openapi.json` ra `src/api/schema.gen.ts` |
+| `npm run design:extract` | Tách board thiết kế thành từng màn trong `docs/design/screens/`                                  |
+| `npm run docs:screens`   | Sinh lại `docs/SCREENS.md` từ `src/app/screens.ts`                                               |
 
 ## Công nghệ
 

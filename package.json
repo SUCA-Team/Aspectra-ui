@@ -11,7 +11,7 @@
     "typecheck": "tsc -b",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "gen:api": "npx --yes openapi-typescript@7.13.0 http://localhost:8000/api/v1/openapi.json -o src/api/schema.gen.ts",
+    "gen:api": "node scripts/gen-api.mjs",
     "design:extract": "node scripts/extract-design.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
