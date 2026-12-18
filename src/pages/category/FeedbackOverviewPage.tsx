@@ -14,7 +14,7 @@ import {
   type AspectCode,
   type DashboardPeriod,
 } from '@/constants/aspects'
-import { formatPercent } from '@/lib/format'
+import { formatDate, formatPercent } from '@/lib/format'
 import type { SortColumn, SortValue } from '@/lib/sort'
 import { pageRows, useListParams } from '@/lib/use-list'
 
@@ -86,6 +86,8 @@ export default function FeedbackOverviewPage() {
           {data && (
             <p className="mt-0.5 mb-0 text-sm text-muted">
               Số liệu của lượt phân tích đã công bố #{data.run_id}
+              {/* Khoảng 7, 30, 90 ngày tính lùi từ ngày đăng mới nhất (DACN_03 mục 36). */}
+              {period !== 'all' && data.as_of && ` · tính đến ngày ${formatDate(data.as_of)}`}
             </p>
           )}
         </div>

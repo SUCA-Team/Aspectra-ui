@@ -5,27 +5,39 @@
 import { AxiosError, AxiosHeaders } from 'axios'
 import { describe, expect, it } from 'vitest'
 import {
+  toAdminProduct,
   toCart,
+  toDashboard,
   toDiff,
   toMockPayment,
+  toModelsOverview,
   toMonitoring,
+  toOps,
   toOrderDetail,
   toProductDetail,
   toProductSummary,
+  toProductIn,
   toRecommendations,
+  toReviewOrderSummary,
+  toReviewSearchItem,
   toRun,
   toSchedule,
+  toSpecsIn,
 } from './adapters'
 import { toApiError } from './errors'
 import type {
   CartOutWire,
+  DashboardWire,
   DiffOutWire,
   MockPayPageWire,
+  ModelsOverviewWire,
   MonitoringPointWire,
   OrderDetailWire,
   ProductCardWire,
   ProductDetailWire,
   RecommendationWire,
+  ReviewOrderSummaryWire,
+  ReviewSearchItemWire,
   RunOutWire,
 } from './wire'
 
@@ -320,5 +332,190 @@ describe('Lớp chuyển đổi dữ liệu backend', () => {
     expect(e.code).toBe('OUT_OF_STOCK')
     expect(e.message).toContain('Vexo V20')
     expect(e.fieldErrors).toEqual({ '3': 'requested 1, available 0' })
+  })
+
+  it('tra cứu đánh giá (UC16): posted_at thành created_at, nhãn giữ độ tin cậy và cờ dưới τ', () => {
+    const w: ReviewSearchItemWire = {
+      id: 5,
+      content: 'Pin hơi yếu',
+      star: 3,
+      posted_at: '2020-08-17',
+      source: 'visfd',
+      product: { id: 3, name: 'Vexo V20' },
+      has_order: false,
+      labels: [
+        { aspect_code: 'BATTERY', polarity: 'negative', confidence: 0.6, below_tau: true },
+        { aspect_code: 'NOT_AN_ASPECT', polarity: 'positive', confidence: 0.9, below_tau: false },
+      ],
+    }
+    expect(toReviewSearchItem(w)).toEqual({
+      id: 5,
+      content: 'Pin hơi yếu',
+      star: 3,
+      source: 'visfd',
+      created_at: '2020-08-17',
+      aspects: [{ aspect: 'BATTERY', polarity: 'negative', confidence: 0.6, below_tau: true }],
+      product: { id: 3, name: 'Vexo V20' },
+      has_order: false,
+    })
+    const order: ReviewOrderSummaryWire = {
+      order_code: 'DH1',
+      order_status: 'delivered',
+      delivered_at: '2026-12-18T03:00:00Z',
+      payment_method: 'cod',
+      payment_status: null,
+      product: { id: 3, name: 'Vexo V20', unit_price: 6_990_000, quantity: 1 },
+    }
+    expect(toReviewOrderSummary(order).payment_status).toBe('pending')
+  })
+
+  it('sản phẩm (UC15): sửa rồi lưu giữ khóa và kiểu số của thông số', () => {
+    const w: ProductDetailWire = {
+      ...card,
+      sku: 'B01',
+      description: null,
+      images: [],
+      specs: { man_hinh: '6,4" AMOLED', ram_gb: 8, rom_gb: 128, nfc: 'Có' },
+      data_group: 'B',
+      status: 'active',
+    }
+    const p = toAdminProduct(w)
+    expect(p.sku).toBe('B01')
+    expect(p.specs).toMatchObject({ RAM: '8 GB', 'Bộ nhớ trong': '128 GB', nfc: 'Có' })
+    // Quay lại backend: đúng khóa và kiểu như lúc nạp.
+    expect(toSpecsIn(p.specs)).toEqual(w.specs)
+    expect(toSpecsIn({ RAM: '8GB nhanh', 'Cảm biến': 'vân tay' })).toEqual({
+      ram_gb: '8GB nhanh',
+      'Cảm biến': 'vân tay',
+    })
+    const body = toProductIn({
+      name: 'X',
+      brand_id: 1,
+      sku: 'X1',
+      price: 1,
+      specs: { Pin: '5000 mAh' },
+    })
+    expect(body.specs).toEqual({ pin_mah: 5000 })
+  })
+
+  it('bảng điều khiển (UC12): bỏ khía cạnh chưa có trung vị; giữ mốc as_of', () => {
+    const w: DashboardWire = {
+      run_id: 3,
+      as_of: '2020-08-17',
+      summary: { review_count: 10, product_count: 1, negative_rate: 0.3 },
+      rows: [
+        {
+          product: { id: 3, name: 'Vexo V20', brand: { id: 12, name: 'Vexo' } },
+          cells: [
+            {
+              aspect: 'BATTERY',
+              smoothed_negative: 0.4,
+              n_pos: 3,
+              n_neg: 6,
+              n_neu: 1,
+              n_total: 10,
+              enough_data: true,
+              anomaly: 'none',
+            },
+          ],
+        },
+      ],
+      aspect_medians: [
+        { aspect: 'BATTERY', median_negative: 0.4 },
+        { aspect: 'SCREEN', median_negative: null },
+      ],
+    }
+    const d = toDashboard(w)
+    expect(d.as_of).toBe('2020-08-17')
+    expect(d.aspect_medians).toEqual([{ aspect: 'BATTERY', median_negative: 0.4 }])
+    expect(d.rows[0]!.cells[0]!.aspect).toBe('BATTERY')
+  })
+
+  it('mô hình (UC20): F1 là cột riêng, ECE trong metrics; mô hình giả chưa có số thì để trống', () => {
+    const w: ModelsOverviewWire = {
+      items: [
+        {
+          id: 1,
+          name: 'stub-keyword-v1',
+          encoder: 'stub',
+          status: 'active',
+          created_at: '2026-12-01T00:00:00Z',
+          temperature: 1,
+          tau: 0.8,
+          others_threshold: 0.39,
+          f1_aspect: null,
+          f1_sentiment: null,
+          metrics: {},
+          approved_at: '2026-12-01T00:00:00Z',
+          approved_by: null,
+        },
+        {
+          id: 2,
+          name: 'phobert-v2',
+          encoder: 'vinai/phobert-base-v2',
+          status: 'candidate',
+          created_at: '2026-12-10T00:00:00Z',
+          temperature: 0.5936,
+          tau: 0.8,
+          others_threshold: 0.39,
+          f1_aspect: 0.9,
+          f1_sentiment: 0.66,
+          metrics: { ece: 0.031, per_aspect_f1: { BATTERY: 0.8, XYZ: 1 } },
+          approved_at: null,
+          approved_by: null,
+        },
+      ],
+      aspect_priors: [{ aspect_code: 'BATTERY', p_global: 0.56, p_global_neg: 0.34, c_value: 8 }],
+      corrected_reviews: 12,
+      corrected_target: 780,
+      days_since_training: 17,
+      retrain_after_days: 90,
+    }
+    const o = toModelsOverview(w)
+    expect(o.items[0]!.metrics).toEqual({
+      aspect_macro_f1: undefined,
+      sentiment_macro_f1: undefined,
+      sentiment_macro_f1_note: undefined,
+      ece: undefined,
+      per_aspect_f1: undefined,
+    })
+    expect(o.items[1]).toMatchObject({
+      metrics: { aspect_macro_f1: 0.9, ece: 0.031, per_aspect_f1: { BATTERY: 0.8 } },
+      params: { temperature: 0.5936, tau: 0.8, other_threshold: 0.39 },
+    })
+    expect(o).toMatchObject({
+      aspect_priors: [{ aspect: 'BATTERY', p_global: 0.56, c: 8 }],
+      corrected_labels: 12,
+      label_target: 780,
+    })
+    expect(toOps({})).toBeUndefined()
+    expect(
+      toOps({
+        latency_p95_ms: [
+          {
+            run_id: 1,
+            run_started_at: '',
+            value: 90,
+            baseline: null,
+            threshold: null,
+            sample_size: 0,
+            flagged: false,
+          },
+          {
+            run_id: 2,
+            run_started_at: '',
+            value: 120,
+            baseline: null,
+            threshold: null,
+            sample_size: 0,
+            flagged: false,
+          },
+        ],
+      }),
+    ).toEqual({
+      analyze_latency_p95_ms: 120,
+      below_tau_ratio: undefined,
+      author_correction_ratio: undefined,
+    })
   })
 })

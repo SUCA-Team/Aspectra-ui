@@ -9,6 +9,7 @@
  *   BE-27) còn khai báo tay. Mock (`src/mocks`) trả đúng các kiểu này.
  */
 import type { FeedbackTarget } from '@/constants/moderation'
+import type { ReviewSearchItem } from './types'
 import type { components } from './schema.gen'
 
 type S = components['schemas']
@@ -60,7 +61,8 @@ export type StaffOrderPageWire = S['StaffOrderPage']
 // ───────── Đánh giá sau mua ─────────
 
 export type WriteReviewResponseWire = S['ReviewWritten']
-export type ReviewSearchItemWire = S['ReviewSearchItem']
+/** `queue`: hàng đợi sàng lọc, Giai đoạn 2 (BE-27); backend chưa trả. */
+export type ReviewSearchItemWire = S['ReviewSearchItem'] & { queue?: ReviewSearchItem['queue'] }
 export type ReviewOrderSummaryWire = S['ReviewOrderSummary']
 
 // ───────── Quản trị ─────────
@@ -75,6 +77,7 @@ export type ModelOutWire = S['ModelOut']
 export type ModelsOverviewWire = S['ModelsOverview']
 export type ModelApprovedWire = S['ModelApproved']
 export type ModelsChangedWire = S['ModelsChanged']
+export type ProductInWire = S['ProductIn']
 
 export type ScheduleOutWire = S['ScheduleOut']
 export type ScheduleInWire = S['ScheduleIn']

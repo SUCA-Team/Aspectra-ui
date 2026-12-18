@@ -7,15 +7,20 @@
  */
 import { isAspectCode, POLARITIES, type Polarity } from '@/constants/aspects'
 import type {
+  AdminProduct,
   AdminUser,
   AnalysisRun,
   AnalyzeResponse,
   AspectHighlight,
   AspectInfo,
   AspectStat,
+  AuditLog,
   Cart,
+  DashboardResponse,
   MockPayment,
   ModelMonitoring,
+  ModelsOverview,
+  ModelVersion,
   OrderDetail,
   OrderSummary,
   Page,
@@ -23,18 +28,25 @@ import type {
   ProductSummary,
   RecommendationResponse,
   Review,
+  ReviewOrderSummary,
+  ReviewSearchItem,
   RunDiffReport,
   RunSchedule,
   StaffOrderSummary,
+  UpsertProductRequest,
   WriteReviewResponse,
 } from './types'
 import type {
   AnalyzeResponseWire,
   AspectHighlightWire,
   AspectOutWire,
+  AuditLogWire,
   CartOutWire,
+  DashboardWire,
   DiffOutWire,
   MockPayPageWire,
+  ModelOutWire,
+  ModelsOverviewWire,
   MonitoringPointWire,
   OrderDetailWire,
   OrderSummaryWire,
@@ -42,8 +54,11 @@ import type {
   ProductAspectsWire,
   ProductCardWire,
   ProductDetailWire,
+  ProductInWire,
   RecommendationWire,
+  ReviewOrderSummaryWire,
   ReviewOutWire,
+  ReviewSearchItemWire,
   RunOutWire,
   ScheduleInWire,
   ScheduleOutWire,
@@ -385,5 +400,164 @@ export function toDiff(w: DiffOutWire): RunDiffReport {
         entered: false,
       })),
     ],
+  }
+}
+
+// ───────── Khu nhân viên (UC12, UC15, UC16) ─────────
+
+/** UC16: nhãn của lượt đã công bố, kể cả nhãn dưới τ kèm độ tin cậy. */
+export function toReviewSearchItem(w: ReviewSearchItemWire): ReviewSearchItem {
+  return {
+    id: w.id,
+    star: w.star,
+    content: w.content,
+    source: w.source,
+    created_at: w.posted_at,
+    aspects: w.labels.flatMap((l) =>
+      isAspectCode(l.aspect_code)
+        ? [
+            {
+              aspect: l.aspect_code,
+              polarity: l.polarity,
+              confidence: l.confidence,
+              below_tau: l.below_tau,
+            },
+          ]
+        : [],
+    ),
+    product: w.product,
+    has_order: w.has_order,
+    ...(w.queue !== undefined && { queue: w.queue }),
+  }
+}
+
+export function toReviewOrderSummary(w: ReviewOrderSummaryWire): ReviewOrderSummary {
+  return {
+    order_code: w.order_code,
+    order_status: w.order_status,
+    delivered_at: w.delivered_at,
+    // Mọi đơn đều có bản ghi thanh toán từ lúc đặt; thiếu chỉ khi dữ liệu hỏng.
+    payment_status: w.payment_status ?? 'pending',
+    product: w.product,
+  }
+}
+
+/** UC15: như trang sản phẩm, thêm mã sản phẩm. Thông số hiện theo nhãn tiếng Việt. */
+export function toAdminProduct(w: ProductDetailWire): AdminProduct {
+  return { ...toProductDetail(w), sku: w.sku }
+}
+
+const SPEC_KEY_BY_LABEL = Object.fromEntries(
+  Object.entries(SPEC_LABELS).map(([key, { label, unit }]) => [label, { key, unit }]),
+)
+
+/**
+ * Ngược với `toSpecs`: nhãn tiếng Việt về lại khóa của backend, bỏ đơn vị, số về lại kiểu số
+ * ("RAM": "8 GB" → ram_gb: 8). Nhờ vậy sửa sản phẩm không đổi khóa thông số đang lưu.
+ */
+export function toSpecsIn(specs: Record<string, string>): Record<string, string | number> {
+  const out: Record<string, string | number> = {}
+  for (const [label, raw] of Object.entries(specs)) {
+    const known = SPEC_KEY_BY_LABEL[label]
+    let value = raw.trim()
+    if (known?.unit && value.endsWith(` ${known.unit}`)) value = value.slice(0, -known.unit.length - 1)
+    out[known?.key ?? label] = known?.unit && /^\d+(\.\d+)?$/.test(value) ? Number(value) : value
+  }
+  return out
+}
+
+export function toProductIn(body: UpsertProductRequest): ProductInWire {
+  return { ...body, specs: toSpecsIn(body.specs) }
+}
+
+/** UC12: bỏ khía cạnh chưa có sản phẩm nào đủ dữ liệu khỏi danh sách trung vị. */
+export function toDashboard(w: DashboardWire): DashboardResponse {
+  return {
+    run_id: w.run_id,
+    as_of: w.as_of,
+    summary: w.summary,
+    rows: w.rows.map((r) => ({
+      product: r.product,
+      cells: r.cells.flatMap((c) => (isAspectCode(c.aspect) ? [{ ...c, aspect: c.aspect }] : [])),
+    })),
+    aspect_medians: w.aspect_medians.flatMap((m) =>
+      isAspectCode(m.aspect) && m.median_negative !== null
+        ? [{ aspect: m.aspect, median_negative: m.median_negative }]
+        : [],
+    ),
+  }
+}
+
+// ───────── Mô hình (UC20, UC22), nhật ký thao tác ─────────
+
+const numberOr = (v: unknown): number | undefined => (typeof v === 'number' ? v : undefined)
+
+/**
+ * F1 hai tác vụ là cột riêng của `model_versions`; ECE, F1 từng khía cạnh và ghi chú nằm trong
+ * `metrics` (JSON do script huấn luyện ghi).
+ */
+export function toModel(w: ModelOutWire): ModelVersion {
+  const m = w.metrics as Record<string, unknown>
+  const perAspect = m.per_aspect_f1
+  return {
+    id: w.id,
+    name: w.name,
+    status: w.status,
+    created_at: w.created_at,
+    metrics: {
+      aspect_macro_f1: w.f1_aspect ?? numberOr(m.aspect_macro_f1),
+      sentiment_macro_f1: w.f1_sentiment ?? numberOr(m.sentiment_macro_f1),
+      sentiment_macro_f1_note:
+        typeof m.sentiment_macro_f1_note === 'string' ? m.sentiment_macro_f1_note : undefined,
+      ece: numberOr(m.ece),
+      per_aspect_f1:
+        perAspect && typeof perAspect === 'object'
+          ? (Object.fromEntries(
+              Object.entries(perAspect).filter(
+                ([k, v]) => isAspectCode(k) && typeof v === 'number',
+              ),
+            ) as ModelVersion['metrics']['per_aspect_f1'])
+          : undefined,
+    },
+    params: { temperature: w.temperature, tau: w.tau, other_threshold: w.others_threshold },
+  }
+}
+
+export function toModelsOverview(w: ModelsOverviewWire): ModelsOverview {
+  return {
+    items: w.items.map(toModel),
+    aspect_priors: w.aspect_priors.flatMap((p) =>
+      isAspectCode(p.aspect_code)
+        ? [{ aspect: p.aspect_code, p_global: p.p_global, c: p.c_value }]
+        : [],
+    ),
+    corrected_labels: w.corrected_reviews,
+    label_target: w.corrected_target,
+    days_since_training: w.days_since_training,
+    retrain_after_days: w.retrain_after_days,
+  }
+}
+
+/**
+ * Chỉ số vận hành ở đầu trang mô hình (UC20 bước 2): giá trị ở lượt batch gần nhất của phiên bản
+ * đang hoạt động, lấy từ chuỗi theo dõi (Bảng 5.55).
+ */
+export function toOps(monitoring: ModelMonitoring): ModelVersion['ops'] {
+  const last = (code: keyof ModelMonitoring) => monitoring[code]?.at(-1)?.value
+  const ops = {
+    analyze_latency_p95_ms: last('latency_p95_ms'),
+    below_tau_ratio: last('below_tau_rate'),
+    author_correction_ratio: last('author_correction_rate'),
+  }
+  return Object.values(ops).some((v) => v !== undefined) ? ops : undefined
+}
+
+export function toAuditLog(w: AuditLogWire): AuditLog {
+  return {
+    id: w.id,
+    actor: w.actor,
+    action: w.action,
+    target: w.target,
+    created_at: w.created_at,
   }
 }
