@@ -56,9 +56,11 @@ Trên Windows, nếu trang trắng và Console báo `Invalid hook call`: thư m�
 ### Nối backend thật
 
 1. Chạy backend `Aspectra-core` (hướng dẫn ở `NOI_BACKEND.md` của repo `Aspectra-ui-context`).
-2. `.env.local` đặt `VITE_ENABLE_MOCKS=false`; proxy `/api` của Vite chuyển tới `VITE_API_PROXY_TARGET` (mặc định `http://localhost:8000`). Máy đã có chương trình khác ở cổng 8000 thì chạy backend ở cổng khác (`BACKEND_PORT=8010` trong `infra/.env` của `Aspectra-core`) và đặt `VITE_API_PROXY_TARGET=http://localhost:8010`. Đăng nhập bằng tài khoản của backend (`@aspectra.vn`), không dùng tài khoản mock.
-3. Phần backend chưa có tự ẩn khỏi giao diện theo `src/config/backend.ts`. Backend làm xong mã BE nào thì đổi dòng tương ứng thành `true`.
-4. Backend đổi API thì chạy `npm run gen:api` (backend đang chạy) để sinh lại `src/api/schema.gen.ts`, rồi `npx tsc -b` chỉ ra chỗ phải sửa trong `src/api/adapters.ts`. Lệnh lấy địa chỉ backend từ `VITE_API_PROXY_TARGET` như proxy; muốn chỉ định thẳng thì `npm run gen:api -- http://localhost:8010`.
+2. `.env.local` đặt `VITE_ENABLE_MOCKS=false`; proxy `/api` của Vite chuyển tới `VITE_API_PROXY_TARGET` (mặc định `http://localhost:8000`). Đăng nhập bằng tài khoản của backend (`@aspectra.vn`), không dùng tài khoản mock.
+3. Phần backend chưa có tự ẩn khỏi giao diện theo `src/config/backend.ts`. Từ 18/12/2026 backend có đủ Giai đoạn 1 nên mọi cờ Giai đoạn 1 đã bật; ba cờ còn tắt là phần Giai đoạn 2 (liên hệ, hàng đợi sàng lọc, phản hồi dịch vụ).
+4. Backend đổi API thì chạy `npm run gen:api` (backend phải đang chạy) rồi `npm run typecheck`: `tsc` chỉ ra chỗ lệch.
+5. Kiểm lớp API với backend thật: `LIVE_PASSWORD=<mật khẩu chung của tài khoản mẫu> npm run test:live`. Bộ này đăng nhập bằng 5 tài khoản `seed-users` của backend và đi qua các luồng Giai đoạn 1 (đặt hàng, giao, hoàn tiền, viết đánh giá, sửa sản phẩm, nhập hàng…), nên **ghi dữ liệu**: chỉ chạy trên CSDL thử, ví dụ bản sao `aspectra_loadtest` của Aspectra-core (`backend/loadtest/README.md`).
+4. Backend đổi API thì chạy `npm run gen:api` (backend đang chạy) để sinh lại `src/api/schema.gen.ts`, rồi `npx tsc -b` chỉ ra chỗ phải sửa trong `src/api/adapters.ts`.
 
 Tầng API gồm ba lớp: `schema.gen.ts` (sinh từ OpenAPI của backend), `wire.ts` (dữ liệu đúng như backend gửi, kèm trường đề xuất BE-xx backend chưa có) và `adapters.ts` (đổi sang kiểu của giao diện trong `types.ts`). Mock trong `src/mocks` trả đúng cấu trúc của `wire.ts`, nên test kiểm luôn hợp đồng với backend.
 

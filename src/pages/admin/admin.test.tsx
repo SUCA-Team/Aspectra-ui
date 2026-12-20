@@ -140,9 +140,22 @@ describe('MH-22 Mô hình phân tích', () => {
   })
 
   it('chỉ số vận hành ngoài ngưỡng được đánh dấu (nhãn dưới τ ngoài 17,73–27,73%, P95 trên 150 ms)', async () => {
+    // Chỉ số vận hành là giá trị ở lượt batch gần nhất của chuỗi theo dõi (như backend thật).
     const active = db.models.find((m) => m.status === 'active')!
-    active.ops!.below_tau_ratio = 0.3
-    active.ops!.analyze_latency_p95_ms = 180
+    const points = monitoringFor(active.id, db.runs)
+    const latest = Math.max(...points.map((p) => p.run_id))
+    const override: Record<string, number> = { below_tau_rate: 0.3, latency_p95_ms: 180 }
+    server.use(
+      http.get(api('/admin/models/:id/monitoring'), () =>
+        HttpResponse.json(
+          points.map((p) =>
+            p.run_id === latest && p.metric_code in override
+              ? { ...p, value: override[p.metric_code] }
+              : p,
+          ),
+        ),
+      ),
+    )
     await loginAs(ACCOUNTS.admin)
     await renderAt('/admin/models')
     await waitFor(() => text().includes('⚠ Ngoài ngưỡng · Khoảng mục tiêu 17,73–27,73%'))

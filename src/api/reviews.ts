@@ -3,7 +3,7 @@
  * UC16 — tra cứu đánh giá (CSKH, quản lý ngành hàng).
  */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { toWriteReview } from './adapters'
+import { toPage, toReviewOrderSummary, toReviewSearchItem, toWriteReview } from './adapters'
 import { http } from './client'
 import { orderKeys } from './orders'
 import type {
@@ -15,7 +15,12 @@ import type {
   ReviewSearchParams,
   WriteReviewRequest,
 } from './types'
-import type { WriteReviewResponseWire } from './wire'
+import type {
+  PageWire,
+  ReviewOrderSummaryWire,
+  ReviewSearchItemWire,
+  WriteReviewResponseWire,
+} from './wire'
 
 export const reviewsApi = {
   write: (orderItemId: number, body: WriteReviewRequest) =>
@@ -27,10 +32,14 @@ export const reviewsApi = {
       .put<AspectFeedbackResponse>(`/reviews/${reviewId}/aspect-feedback`, body)
       .then((r) => r.data),
   search: (params: ReviewSearchParams) =>
-    http.get<Page<ReviewSearchItem>>('/reviews/search', { params }).then((r) => r.data),
+    http
+      .get<PageWire<ReviewSearchItemWire>>('/reviews/search', { params })
+      .then((r): Page<ReviewSearchItem> => toPage(r.data, toReviewSearchItem)),
   /** Tóm tắt đơn liên quan, không gồm thông tin nhận hàng; 404 khi đánh giá không gắn đơn. */
   getOrderSummary: (reviewId: number) =>
-    http.get<ReviewOrderSummary>(`/reviews/${reviewId}/order`).then((r) => r.data),
+    http
+      .get<ReviewOrderSummaryWire>(`/reviews/${reviewId}/order`)
+      .then((r): ReviewOrderSummary => toReviewOrderSummary(r.data)),
 }
 
 export const reviewKeys = {

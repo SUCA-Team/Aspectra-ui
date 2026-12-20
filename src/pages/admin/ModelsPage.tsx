@@ -36,7 +36,9 @@ const F1_WARN = 0.6
 /** QT-04: quá 90 ngày kể từ lần huấn luyện trước là một tình huống bắt đầu chu kỳ. */
 const RETRAIN_MAX_DAYS = 90
 
-const num = (n: number, digits = 2) => n.toFixed(digits).replace('.', ',')
+/** Phiên bản chưa có số đo (mô hình giả) hiện gạch ngang. */
+const num = (n: number | undefined, digits = 2) =>
+  n === undefined ? '—' : n.toFixed(digits).replace('.', ',')
 
 export default function ModelsPage() {
   const models = useModels()

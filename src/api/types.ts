@@ -547,11 +547,20 @@ export interface DashboardRow {
 }
 
 export interface DashboardResponse {
-  run_id: number
+  /** null khi chưa có lượt phân tích nào được công bố. */
+  run_id: number | null
+  /**
+   * Mốc tính các khoảng 7, 30, 90 ngày: ngày đăng mới nhất của các đánh giá được tính, không quá
+   * hôm nay (DACN_03 mục 36). Dữ liệu mẫu UIT-ViSFD dừng ở 08/2020 nên mốc là ngày đó.
+   */
+  as_of: string | null
   /** Thẻ chỉ số: số đánh giá, số sản phẩm, tỉ lệ chê chung. */
   summary: { review_count: number; product_count: number; negative_rate: number }
   rows: DashboardRow[]
-  /** Trung vị điểm chê của từng khía cạnh trên các sản phẩm (chi tiết ô, UC12 bước 4). */
+  /**
+   * Trung vị điểm chê của từng khía cạnh trên các sản phẩm đủ dữ liệu (chi tiết ô, UC12 bước 4).
+   * Khía cạnh chưa có sản phẩm nào đủ dữ liệu thì không có mặt.
+   */
   aspect_medians: { aspect: AspectCode; median_negative: number }[]
 }
 
@@ -838,9 +847,10 @@ export interface ModelVersion {
   status: ModelStatus
   created_at: string
   /** Chỉ số trên tập kiểm thử. */
+  /** Phiên bản chưa có số đo (mô hình giả) thì để trống. */
   metrics: {
-    aspect_macro_f1: number
-    sentiment_macro_f1: number
+    aspect_macro_f1?: number
+    sentiment_macro_f1?: number
     /**
      * Ghi chú cách đo F1 cảm xúc khi số không phải của riêng phiên bản, ví dụ "trung bình ba hạt
      * giống" (v1.0: báo cáo chỉ có số trung bình, Bảng 7.1). Giao diện hiện cạnh con số.
@@ -875,6 +885,9 @@ export interface ModelsOverview {
   aspect_priors: AspectPrior[]
   corrected_labels: number
   label_target: number
+  /** Số ngày kể từ lần huấn luyện mô hình đang hoạt động; mốc bắt đầu chu kỳ mới (QT-04). */
+  days_since_training?: number | null
+  retrain_after_days?: number
 }
 
 /** Bảng 5.55. label_review_correction_rate thuộc Giai đoạn 2 (cần hàng đợi rà soát nhãn). */

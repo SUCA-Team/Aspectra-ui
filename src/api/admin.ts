@@ -6,10 +6,17 @@
  */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  toAdminProduct,
   toAdminUser,
+  toAuditLog,
+  toDashboard,
   toDiff,
+  toModel,
+  toModelsOverview,
   toMonitoring,
+  toOps,
   toPage,
+  toProductIn,
   toRun,
   toSchedule,
   toScheduleIn,
@@ -28,7 +35,6 @@ import type {
   CreateStockMovementRequest,
   CreateStockMovementResponse,
   DashboardParams,
-  DashboardResponse,
   ModelDecisionRequest,
   ModelMonitoring,
   ModelsOverview,
@@ -44,7 +50,16 @@ import type {
   UpsertProductRequest,
 } from './types'
 import type {
+  AuditLogWire,
+  DashboardWire,
   DiffOutWire,
+  ModelApprovedWire,
+  ModelOutWire,
+  ModelsChangedWire,
+  ModelsOverviewWire,
+  ProductDetailWire,
+  StockMovementCreatedWire,
+  StockMovementWire,
   MonitoringPointWire,
   PageWire,
   RunOutWire,
@@ -55,23 +70,34 @@ import type {
 export const adminApi = {
   // UC12
   dashboard: (params: DashboardParams) =>
-    http.get<DashboardResponse>('/dashboard/aspects', { params }).then((r) => r.data),
+    http.get<DashboardWire>('/dashboard/aspects', { params }).then((r) => toDashboard(r.data)),
   // UC15
   listProducts: (params: AdminProductListParams) =>
-    http.get<Page<AdminProduct>>('/admin/products', { params }).then((r) => r.data),
-  getProduct: (id: number) => http.get<AdminProduct>(`/admin/products/${id}`).then((r) => r.data),
+    http
+      .get<PageWire<ProductDetailWire>>('/admin/products', { params })
+      .then((r): Page<AdminProduct> => toPage(r.data, toAdminProduct)),
+  getProduct: (id: number) =>
+    http.get<ProductDetailWire>(`/admin/products/${id}`).then((r) => toAdminProduct(r.data)),
   createProduct: (body: UpsertProductRequest) =>
-    http.post<AdminProduct>('/admin/products', body).then((r) => r.data),
+    http
+      .post<ProductDetailWire>('/admin/products', toProductIn(body))
+      .then((r) => toAdminProduct(r.data)),
   updateProduct: (id: number, body: UpsertProductRequest) =>
-    http.put<AdminProduct>(`/admin/products/${id}`, body).then((r) => r.data),
+    http
+      .put<ProductDetailWire>(`/admin/products/${id}`, toProductIn(body))
+      .then((r) => toAdminProduct(r.data)),
   setProductStatus: (id: number, status: ProductStatus) =>
-    http.patch<AdminProduct>(`/admin/products/${id}/status`, { status }).then((r) => r.data),
-  listStockMovements: (id: number) =>
-    http.get<StockMovement[]>(`/admin/products/${id}/stock-movements`).then((r) => r.data),
+    http
+      .patch<ProductDetailWire>(`/admin/products/${id}/status`, { status })
+      .then((r) => toAdminProduct(r.data)),
+  listStockMovements: (id: number): Promise<StockMovement[]> =>
+    http
+      .get<StockMovementWire[]>(`/admin/products/${id}/stock-movements`)
+      .then((r) => r.data),
   createStockMovement: (id: number, body: CreateStockMovementRequest) =>
     http
-      .post<CreateStockMovementResponse>(`/admin/products/${id}/stock-movements`, body)
-      .then((r) => r.data),
+      .post<StockMovementCreatedWire>(`/admin/products/${id}/stock-movements`, body)
+      .then((r): CreateStockMovementResponse => r.data),
   // UC19
   listUsers: (params: AdminUserListParams) =>
     http
@@ -82,18 +108,34 @@ export const adminApi = {
   updateUser: (id: number, body: UpdateUserRequest) =>
     http.patch<UserOutWire>(`/admin/users/${id}`, body).then((r) => toAdminUser(r.data)),
   listAuditLogs: (params: AuditLogListParams) =>
-    http.get<Page<AuditLog>>('/admin/audit-logs', { params }).then((r) => r.data),
+    http
+      .get<PageWire<AuditLogWire>>('/admin/audit-logs', { params })
+      .then((r): Page<AuditLog> => toPage(r.data, toAuditLog)),
   // UC20, UC22
-  listModels: () => http.get<ModelsOverview>('/admin/models').then((r) => r.data),
-  getModel: (id: number) => http.get<ModelVersion>(`/admin/models/${id}`).then((r) => r.data),
+  /** Kèm chỉ số vận hành của phiên bản đang hoạt động, lấy từ lượt batch gần nhất. */
+  listModels: async (): Promise<ModelsOverview> => {
+    const overview = toModelsOverview((await http.get<ModelsOverviewWire>('/admin/models')).data)
+    const active = overview.items.find((m) => m.status === 'active')
+    if (active) active.ops = toOps(await adminApi.getModelMonitoring(active.id))
+    return overview
+  },
+  getModel: (id: number) =>
+    http.get<ModelOutWire>(`/admin/models/${id}`).then((r) => toModel(r.data)),
   approveModel: (id: number, body: ModelDecisionRequest) =>
     http
-      .post<{ models: ModelVersion[]; run: AnalysisRun }>(`/admin/models/${id}/approve`, body)
-      .then((r) => r.data),
+      .post<ModelApprovedWire>(`/admin/models/${id}/approve`, body)
+      .then((r): { models: ModelVersion[]; run: AnalysisRun } => ({
+        models: r.data.models.map(toModel),
+        run: toRun(r.data.run),
+      })),
   rejectModel: (id: number, body: ModelDecisionRequest) =>
-    http.post<{ models: ModelVersion[] }>(`/admin/models/${id}/reject`, body).then((r) => r.data),
+    http
+      .post<ModelsChangedWire>(`/admin/models/${id}/reject`, body)
+      .then((r) => ({ models: r.data.models.map(toModel) })),
   restoreModel: (id: number, body: ModelDecisionRequest) =>
-    http.post<{ models: ModelVersion[] }>(`/admin/models/${id}/restore`, body).then((r) => r.data),
+    http
+      .post<ModelsChangedWire>(`/admin/models/${id}/restore`, body)
+      .then((r) => ({ models: r.data.models.map(toModel) })),
   /** Chỉ số theo dõi qua các lượt của một phiên bản (UC20, Bảng 5.55). Backend đã có. */
   getModelMonitoring: (id: number): Promise<ModelMonitoring> =>
     http

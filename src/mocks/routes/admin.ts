@@ -10,16 +10,20 @@ import type {
   CreateStaffRequest,
   CreateStockMovementRequest,
   DashboardRow,
-  ModelsOverview,
+  ModelVersion,
   PublishRunRequest,
-  ReviewOrderSummary,
   ReviewSearchItem,
   RunDiffReport,
   UpdateUserRequest,
   UpsertProductRequest,
 } from '@/api/types'
 import type {
+  AuditLogWire,
   DiffOutWire,
+  ModelOutWire,
+  ModelsOverviewWire,
+  ReviewOrderSummaryWire,
+  ReviewSearchItemWire,
   RunOutWire,
   ScheduleInWire,
   ScheduleOutWire,
@@ -61,6 +65,7 @@ import {
   publishedStats,
   readJson,
   sortByQuery,
+  toDetail,
 } from '../http'
 import { queueRefOf, visibleReviews } from '../moderation'
 import { monitoringFor } from '../monitoring'
@@ -75,6 +80,53 @@ function adminProductView(p: AdminProduct): AdminProduct {
   return { ...p, is_new: isNewProduct(p) }
 }
 
+/** Các điểm cuối dưới đây trả đúng dạng của backend (`schema.gen.ts`); adapter đổi sang giao diện. */
+function wirePage<T, W>(page: { items: T[] } & Record<string, unknown>, map: (item: T) => W) {
+  return { ...page, items: page.items.map(map) }
+}
+
+function toModelOut(m: ModelVersion): ModelOutWire {
+  return {
+    id: m.id,
+    name: m.name,
+    encoder: 'vinai/phobert-base-v2',
+    status: m.status,
+    created_at: m.created_at,
+    temperature: m.params.temperature,
+    tau: m.params.tau,
+    others_threshold: m.params.other_threshold ?? 0.39,
+    f1_aspect: m.metrics.aspect_macro_f1 ?? null,
+    f1_sentiment: m.metrics.sentiment_macro_f1 ?? null,
+    metrics: {
+      ece: m.metrics.ece,
+      per_aspect_f1: m.metrics.per_aspect_f1,
+      sentiment_macro_f1_note: m.metrics.sentiment_macro_f1_note,
+    },
+    approved_at: m.status === 'candidate' ? null : m.created_at,
+    approved_by: null,
+  }
+}
+
+function toReviewSearchWire(r: ReviewSearchItem) {
+  return {
+    id: r.id,
+    content: r.content,
+    star: r.star,
+    posted_at: r.created_at,
+    source: r.source,
+    product: r.product,
+    has_order: r.has_order,
+    labels: r.aspects.map((a) => ({
+      aspect_code: a.aspect,
+      polarity: a.polarity,
+      confidence: a.confidence ?? 1,
+      below_tau: a.below_tau ?? false,
+    })),
+    // Giai đoạn 2 (BE-27): backend chưa trả, chỉ mock có.
+    queue: r.queue,
+  } satisfies ReviewSearchItemWire
+}
+
 /** Nhật ký thao tác chỉ thêm, không sửa (DR-09); mới nhất trước. */
 function audit(actor: string, action: string, target: string) {
   db.auditLogs.unshift({ id: nextId('audit'), actor, action, target, created_at: nowIso() })
@@ -87,16 +139,22 @@ function median(values: number[]): number {
   return sorted.length % 2 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2
 }
 
-function modelsOverview(): ModelsOverview {
+function modelsOverview(): ModelsOverviewWire {
+  const active = db.models.find((m) => m.status === 'active')
   return {
-    items: db.models,
+    items: db.models.map(toModelOut),
     aspect_priors: ASPECT_CODES.map((aspect) => ({
-      aspect,
+      aspect_code: aspect,
       p_global: P_GLOBAL[aspect],
-      c: SMOOTHING_C,
+      p_global_neg: P_GLOBAL_NEG[aspect],
+      c_value: SMOOTHING_C,
     })),
-    corrected_labels: db.correctedLabels,
-    label_target: RETRAIN_LABEL_TARGET,
+    corrected_reviews: db.correctedLabels,
+    corrected_target: RETRAIN_LABEL_TARGET,
+    days_since_training: active
+      ? Math.floor((Date.now() - Date.parse(active.created_at)) / 86_400_000)
+      : null,
+    retrain_after_days: 90,
   }
 }
 
@@ -115,15 +173,19 @@ function validateProduct(body: Partial<UpsertProductRequest>, selfId?: number) {
   return null
 }
 
-/** Tài khoản như backend (`UserOut`), kèm `last_login_at` (đề xuất BE-12); không lộ mật khẩu. */
+/** Tài khoản như backend (`UserOut`); không lộ mật khẩu. */
 function toUserOut({ password: _p, ...u }: MockUser): UserOutWire {
-  return { ...u, created_at: u.created_at ?? '2026-11-01T00:00:00Z' }
+  return {
+    ...u,
+    created_at: u.created_at ?? '2026-11-01T00:00:00Z',
+    last_login_at: u.last_login_at ?? null,
+  }
 }
 
 /** Số đánh giá giả định của một lượt chạy lại toàn bộ, để báo tiến độ dạng đã xử lý / tổng. */
 const RUN_TOTAL = 8812
 
-/** Lượt chạy như backend (`RunOut`), kèm `scheduled`, `model_name` (đề xuất BE-13). */
+/** Lượt chạy như backend (`RunOut`). */
 function toRunOut({ diff: _d, ...run }: MockRun): RunOutWire {
   const running = run.status === 'running'
   return {
@@ -141,7 +203,7 @@ function toRunOut({ diff: _d, ...run }: MockRun): RunOutWire {
     processed: running ? Math.round(run.progress * RUN_TOTAL) : null,
     total: running ? RUN_TOTAL : null,
     scheduled: run.scheduled ?? false,
-    model_name: db.models.find((m) => m.id === run.model_id)?.name ?? null,
+    model_name: db.models.find((m) => m.id === run.model_id)?.name ?? '',
   }
 }
 
@@ -280,6 +342,8 @@ export const adminHandlers = [
     const mentions = cells.reduce((sum, c) => sum + c.n_total, 0)
     return HttpResponse.json({
       run_id: db.publishedRunId,
+      // Mock không lọc theo ngày đăng nên không có mốc.
+      as_of: null,
       summary: {
         review_count: rows.reduce((s, r) => s + (findProduct(r.product.id)?.review_count ?? 0), 0),
         product_count: rows.length,
@@ -325,7 +389,7 @@ export const adminHandlers = [
       status: (p) => (p.status === 'active' ? 0 : 1),
     })
     if (invalidSort) return invalidSort
-    return HttpResponse.json(paginate(sorted, url))
+    return HttpResponse.json(wirePage(paginate(sorted, url), toDetail))
   }),
 
   http.get(api('/admin/products/:id'), ({ request, params }) => {
@@ -333,7 +397,7 @@ export const adminHandlers = [
     if (denied) return denied
     const p = findProduct(Number(params.id))
     return p
-      ? HttpResponse.json(adminProductView(p))
+      ? HttpResponse.json(toDetail(p))
       : fail(404, 'NOT_FOUND', 'Không tìm thấy sản phẩm.')
   }),
 
@@ -362,7 +426,7 @@ export const adminHandlers = [
     }
     db.products.push(product)
     db.stockMovements.set(product.id, [])
-    return HttpResponse.json(adminProductView(product), { status: 201 })
+    return HttpResponse.json(toDetail(product), { status: 201 })
   }),
 
   http.put(api('/admin/products/:id'), async ({ request, params }) => {
@@ -383,7 +447,7 @@ export const adminHandlers = [
       images: body.images ?? p.images,
       image_url: (body.images ?? p.images)[0] ?? null,
     })
-    return HttpResponse.json(adminProductView(p))
+    return HttpResponse.json(toDetail(p))
   }),
 
   http.patch(api('/admin/products/:id/status'), async ({ request, params }) => {
@@ -397,7 +461,7 @@ export const adminHandlers = [
     }
     // Ngừng kinh doanh: ẩn khỏi cửa hàng, dòng giỏ đang có được đánh dấu; đơn cũ giữ nguyên (TC-51).
     p.status = status
-    return HttpResponse.json(adminProductView(p))
+    return HttpResponse.json(toDetail(p))
   }),
 
   http.get(api('/admin/products/:id/stock-movements'), ({ request, params }) => {
@@ -496,7 +560,7 @@ export const adminHandlers = [
       source: (r) => r.source,
     })
     if (invalidSort) return invalidSort
-    return HttpResponse.json(paginate(sorted, url))
+    return HttpResponse.json(wirePage(paginate(sorted, url), toReviewSearchWire))
   }),
 
   // Tóm tắt đơn liên quan của một đánh giá, không gồm thông tin nhận hàng (UC16 bước 4).
@@ -509,10 +573,11 @@ export const adminHandlers = [
     // Đánh giá nạp từ UIT-ViSFD không gắn với đơn hàng (UC16 luồng 4a).
     if (!review || !order) return fail(404, 'NOT_FOUND', 'Đánh giá này không gắn với đơn hàng.')
     const item = order.items.find((i) => i.id === review.order_item_id)!
-    const body: ReviewOrderSummary = {
+    const body: ReviewOrderSummaryWire = {
       order_code: order.code,
       order_status: order.status,
       delivered_at: order.history.find((h) => h.to_status === 'delivered')?.created_at ?? null,
+      payment_method: order.payment_method,
       payment_status: paymentOf(order).status,
       product: {
         id: item.product_id,
@@ -619,7 +684,15 @@ export const adminHandlers = [
       target: (l) => l.target,
     })
     if (invalidSort) return invalidSort
-    return HttpResponse.json(paginate(sorted, url))
+    return HttpResponse.json(
+      wirePage(paginate(sorted, url), (l): AuditLogWire => ({
+        ...l,
+        actor_id: null,
+        target_type: l.action.split('.')[0] ?? '',
+        target_id: 0,
+        detail: null,
+      })),
+    )
   }),
 
   // ───────── UC20, UC22 ─────────
@@ -633,7 +706,9 @@ export const adminHandlers = [
     const [, denied] = authorize(request, ADMIN)
     if (denied) return denied
     const model = db.models.find((m) => m.id === Number(params.id))
-    return model ? HttpResponse.json(model) : fail(404, 'NOT_FOUND', 'Không tìm thấy phiên bản.')
+    return model
+      ? HttpResponse.json(toModelOut(model))
+      : fail(404, 'NOT_FOUND', 'Không tìm thấy phiên bản.')
   }),
 
   // Chỉ số theo dõi qua các lượt (UC20, Bảng 5.55). Bộ lọc metric_code, from, to như backend.
@@ -683,7 +758,7 @@ export const adminHandlers = [
     }
     db.runs.push(run)
     audit(admin.full_name, 'model.approve', `Phiên bản mô hình ${model.name}`)
-    return HttpResponse.json({ models: db.models, run })
+    return HttpResponse.json({ models: db.models.map(toModelOut), run: toRunOut(run) })
   }),
 
   http.post(api('/admin/models/:id/reject'), ({ request, params }) => {
@@ -695,7 +770,7 @@ export const adminHandlers = [
       return fail(409, 'INVALID_TRANSITION', 'Chỉ từ chối được phiên bản ứng viên.')
     model.status = 'retired'
     audit(admin.full_name, 'model.reject', `Phiên bản mô hình ${model.name}`)
-    return HttpResponse.json({ models: db.models })
+    return HttpResponse.json({ models: db.models.map(toModelOut) })
   }),
 
   // Khôi phục phiên bản cũ: ngừng dùng → ứng viên, rồi duyệt theo UC22 như mô hình mới (UC20).
@@ -708,7 +783,7 @@ export const adminHandlers = [
       return fail(409, 'INVALID_TRANSITION', 'Chỉ khôi phục được phiên bản đã ngừng dùng.')
     model.status = 'candidate'
     audit(admin.full_name, 'model.restore', `Phiên bản mô hình ${model.name}`)
-    return HttpResponse.json({ models: db.models })
+    return HttpResponse.json({ models: db.models.map(toModelOut) })
   }),
 
   // ───────── UC21, UC23 ─────────

@@ -35,7 +35,9 @@ import { pageRows, useListParams, useListState } from '@/lib/use-list'
  * chạy lại, chờ duyệt công bố, đã công bố.
  */
 
-const num = (n: number, digits = 2) => n.toFixed(digits).replace('.', ',')
+/** Phiên bản chưa có số đo (mô hình giả) hiện gạch ngang. */
+const num = (n: number | undefined, digits = 2) =>
+  n === undefined ? '—' : n.toFixed(digits).replace('.', ',')
 
 type Step = 0 | 1 | 2 | 3
 

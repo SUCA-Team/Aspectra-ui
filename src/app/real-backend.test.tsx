@@ -1,6 +1,6 @@
 /**
- * Giao diện khi nối backend thật (env.mocks = false): phần backend chưa có (src/config/backend.ts)
- * phải tự ẩn. Dữ liệu vẫn lấy từ mock để dựng màn hình.
+ * Giao diện khi nối backend thật (env.mocks = false): phần backend đã có (src/config/backend.ts)
+ * phải hiện, phần chưa có (Giai đoạn 2) phải tự ẩn. Dữ liệu vẫn lấy từ mock để dựng màn hình.
  */
 import { describe, expect, it, vi } from 'vitest'
 import { ACCOUNTS, loginAs } from '@/test/helpers'
@@ -8,28 +8,27 @@ import { renderAt, text, view, waitFor } from '@/test/render-app'
 
 vi.mock('@/config/env', () => ({ env: { apiBaseUrl: '/api/v1', mocks: false } }))
 
-describe('Nối backend thật: phần backend chưa có thì ẩn', () => {
-  it('MH-02 không có Mua ngay (BE-01), vẫn thêm vào giỏ được', async () => {
+describe('Nối backend thật: phần đã có thì hiện, phần chưa có thì ẩn', () => {
+  it('MH-02 có Mua ngay (BE-01) bên cạnh thêm vào giỏ', async () => {
     await renderAt('/products/3')
     await waitFor(() => text().includes('Thêm vào giỏ'))
-    expect(text()).not.toMatch(/mua ngay/i)
+    expect(text()).toMatch(/mua ngay/i)
   })
 
-  it('khu bán hàng chưa có API (BE-16): hiện trang chờ, không gọi API', async () => {
+  it('khu bán hàng (BE-16) mở được danh sách đơn MH-12', async () => {
     await loginAs(ACCOUNTS.sales)
     await renderAt('/sales/orders')
-    await waitFor(() => text().includes('Chức năng đang được hoàn thiện'))
-    expect(view().querySelector('[data-screen="MH-12"]')).toBeNull()
+    await waitFor(() => view().querySelector('[data-screen="MH-12"]') !== null)
+    expect(text()).not.toContain('Chức năng đang được hoàn thiện')
   })
 
-  it('MH-21 không có nhật ký thao tác (BE-22), tiêu đề cột không sắp xếp (BE-12)', async () => {
+  it('MH-21 có nhật ký thao tác (BE-22), tiêu đề cột sắp xếp được (BE-12); menu có Mô hình', async () => {
     await loginAs(ACCOUNTS.admin)
     await renderAt('/admin/accounts')
     await waitFor(() => text().includes('Lê Hoàng Nam'))
-    expect(text()).not.toContain('Nhật ký thao tác')
-    expect(view().querySelector('th button')).toBeNull()
-    // Menu quản trị ẩn Mô hình phân tích (BE-23), giữ Phân tích lại và phê duyệt.
-    expect(text()).not.toContain('Mô hình phân tích')
+    expect(text()).toContain('Nhật ký thao tác')
+    expect(view().querySelector('th button')).not.toBeNull()
+    expect(text()).toContain('Mô hình phân tích')
     expect(text()).toContain('Phân tích lại và phê duyệt')
   })
 
